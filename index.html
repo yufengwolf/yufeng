@@ -130,6 +130,7 @@
     }
     .theme-toggle:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-1px); }
     .theme-toggle svg { width: 17px; height: 17px; }
+    .lang-toggle { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; }
     [data-theme="dark"] .theme-toggle .moon { display: none; }
     [data-theme="light"] .theme-toggle .sun { display: none; }
 
@@ -266,14 +267,15 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="shell topbar">
-    <a class="wordmark" href="#home" aria-label="御风 首页"><span class="mark">Y</span><span>YUFENG</span></a>
-    <nav class="nav" aria-label="主导航">
+    <a class="wordmark" href="#home" aria-label="御风 首页" data-i18n-aria="brand.aria"><span class="mark">Y</span><span>YUFENG</span></a>
+    <nav class="nav" aria-label="主导航" data-i18n-aria="nav.aria">
       <div class="nav-links">
-        <a href="#home">首页</a>
-        <a href="#works">作品</a>
-        <a href="#about">关于</a>
+        <a href="#home" data-i18n="nav.home">首页</a>
+        <a href="#works" data-i18n="nav.works">作品</a>
+        <a href="#about" data-i18n="nav.about">关于</a>
       </div>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题">
+      <button class="theme-toggle lang-toggle" id="lang-toggle" type="button" aria-label="切换到英文">EN</button>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题" data-i18n-aria="theme.aria">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"></path></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg>
       </button>
@@ -284,34 +286,34 @@
     <!-- HERO：克制 -->
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow">个人作品集 · PORTFOLIO</p>
-        <h1 id="hero-title"> ⌈ <span class="accent"> 御风</span> ⌋ 的空间</h1>
-        <p class="lead">这里收集了我做过的工具、作品，以及一些想慢慢搭建的小站。选一个，去看看。</p>
+        <p class="eyebrow" data-i18n="hero.eyebrow">个人作品集 · PORTFOLIO</p>
+        <h1 id="hero-title" data-i18n-html="hero.title"> ⌈ <span class="accent"> 御风</span> ⌋ 的空间</h1>
+        <p class="lead" data-i18n="hero.lead">这里收集了我做过的工具、作品，以及一些想慢慢搭建的小站。选一个，去看看。</p>
       </div>
       <aside class="hero-aside">
         <p class="aside-label">CURRENTLY</p>
-        <p class="aside-value">正在打磨数字生活的边角</p>
-        <p class="aside-sub">工具 · 作品 · 关于 · 持续更新</p>
+        <p class="aside-value" data-i18n="hero.asideValue">正在打磨数字生活的边角</p>
+        <p class="aside-sub" data-i18n="hero.asideSub">工具 · 作品 · 关于 · 持续更新</p>
       </aside>
     </section>
 
     <!-- WORKS：主角 -->
     <section class="section" id="works" aria-labelledby="works-title">
       <div class="section-head reveal">
-        <h2 id="works-title">站点与项目</h2>
+        <h2 id="works-title" data-i18n="works.title">站点与项目</h2>
         <span class="count" id="site-count" role="status" aria-live="polite">00 SITES</span>
       </div>
 
       <div class="toolbar reveal">
-        <nav class="filters" aria-label="按类别筛选">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
-          <button class="filter" type="button" data-filter="工具" aria-pressed="false">工具</button>
-          <button class="filter" type="button" data-filter="作品" aria-pressed="false">作品</button>
-          <button class="filter" type="button" data-filter="关于" aria-pressed="false">关于</button>
+        <nav class="filters" aria-label="按类别筛选" data-i18n-aria="filter.aria">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true" data-i18n="filter.all">全部</button>
+          <button class="filter" type="button" data-filter="工具" aria-pressed="false" data-i18n="filter.tools">工具</button>
+          <button class="filter" type="button" data-filter="作品" aria-pressed="false" data-i18n="filter.works">作品</button>
+          <button class="filter" type="button" data-filter="关于" aria-pressed="false" data-i18n="filter.about">关于</button>
         </nav>
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
-          <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索作品">
+          <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索作品" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
         </label>
       </div>
 
@@ -321,20 +323,20 @@
     <!-- ABOUT -->
     <section class="section" id="about" aria-labelledby="about-title">
       <div class="section-head reveal">
-        <h2 id="about-title">关于</h2>
+        <h2 id="about-title" data-i18n="about.title">关于</h2>
       </div>
       <div class="about reveal">
         <div>
-          <h2>偏好把细碎问题，做成「真正能用的工具」。</h2>
-          <p>我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。</p>
-          <p>技术栈以静态前端为主，配合少量后端能力；重视「简单可维护、低成本部署、方便持续扩展」。</p>
-          <div class="pills" aria-label="个人标签">
-            <span>网页工具</span><span>项目展示</span><span>生活记录</span>
-            <span>静态站点</span><span>界面设计</span><span>产品思维</span><span>持续迭代</span>
+          <h2 data-i18n="about.heading">偏好把细碎问题，做成「真正能用的工具」。</h2>
+          <p data-i18n="about.p1">我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。</p>
+          <p data-i18n="about.p2">技术栈以静态前端为主，配合少量后端能力；重视「简单可维护、低成本部署、方便持续扩展」。</p>
+          <div class="pills" aria-label="个人标签" data-i18n-aria="about.pillsAria">
+            <span data-i18n="about.pill1">网页工具</span><span data-i18n="about.pill2">项目展示</span><span data-i18n="about.pill3">生活记录</span>
+            <span data-i18n="about.pill4">静态站点</span><span data-i18n="about.pill5">界面设计</span><span data-i18n="about.pill6">产品思维</span><span data-i18n="about.pill7">持续迭代</span>
           </div>
         </div>
         <div class="contact-card">
-          <h3>联系方式</h3>
+          <h3 data-i18n="contact.title">联系方式</h3>
           <div class="contact-row">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
             <span class="meta"><small>Email</small><a href="mailto:994327432@qq.com">994327432@qq.com</a></span>
@@ -345,7 +347,7 @@
           </div>
           <div class="contact-row">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v12H7l-3 3z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
-            <span class="meta"><small>微信</small><span>yufeng_99432</span></span>
+            <span class="meta"><small data-i18n="contact.wechat">微信</small><span>yufeng_99432</span></span>
           </div>
         </div>
       </div>
@@ -353,8 +355,8 @@
   </main>
 
   <footer class="shell">
-    <span>© <span id="year"></span> 御风 YUFENG · MADE WITH CURIOSITY</span>
-    <a href="#home">回到顶部 ↑</a>
+    <span>© <span id="year"></span> <span data-i18n="footer.copy">御风 YUFENG · MADE WITH CURIOSITY</span></span>
+    <a href="#home" data-i18n="footer.top">回到顶部 ↑</a>
   </footer>
 
   <script>
@@ -364,63 +366,182 @@
             status 'online' 在线 / 'pending' 待上线
             url 链接(留空则不跳转) | desc 简介
             tags 搜索关键词 | icon 图标SVG | color 图标颜色
+            en 英文文案 { title, desc, tags }
        ========================================================= */
+    /* 界面文案（中 / 英），卡片文案则写在每个作品的 en 字段里 */
+    const I18N = {
+      zh: {
+        'meta.title': '御风 · Yufeng — 个人作品集',
+        'meta.desc': '御风的个人作品集 —— 工具、作品与个人项目的集中展示。静态部署，方便扩展。',
+        'brand.aria': '御风 首页',
+        'nav.aria': '主导航',
+        'nav.home': '首页',
+        'nav.works': '作品',
+        'nav.about': '关于',
+        'theme.aria': '切换主题',
+        'lang.aria': '切换到英文',
+        'hero.eyebrow': '个人作品集 · PORTFOLIO',
+        'hero.title': ' ⌈ <span class="accent"> 御风</span> ⌋ 的空间',
+        'hero.lead': '这里收集了我做过的工具、作品，以及一些想慢慢搭建的小站。选一个，去看看。',
+        'hero.asideValue': '正在打磨数字生活的边角',
+        'hero.asideSub': '工具 · 作品 · 关于 · 持续更新',
+        'works.title': '站点与项目',
+        'filter.aria': '按类别筛选',
+        'filter.all': '全部',
+        'filter.tools': '工具',
+        'filter.works': '作品',
+        'filter.about': '关于',
+        'search.placeholder': '搜索站点、关键词...',
+        'search.aria': '搜索作品',
+        'status.online': '在线',
+        'status.pending': '待上线',
+        'cat.tool': '工具',
+        'cat.work': '作品',
+        'cat.about': '关于',
+        'empty': '没有找到匹配的作品。',
+        'about.title': '关于',
+        'about.heading': '偏好把细碎问题，做成「真正能用的工具」。',
+        'about.p1': '我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。',
+        'about.p2': '技术栈以静态前端为主，配合少量后端能力；重视「简单可维护、低成本部署、方便持续扩展」。',
+        'about.pillsAria': '个人标签',
+        'about.pill1': '网页工具',
+        'about.pill2': '项目展示',
+        'about.pill3': '生活记录',
+        'about.pill4': '静态站点',
+        'about.pill5': '界面设计',
+        'about.pill6': '产品思维',
+        'about.pill7': '持续迭代',
+        'contact.title': '联系方式',
+        'contact.wechat': '微信',
+        'footer.copy': '御风 YUFENG · MADE WITH CURIOSITY',
+        'footer.top': '回到顶部 ↑'
+      },
+      en: {
+        'meta.title': 'Yufeng — Personal Portfolio',
+        'meta.desc': "Yufeng's personal portfolio — tools, works and personal projects in one place.",
+        'brand.aria': 'Yufeng home',
+        'nav.aria': 'Main navigation',
+        'nav.home': 'Home',
+        'nav.works': 'Works',
+        'nav.about': 'About',
+        'theme.aria': 'Toggle theme',
+        'lang.aria': 'Switch to Chinese',
+        'hero.eyebrow': 'PERSONAL PORTFOLIO',
+        'hero.title': ' ⌈ <span class="accent"> Yufeng</span> ⌋\'s Space',
+        'hero.lead': "I collect the tools, works and small sites I've built here. Pick one and take a look.",
+        'hero.asideValue': 'Polishing the edges of digital life',
+        'hero.asideSub': 'Tools · Works · About · Always updating',
+        'works.title': 'Sites & Projects',
+        'filter.aria': 'Filter by category',
+        'filter.all': 'All',
+        'filter.tools': 'Tools',
+        'filter.works': 'Works',
+        'filter.about': 'About',
+        'search.placeholder': 'Search sites, keywords...',
+        'search.aria': 'Search works',
+        'status.online': 'Live',
+        'status.pending': 'Pending',
+        'cat.tool': 'Tool',
+        'cat.work': 'Work',
+        'cat.about': 'About',
+        'empty': 'No matching works found.',
+        'about.title': 'About',
+        'about.heading': 'Turning small everyday problems into tools that actually work.',
+        'about.p1': 'I like slowly turning small needs in life into pages, tools and products. This site is where all those little things live — tools, works, ideas and entry points to long-term projects. I hope it keeps evolving with me.',
+        'about.p2': 'Mostly static front-end with a little back-end. I value simple, maintainable code, low-cost deployment and easy continued expansion.',
+        'about.pillsAria': 'Personal tags',
+        'about.pill1': 'Web Tools',
+        'about.pill2': 'Project Showcase',
+        'about.pill3': 'Life Notes',
+        'about.pill4': 'Static Sites',
+        'about.pill5': 'UI Design',
+        'about.pill6': 'Product Thinking',
+        'about.pill7': 'Keep Iterating',
+        'contact.title': 'Contact',
+        'contact.wechat': 'WeChat',
+        'footer.copy': 'YUFENG · MADE WITH CURIOSITY',
+        'footer.top': 'Back to top ↑'
+      }
+    };
+
+    /* 当前语言（记忆到 localStorage） */
+    let lang = 'zh';
+    try {
+      const savedLang = localStorage.getItem('yf-lang');
+      if (savedLang === 'zh' || savedLang === 'en') lang = savedLang;
+    } catch (e) { /* 隐私模式下忽略 */ }
+
     const PROJECTS = [
       { title: "多平台配图裁剪", category: "工具", status: "online", url: "https://img-cropper-1bm.pages.dev/",
         desc: "公众号、小程序、小红书与抖音封面配图一键裁剪工具。",
         tags: "配图 裁剪 封面 社交媒体 小红书 公众号", color: "#7C9CFF",
+        en: { title: "Multi-platform Image Cropper", desc: "One-click cover cropping for WeChat, Mini Programs, Xiaohongshu and Douyin.", tags: "crop cover social media xiaohongshu wechat douyin" },
         icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
       { title: "艺术二维码生成器", category: "工具", status: "online", url: "https://qr-art.pages.dev/",
         desc: "艺术背景融合、动态 GIF、Logo 叠加，支持中英双语，可下载 PNG/GIF。",
         tags: "二维码 QR 艺术 动态 GIF Logo 生成器 双语", color: "#64D6C1",
+        en: { title: "Art QR Code Generator", desc: "Artistic backgrounds, animated GIF, logo overlay and a bilingual UI. Export PNG/GIF.", tags: "qr art artistic gif logo generator bilingual" },
         icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
       { title: "二维码文件传输", category: "工具", status: "online", url: "https://raptorqr-9ve.pages.dev/",
         desc: "把文件通过二维码流传输到目标设备，适合受限环境。",
         tags: "光学 二维码 文件传输 传输工具", color: "#64D6C1",
+        en: { title: "QR File Transfer", desc: "Stream files to another device through QR codes — handy in restricted environments.", tags: "qr file transfer optical stream" },
         icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
       { title: "个人简历", category: "关于", status: "pending", url: "",
         desc: "经历、技能与正在关注的事情，慢慢整理成一页。",
         tags: "简历 履历 关于我 profile cv", color: "#F0B36B",
+        en: { title: "Resume", desc: "Experience, skills and what I'm exploring — slowly organized into one page.", tags: "resume cv profile experience skills" },
         icon: '<rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
       { title: "星野笔记", category: "作品", status: "online", url: "https://astro-blog-eqt.pages.dev/",
         desc: "关于夜空、宇宙，以及对宇宙的一点好奇。",
         tags: "天文 星空 宇宙 观测 astronomy 博客", color: "#8FB4FF",
+        en: { title: "Starry Notes", desc: "Notes about the night sky, the universe, and a little curiosity about it.", tags: "astronomy stars universe observation blog" },
         icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
       { title: "账单分类", category: "工具", status: "pending", url: "",
         desc: "把日常账单理清楚，让每一笔花费都看得见。",
         tags: "账单 分类 记账 财务 日常消费", color: "#F09A7A",
+        en: { title: "Bill Classifier", desc: "Sort everyday bills and make every expense visible.", tags: "bills expenses budget finance tracking" },
         icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
       { title: "一些文字", category: "作品", status: "pending", url: "",
         desc: "不定期写下来的想法、记录和小小的发现。",
         tags: "博客 文章 随笔 写作 notes 文字", color: "#5FCFB0",
+        en: { title: "Some Words", desc: "Occasional thoughts, notes and small discoveries.", tags: "blog articles essays writing notes" },
         icon: '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h8"></path>' },
       { title: "更多，正在路上", category: "关于", status: "pending", url: "",
         desc: "新的小项目会陆续放在这里，保持好奇，继续折腾。",
         tags: "更多 项目 联系 关于 me", color: "#D8C56B",
+        en: { title: "More on the Way", desc: "New small projects will land here — stay curious, keep tinkering.", tags: "more projects contact about me" },
         icon: '<path d="M12 5v14M5 12h14"></path>' }
     ];
 
     const SVG_NS = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 
+    const CAT_KEY = { "工具": "tool", "作品": "work", "关于": "about" };
+
     function cardHTML(p) {
+      const t = I18N[lang];
+      const title = lang === 'en' ? p.en.title : p.title;
+      const desc = lang === 'en' ? p.en.desc : p.desc;
       const online = p.status === "online";
-      const statusHTML = online ? '<span class="status online">在线</span>' : '<span class="status">待上线</span>';
+      const statusHTML = online ? `<span class="status online">${t['status.online']}</span>` : `<span class="status">${t['status.pending']}</span>`;
       const tail = p.url
         ? '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>'
         : '<span class="soon">Soon</span>';
+      // 中英文都进搜索索引，任何语言下都能搜到
+      const search = [p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc].join(' ').toLowerCase();
       const inner = `
         <div class="card-top">
           <span class="card-icon" style="--icon-color:${p.color}"><svg ${SVG_NS}>${p.icon}</svg></span>
           ${statusHTML}
         </div>
-        <h3>${p.title}</h3>
-        <p>${p.desc}</p>
-        <div class="card-bottom"><span class="tag">${p.category}</span>${tail}</div>`;
+        <h3>${title}</h3>
+        <p>${desc}</p>
+        <div class="card-bottom"><span class="tag">${t['cat.' + CAT_KEY[p.category]]}</span>${tail}</div>`;
       // 有链接时整张卡片可点击；无链接则为普通卡片
       if (p.url) {
-        return `<a class="card reveal" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${p.title}" data-category="${p.category}" data-search="${(p.title + ' ' + p.tags + ' ' + p.desc).toLowerCase()}">${inner}</a>`;
+        return `<a class="card reveal" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${title}" data-category="${p.category}" data-search="${search}">${inner}</a>`;
       }
-      return `<article class="card reveal" data-category="${p.category}" data-search="${(p.title + ' ' + p.tags + ' ' + p.desc).toLowerCase()}">${inner}</article>`;
+      return `<article class="card reveal" data-category="${p.category}" data-search="${search}">${inner}</article>`;
     }
 
     const grid = document.querySelector('#site-grid');
@@ -451,7 +572,7 @@
       if (visible === 0 && !empty) {
         empty = document.createElement('div');
         empty.className = 'empty';
-        empty.textContent = '没有找到匹配的作品。';
+        empty.textContent = I18N[lang].empty;
         grid.append(empty);
       } else if (visible > 0 && empty) { empty.remove(); }
     }
@@ -464,6 +585,28 @@
       });
     });
     searchInput.addEventListener('input', updateCards);
+
+    /* 中英文切换 */
+    const langToggle = document.querySelector('#lang-toggle');
+    function applyLanguage(next) {
+      const t = I18N[next];
+      document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
+      document.title = t['meta.title'];
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', t['meta.desc']);
+      document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t[el.dataset.i18n] || ''; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t[el.dataset.i18nHtml] || ''; });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t[el.dataset.i18nPlaceholder] || ''; });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t[el.dataset.i18nAria] || ''); });
+      langToggle.textContent = next === 'zh' ? 'EN' : '中';
+      langToggle.setAttribute('aria-label', t['lang.aria']);
+    }
+    langToggle.addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      try { localStorage.setItem('yf-lang', lang); } catch (e) { /* 隐私模式下忽略 */ }
+      applyLanguage(lang);
+      render();
+    });
 
     /* 主题切换（记忆到 localStorage，并同步地址栏 theme-color） */
     const themeToggle = document.querySelector('#theme-toggle');
@@ -505,6 +648,7 @@
     }
 
     document.querySelector('#year').textContent = new Date().getFullYear();
+    applyLanguage(lang);
     render();
     bindReveal(document.querySelectorAll('.reveal'));
   </script>

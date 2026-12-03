@@ -205,6 +205,9 @@
     .card p { margin: 0; color: var(--text-soft); font-size: 0.84rem; line-height: 1.7; flex: 1; }
     .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 18px; }
     .tag { color: var(--muted); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .card-tail { display: inline-flex; align-items: center; gap: 10px; }
+    .type-chip { font-size: 0.6rem; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); text-transform: uppercase; }
+    .type-chip.is-internal { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--grad-soft); }
     .card-go { color: var(--muted); display: inline-flex; transition: transform 0.2s ease, color 0.2s ease; }
     .card-go svg { width: 16px; height: 16px; }
     .card:hover .card-go { color: var(--accent); transform: translate(2px, -2px); }
@@ -364,6 +367,7 @@
        作品数据 —— 想新增一个作品，只需往下面这个数组加一条对象。
        字段：title 标题 | category 分类(工具/作品/关于)
             status 'online' 在线 / 'pending' 待上线
+            type   'internal' 站内页面(直接放进本仓库) / 'external' 独立部署的外链
             url 链接(留空则不跳转) | desc 简介
             tags 搜索关键词 | icon 图标SVG | color 图标颜色
             en 英文文案 { title, desc, tags }
@@ -398,6 +402,8 @@
         'cat.tool': '工具',
         'cat.work': '作品',
         'cat.about': '关于',
+        'type.internal': '站内',
+        'type.external': '外链',
         'empty': '没有找到匹配的作品。',
         'about.title': '关于',
         'about.heading': '偏好把细碎问题，做成「真正能用的工具」。',
@@ -444,6 +450,8 @@
         'cat.tool': 'Tool',
         'cat.work': 'Work',
         'cat.about': 'About',
+        'type.internal': 'Internal',
+        'type.external': 'External',
         'empty': 'No matching works found.',
         'about.title': 'About',
         'about.heading': 'Turning small everyday problems into tools that actually work.',
@@ -464,50 +472,56 @@
       }
     };
 
-    /* 当前语言（记忆到 localStorage） */
+    /* 当前语言：URL 参数优先（跨站接力），其次 localStorage */
+    const urlParams = new URLSearchParams(location.search);
     let lang = 'zh';
     try {
       const savedLang = localStorage.getItem('yf-lang');
       if (savedLang === 'zh' || savedLang === 'en') lang = savedLang;
     } catch (e) { /* 隐私模式下忽略 */ }
+    const urlLang = urlParams.get('lang');
+    if (urlLang === 'zh' || urlLang === 'en') {
+      lang = urlLang;
+      try { localStorage.setItem('yf-lang', lang); } catch (e) { /* 隐私模式下忽略 */ }
+    }
 
     const PROJECTS = [
-      { title: "多平台配图裁剪", category: "工具", status: "online", url: "https://img-cropper-1bm.pages.dev/",
+      { title: "多平台配图裁剪", category: "工具", type: "external", status: "online", url: "https://img-cropper-1bm.pages.dev/",
         desc: "公众号、小程序、小红书与抖音封面配图一键裁剪工具。",
         tags: "配图 裁剪 封面 社交媒体 小红书 公众号", color: "#7C9CFF",
         en: { title: "Multi-platform Image Cropper", desc: "One-click cover cropping for WeChat, Mini Programs, Xiaohongshu and Douyin.", tags: "crop cover social media xiaohongshu wechat douyin" },
         icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
-      { title: "艺术二维码生成器", category: "工具", status: "online", url: "https://qr-art.pages.dev/",
+      { title: "艺术二维码生成器", category: "工具", type: "external", status: "online", url: "https://qr-art.pages.dev/",
         desc: "艺术背景融合、动态 GIF、Logo 叠加，支持中英双语，可下载 PNG/GIF。",
         tags: "二维码 QR 艺术 动态 GIF Logo 生成器 双语", color: "#64D6C1",
         en: { title: "Art QR Code Generator", desc: "Artistic backgrounds, animated GIF, logo overlay and a bilingual UI. Export PNG/GIF.", tags: "qr art artistic gif logo generator bilingual" },
         icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
-      { title: "二维码文件传输", category: "工具", status: "online", url: "https://raptorqr-9ve.pages.dev/",
+      { title: "二维码文件传输", category: "工具", type: "external", status: "online", url: "https://raptorqr-9ve.pages.dev/",
         desc: "把文件通过二维码流传输到目标设备，适合受限环境。",
         tags: "光学 二维码 文件传输 传输工具", color: "#64D6C1",
         en: { title: "QR File Transfer", desc: "Stream files to another device through QR codes — handy in restricted environments.", tags: "qr file transfer optical stream" },
         icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
-      { title: "个人简历", category: "关于", status: "pending", url: "",
+      { title: "个人简历", category: "关于", type: "internal", status: "pending", url: "",
         desc: "经历、技能与正在关注的事情，慢慢整理成一页。",
         tags: "简历 履历 关于我 profile cv", color: "#F0B36B",
         en: { title: "Resume", desc: "Experience, skills and what I'm exploring — slowly organized into one page.", tags: "resume cv profile experience skills" },
         icon: '<rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
-      { title: "星野笔记", category: "作品", status: "online", url: "https://astro-blog-eqt.pages.dev/",
+      { title: "星野笔记", category: "作品", type: "external", status: "online", url: "https://astro-blog-eqt.pages.dev/",
         desc: "关于夜空、宇宙，以及对宇宙的一点好奇。",
         tags: "天文 星空 宇宙 观测 astronomy 博客", color: "#8FB4FF",
         en: { title: "Starry Notes", desc: "Notes about the night sky, the universe, and a little curiosity about it.", tags: "astronomy stars universe observation blog" },
         icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
-      { title: "账单分类", category: "工具", status: "pending", url: "",
+      { title: "账单分类", category: "工具", type: "internal", status: "pending", url: "",
         desc: "把日常账单理清楚，让每一笔花费都看得见。",
         tags: "账单 分类 记账 财务 日常消费", color: "#F09A7A",
         en: { title: "Bill Classifier", desc: "Sort everyday bills and make every expense visible.", tags: "bills expenses budget finance tracking" },
         icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
-      { title: "一些文字", category: "作品", status: "pending", url: "",
+      { title: "一些文字", category: "作品", type: "internal", status: "pending", url: "",
         desc: "不定期写下来的想法、记录和小小的发现。",
         tags: "博客 文章 随笔 写作 notes 文字", color: "#5FCFB0",
         en: { title: "Some Words", desc: "Occasional thoughts, notes and small discoveries.", tags: "blog articles essays writing notes" },
         icon: '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h8"></path>' },
-      { title: "更多，正在路上", category: "关于", status: "pending", url: "",
+      { title: "更多，正在路上", category: "关于", type: "internal", status: "pending", url: "",
         desc: "新的小项目会陆续放在这里，保持好奇，继续折腾。",
         tags: "更多 项目 联系 关于 me", color: "#D8C56B",
         en: { title: "More on the Way", desc: "New small projects will land here — stay curious, keep tinkering.", tags: "more projects contact about me" },
@@ -518,12 +532,23 @@
 
     const CAT_KEY = { "工具": "tool", "作品": "work", "关于": "about" };
 
+    /* 跳转外链时附带 lang/theme，让目标站继承当前语言与主题 */
+    function relayUrl(url) {
+      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const [base, ...hashParts] = String(url).split('#');
+      const hash = hashParts.length ? '#' + hashParts.join('#') : '';
+      const sep = base.indexOf('?') === -1 ? '?' : '&';
+      return base + sep + `lang=${lang}&theme=${theme}` + hash;
+    }
+
     function cardHTML(p) {
       const t = I18N[lang];
       const title = lang === 'en' ? p.en.title : p.title;
       const desc = lang === 'en' ? p.en.desc : p.desc;
       const online = p.status === "online";
       const statusHTML = online ? `<span class="status online">${t['status.online']}</span>` : `<span class="status">${t['status.pending']}</span>`;
+      const typeKey = p.type === "internal" ? "internal" : "external";
+      const typeHTML = p.url ? `<span class="type-chip is-${typeKey}">${t['type.' + typeKey]}</span>` : '';
       const tail = p.url
         ? '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>'
         : '<span class="soon">Soon</span>';
@@ -536,10 +561,10 @@
         </div>
         <h3>${title}</h3>
         <p>${desc}</p>
-        <div class="card-bottom"><span class="tag">${t['cat.' + CAT_KEY[p.category]]}</span>${tail}</div>`;
+        <div class="card-bottom"><span class="tag">${t['cat.' + CAT_KEY[p.category]]}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
       // 有链接时整张卡片可点击；无链接则为普通卡片
       if (p.url) {
-        return `<a class="card reveal" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${title}" data-category="${p.category}" data-search="${search}">${inner}</a>`;
+        return `<a class="card reveal" href="${p.url}" data-url="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${title}" data-category="${p.category}" data-search="${search}">${inner}</a>`;
       }
       return `<article class="card reveal" data-category="${p.category}" data-search="${search}">${inner}</article>`;
     }
@@ -549,6 +574,12 @@
     const searchInput = document.querySelector('#search-input');
     const countEl = document.querySelector('#site-count');
     let activeFilter = 'all';
+
+    // 点击外链卡片时按当前语言/主题拼接跳转参数
+    grid.addEventListener('click', (e) => {
+      const a = e.target.closest('a.card');
+      if (a && a.dataset.url) a.href = relayUrl(a.dataset.url);
+    });
 
     function render() {
       grid.innerHTML = PROJECTS.map(cardHTML).join('');
@@ -618,7 +649,13 @@
     };
     let saved = null;
     try { saved = localStorage.getItem('yf-theme'); } catch (e) { /* 隐私模式下忽略 */ }
-    if (saved === 'light' || saved === 'dark') applyTheme(saved);
+    const urlTheme = urlParams.get('theme');
+    if (urlTheme === 'light' || urlTheme === 'dark') {
+      applyTheme(urlTheme);
+      try { localStorage.setItem('yf-theme', urlTheme); } catch (e) { /* 隐私模式下忽略 */ }
+    } else if (saved === 'light' || saved === 'dark') {
+      applyTheme(saved);
+    }
     themeToggle.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(next);

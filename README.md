@@ -2,6 +2,8 @@
 
 纯静态个人站，零构建，可直接部署到 Cloudflare Pages / GitHub Pages。主页由根目录 `index.html` 管理项目列表；简单工具可放在仓库内自己的目录中用相对路径引用，复杂或独立部署的项目（如艺术二维码生成器）则直接外链其 Cloudflare Pages 网址。暗色主题并内置亮/暗切换。
 
+本仓库同时是**跨站左侧栏的唯一维护点**：`rail.css` + `rail.js` + 5 项站点清单都在这里，其他外链仓库通过远程引用使用同一份侧栏，不再各自维护副本。
+
 ## 页面结构
 
 - 顶栏：品牌标识 + 导航 + 中英文切换 + 主题切换（均记忆到 `localStorage`，主题色同步地址栏 `theme-color`）
@@ -31,7 +33,31 @@
 
 卡片会自动渲染、参与筛选与搜索（中英文索引都会参与，搜索范围为标题、简介和 `tags`），无需改任何 HTML 结构。有 `url` 的作品整张卡片可点击跳转（新标签页），无 `url` 的显示 `Soon` 且不可点击。仓库内的简单工具可用相对路径，例如 `tools/xxx/index.html`；复杂或独立部署的项目（如艺术二维码生成器）则填 Cloudflare Pages 完整网址。
 
-`type` 决定卡片底部的小标签：`internal` 显示「站内」，`external` 显示「外链」（随语言切换）。外链跳转时会自动附带 `?lang=zh|en&theme=dark|light`，目标站启动时优先读取这两个参数并写入 `localStorage`，实现语言与主题的跨站接力；各独立站内也会内置一份相同的作品清单，形成互相导流的作品网络。
+`type` 决定卡片底部的小标签：`internal` 显示「站内」，`external` 显示「外链」（随语言切换）。外链跳转时会自动附带 `?lang=zh|en&theme=dark|light`，目标站启动时优先读取这两个参数并写入 `localStorage`，实现语言与主题的跨站接力。
+
+## 共享侧栏（外链仓库接入方式）
+
+侧栏的样式、DOM 注入、站点清单与交互全部集中在本仓库的两个文件：
+
+- `rail.css`：侧栏视觉、折叠宽度变量 `--rail-w`、移动端抽屉
+- `rail.js`：注入侧栏 DOM、渲染 5 项清单、折叠/抽屉、语言主题接力、当前站高亮
+
+外链站只需两步：
+
+```html
+<!-- 放在 <head> -->
+<link rel="stylesheet" href="https://yufeng-8x3.pages.dev/rail.css">
+<script src="https://yufeng-8x3.pages.dev/rail.js" data-current="qr-art" defer></script>
+```
+
+宿主站职责（其余全部删除）：
+
+1. `data-current` 填自己的 id：`yufeng` / `img-cropper` / `qr-art` / `raptorqr` / `astro-blog`。
+2. 提供设计令牌：`--bg --surface --surface-hover --border --border-strong --text --text-soft --muted --grad-soft --accent --font-display`（各站已具备）。
+3. 页面内容用 `padding-left: var(--rail-w)` 给侧栏留位（`rail.css` 已处理 body；若宿主 CSS 另设了 body padding 需移除）。
+4. 删掉本地的侧栏 HTML 骨架、`SITES` 清单、折叠/抽屉/接力 JS 与 `.rail-*` 样式副本。
+
+清单、文案、交互变更只改本仓库的 `rail.js` / `rail.css`，推送后所有外链站自动生效。注意：跨域 `<script>` / `<link>` 不受 CORS 限制；浏览器可能有缓存，强刷或用带版本号的 URL 可立即看到更新。
 
 ## 中英文切换
 

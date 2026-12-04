@@ -2,9 +2,12 @@
    rail.css —— 跨站共享的侧边栏样式（单一来源：yufeng 仓库）
    外链站只需 <link rel="stylesheet" href="https://yufeng-8x3.pages.dev/rail.css">
    依赖宿主站提供设计令牌：--bg/--surface/--border/--text 等（各站已具备）
+
+   侧栏内容固定为：品牌 + 一句整体介绍 + 全部作品 + 4 个分类入口。
+   不列具体项目 —— 新增作品只改 rail.js 的 SITES，本文件无需改动。
    ============================================================ */
 
-:root { --rail-w: 236px; }
+:root { --rail-w: 244px; }
 body { padding-left: var(--rail-w); }
 body.rail-collapsed { --rail-w: 74px; }
 
@@ -12,7 +15,7 @@ body.rail-collapsed { --rail-w: 74px; }
 .rail {
   position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
   width: var(--rail-w);
-  display: flex; flex-direction: column; gap: 18px;
+  display: flex; flex-direction: column; gap: 14px;
   padding: 20px 14px 18px;
   border-right: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg) 84%, transparent);
@@ -29,55 +32,58 @@ body.rail-collapsed { --rail-w: 74px; }
   width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px 10px 10px 3px;
   background: var(--grad); color: #0a0b0f; display: grid; place-items: center;
 }
-.rail-nav { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; overflow-x: hidden; }
 
-/* 分类标题（可点击 → 主页 ?tag= 过滤视图） */
-.rail-group {
-  display: flex; align-items: baseline; gap: 7px;
-  margin: 14px 2px 2px; padding: 5px 8px; border-radius: 8px;
-  color: var(--text); transition: background .2s ease, color .2s ease;
-}
-.rail-group:hover { background: var(--surface-hover); color: var(--accent); }
-.rail-group-label { font-size: .66rem; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
-.rail-group-en {
-  font-size: .56rem; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--muted); opacity: .6; white-space: nowrap;
-}
-.rail-group:hover .rail-group-label { color: var(--accent); }
-
-/* 空分类提示 */
-.rail-empty {
-  margin: 2px 8px 4px; padding: 9px 11px; border: 1px dashed var(--border);
-  border-radius: 10px; font-size: .68rem; line-height: 1.5; color: var(--muted);
+/* 整体介绍：一句说清这个站群是做什么的 */
+.rail-intro {
+  margin: -8px 4px 4px; font-size: .7rem; line-height: 1.55;
+  color: var(--muted); letter-spacing: .01em;
 }
 
-/* 项目：标题 + 一行引流文案 */
-.rail-item {
-  display: flex; align-items: center; gap: 11px; padding: 8px 10px;
+.rail-nav { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; overflow-x: hidden; }
+
+/* 全部作品（默认视图，进主页不带 tag） */
+.rail-all {
+  display: flex; align-items: center; gap: 11px; padding: 9px 10px;
   border-radius: 12px; border: 1px solid transparent;
-  color: var(--text-soft); font-size: .82rem; white-space: nowrap;
+  color: var(--text); font-size: .82rem; font-weight: 600; white-space: nowrap;
   transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
-.rail-all { margin-bottom: 2px; }
-.rail-all .rail-icon { color: var(--accent); }
-.rail-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.rail-item .rail-label { font-weight: 600; }
-.rail-item-desc {
+.rail-all .rail-cat-icon { color: var(--accent); }
+.rail-all:hover { background: var(--surface-hover); color: var(--accent); }
+
+/* 分类入口：图标 + 名称（中英）+ 一句整体介绍 */
+.rail-cat {
+  display: flex; align-items: flex-start; gap: 11px; padding: 10px;
+  border-radius: 12px; border: 1px solid transparent;
+  color: var(--text-soft); transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.rail-cat:hover {
+  color: var(--text); background: var(--surface-hover);
+  border-color: var(--border-strong, var(--border));
+}
+.rail-cat-icon {
+  flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px;
+  display: grid; place-items: center; color: var(--muted);
+  transition: color .2s ease;
+}
+.rail-cat:hover .rail-cat-icon { color: var(--accent); }
+.rail-cat-icon svg { width: 18px; height: 18px; }
+.rail-cat-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.rail-cat-name {
+  display: flex; align-items: baseline; gap: 6px;
+  font-size: .82rem; font-weight: 600; color: var(--text);
+}
+.rail-cat-en {
+  font-size: .56rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); opacity: .7; white-space: nowrap;
+}
+.rail-cat-desc {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; white-space: normal;
-  font-size: .67rem; line-height: 1.42; color: var(--muted);
+  overflow: hidden; font-size: .67rem; line-height: 1.42; color: var(--muted);
 }
-.rail-item:hover { color: var(--text); background: var(--surface-hover); }
-.rail-item.is-current { color: var(--text); background: var(--grad-soft); border-color: var(--border-strong, var(--border)); }
-.rail-icon { flex: 0 0 20px; width: 20px; height: 20px; display: grid; place-items: center; }
-.rail-icon svg { width: 18px; height: 18px; }
+
 .rail-label { overflow: hidden; text-overflow: ellipsis; transition: opacity .18s ease; }
-.rail-ext { margin-left: auto; display: inline-flex; color: var(--muted); opacity: .85; }
-.rail-ext svg { width: 13px; height: 13px; }
-.rail-dot {
-  margin-left: auto; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
+
 .rail-collapse {
   margin-top: auto; display: flex; align-items: center; gap: 10px;
   padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border);
@@ -87,18 +93,16 @@ body.rail-collapsed { --rail-w: 74px; }
 .rail-collapse:hover { color: var(--text); border-color: var(--border-strong, var(--border)); background: var(--surface-hover); }
 .rail-collapse svg { flex: 0 0 16px; width: 16px; height: 16px; transition: transform .28s ease; }
 
-body.rail-collapsed .rail-item { justify-content: center; padding-left: 0; padding-right: 0; }
+/* 折叠态：只留图标 */
+body.rail-collapsed .rail-all,
+body.rail-collapsed .rail-cat { justify-content: center; padding-left: 0; padding-right: 0; }
 body.rail-collapsed .rail-brand { justify-content: center; }
+body.rail-collapsed .rail-intro,
 body.rail-collapsed .rail-label,
-body.rail-collapsed .rail-ext { opacity: 0; width: 0; margin-left: 0; pointer-events: none; }
+body.rail-collapsed .rail-cat-text { display: none; }
+body.rail-collapsed .rail-cat-icon { margin-top: 0; flex-basis: 22px; }
 body.rail-collapsed .rail-collapse { justify-content: center; }
 body.rail-collapsed .rail-collapse svg { transform: rotate(180deg); }
-body.rail-collapsed .rail-group { justify-content: center; margin: 10px 0 2px; padding: 4px 0; }
-body.rail-collapsed .rail-group-label { margin-top: 0; display: none; }
-body.rail-collapsed .rail-group-en { font-size: .5rem; }
-body.rail-collapsed .rail-item-desc,
-body.rail-collapsed .rail-empty { display: none; }
-body.rail-collapsed .rail-text { flex: 0; }
 
 /* 移动端抽屉 */
 .rail-scrim {
@@ -125,15 +129,13 @@ body.rail-open .rail-scrim { display: block; }
   body.rail-open { overflow: hidden; }
   .rail-collapse { display: none; }
   .rail-open-btn { display: grid; }
-  body.rail-collapsed .rail-item { justify-content: flex-start; padding: 8px 10px; }
+  body.rail-collapsed .rail-all,
+  body.rail-collapsed .rail-cat { justify-content: flex-start; padding: 9px 10px; }
   body.rail-collapsed .rail-brand { justify-content: flex-start; }
-  body.rail-collapsed .rail-label,
-  body.rail-collapsed .rail-ext { opacity: 1; width: auto; margin-left: unset; pointer-events: auto; }
-  body.rail-collapsed .rail-group { justify-content: flex-start; margin: 14px 2px 2px; padding: 5px 8px; }
-  body.rail-collapsed .rail-group-label { display: inline; }
-  body.rail-collapsed .rail-text { flex: 1; }
-  body.rail-collapsed .rail-item-desc { display: -webkit-box; }
-  body.rail-collapsed .rail-empty { display: block; }
+  body.rail-collapsed .rail-label { display: inline; }
+  body.rail-collapsed .rail-intro { display: block; }
+  body.rail-collapsed .rail-cat-text { display: flex; }
+  body.rail-collapsed .rail-cat-icon { margin-top: 2px; }
 }
 @media (min-width: 861px) {
   body.rail-collapsed .rail { width: 74px; }

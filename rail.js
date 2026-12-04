@@ -8,32 +8,38 @@
    当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog）。
    语言/主题从 <html lang> 与 data-theme 读取，随宿主站切换自动同步。
 
-   ★ 单一数据源：CATEGORIES + SITES 同时供侧栏与 yufeng 主页使用。
+   ★ 侧栏只渲染「品牌 + 一句整体介绍 + 4 个分类入口」，不列任何具体项目。
+     所有具体项目由 yufeng 主页从 SITES 读取、按 ?tag= 过滤展示。
+     新增/调整作品 → 只改下面的 SITES，侧栏永远不用动。
      主页以 <script src=".../rail.js" data-data-only> 引入，只取数据不渲染侧栏。
-     新增/调整作品 → 只改下面的 SITES（tags 可多值，决定出现在哪些分类）。
    ============================================================ */
 (function () {
   'use strict';
 
   var HOME_URL = 'https://yufeng-8x3.pages.dev/';
 
-  /* ---------- 单一数据源：分类 ---------- */
+  /* ---------- 单一数据源：分类（侧栏只显示这 4 个入口） ---------- */
   var CATEGORIES = [
-    { id: 'tool',    zh: '实用工具', en: 'Tools',
-      zhDesc: '打开就能用的小工具，省下你的时间', enDesc: 'Little tools you can use right away' },
-    { id: 'demo',    zh: '互动演示', en: 'Demos',
-      zhDesc: '能动手玩的可视化，看看能做到什么', enDesc: 'Interactive pieces — see what is possible' },
-    { id: 'notes',   zh: '笔记文章', en: 'Notes',
-      zhDesc: '写下过程与想法，慢慢积累', enDesc: 'Notes on the process and the ideas' },
+    { id: 'tool', zh: '实用工具', en: 'Tools',
+      zhDesc: '打开就能用的小工具，省下你的时间', enDesc: 'Little tools you can use right away',
+      icon: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-3 3-3-3z"></path>' },
+    { id: 'demo', zh: '互动演示', en: 'Demos',
+      zhDesc: '能动手玩的可视化，看看能做到什么', enDesc: 'Interactive pieces — see what is possible',
+      icon: '<path d="M4 12s3.5-6 8-6 8 6 8 6-3.5 6-8 6-8-6-8-6z"></path><circle cx="12" cy="12" r="2.5"></circle>' },
+    { id: 'notes', zh: '笔记文章', en: 'Notes',
+      zhDesc: '写下过程与想法，慢慢积累', enDesc: 'Notes on the process and the ideas',
+      icon: '<path d="M6 3.5h9l4 4V20H6z"></path><path d="M14.5 3.5V8H19"></path><path d="M9 12h7M9 16h7"></path>' },
     { id: 'service', zh: '定制服务', en: 'Services',
-      zhDesc: '有想法？我们可以一起做', enDesc: 'Have an idea? Let us build it together' }
+      zhDesc: '有想法？我们可以一起做', enDesc: 'Have an idea? Let us build it together',
+      icon: '<path d="M20 12a8 8 0 0 1-8 8H5l2-3a8 8 0 1 1 13-5z"></path><path d="M9 11h7M9 14h4"></path>' }
   ];
 
-  /* ---------- 单一数据源：站点 / 作品 ----------
+  /* ---------- 单一数据源：站点 / 作品（仅供 yufeng 主页过滤展示） ----------
      字段：id | zh/en 标题 | url | type | icon | color
            tags  分类数组（可多值：既是工具也是演示）
-           status  'online' 在线 / 'pending' 待上线（不进侧栏，只在主页显示）
-           descZh/descEn  引流文案（一句话说清价值，别只写标题）
+           status  'online' 在线 / 'pending' 待上线
+           descZh/descEn  引流文案（一句话说清价值）
+     ★ 侧栏不读取这里的条目；新增作品只改这里，侧栏无需改动。
   */
   var SITES = [
     { id: 'yufeng', zh: '全部作品', en: 'All Works', url: HOME_URL, type: 'internal', home: true, tags: ['home'],
@@ -94,15 +100,17 @@
   if (selfScript && selfScript.hasAttribute && selfScript.hasAttribute('data-data-only')) return;
 
   var I18N = {
-    zh: { aria: '作品导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开作品导航',
-          home: '御风 YUFENG', ext: '外链', groupAria: '按分类浏览', empty: '还在准备中，欢迎来聊聊 →' },
+    zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
+          home: '御风 YUFENG', intro: '把想法做成能用的东西', all: '全部作品',
+          groupAria: '按分类浏览' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
-          home: 'YUFENG', ext: 'External', groupAria: 'Browse by category', empty: 'Coming soon — let us talk →' }
+          home: 'YUFENG', intro: 'Ideas, made real', all: 'All Works',
+          groupAria: 'Browse by category' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
-  var EXT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>';
   var COLLAPSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l-6 6 6 6"></path><path d="M19 6l-6 6 6 6"></path></svg>';
   var MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>';
+  var ALL_ICON = '<path d="M4 6.5h16M4 12h16M4 17.5h16"></path>';
 
   function lang() {
     return /^en/i.test(document.documentElement.lang || '') ? 'en' : 'zh';
@@ -118,7 +126,6 @@
     var hash = parts.length > 1 ? '#' + parts.slice(1).join('#') : '';
     var url = parts[0];
     var sep = url.indexOf('?') === -1 ? '?' : '&';
-    // 去掉旧的 lang/theme 参数，避免累积（保留 tag 等其它参数）
     url = url.replace(/([?&])lang=[^&]*&?/g, function (m, p) { return p === '?' ? '?' : ''; })
              .replace(/([?&])theme=[^&]*&?/g, function (m, p) { return p === '?' ? '?' : ''; })
              .replace(/[?&]$/, '');
@@ -161,6 +168,7 @@
       '<a class="rail-brand" id="yf-rail-brand" href="' + HOME_URL + '" aria-label="御风 YUFENG">' +
         '<span class="mark">Y</span><span class="rail-label" id="yf-rail-brand-label"></span>' +
       '</a>' +
+      '<p class="rail-intro" id="yf-rail-intro"></p>' +
       '<nav class="rail-nav" id="yf-rail-nav" aria-label="' + t('groupAria') + '"></nav>' +
       '<button class="rail-collapse" id="yf-rail-collapse" type="button">' + COLLAPSE_ICON +
         '<span class="rail-label" id="yf-rail-collapse-label"></span></button>';
@@ -177,57 +185,31 @@
     open.type = 'button';
     open.innerHTML = MENU_ICON;
     document.body.appendChild(open);
-    // 若宿主站已有顶栏槽位则复用其位置；否则保持 fixed，并由 init 的
-    // MutationObserver 在 SPA 顶栏渲染出来后再移动进去。
     ensureHostSlot();
-  }
-
-  function siteItemHTML(s, id, L) {
-    var label = L === 'zh' ? s.zh : s.en;
-    var desc = L === 'zh' ? s.descZh : s.descEn;
-    var ico = '<span class="rail-icon">' + iconSvg(s.icon) + '</span>';
-    var text = '<span class="rail-text"><span class="rail-label">' + label + '</span>' +
-               (desc ? '<span class="rail-item-desc">' + desc + '</span>' : '') + '</span>';
-    if (s.id === id) {
-      return '<span class="rail-item is-current" aria-current="page" title="' + desc + '">' + ico + text +
-        '<span class="rail-dot" aria-hidden="true"></span></span>';
-    }
-    return '<a class="rail-item" data-base="' + s.url + '" href="' + relayUrl(s.url) + '" title="' + desc + '">' + ico + text +
-      (s.type === 'external' ? '<span class="rail-ext" aria-hidden="true">' + EXT_ICON + '</span>' : '') + '</a>';
   }
 
   function render() {
     ensureDom();
     var nav = document.getElementById('yf-rail-nav');
-    var id = currentId();
     var L = lang();
-
     var parts = [];
 
-    // 顶部：全部作品（主页入口，不属于任何分类）
-    SITES.filter(function (s) { return s.home; }).forEach(function (s) {
-      var label = L === 'zh' ? s.zh : s.en;
-      parts.push('<a class="rail-item rail-all" data-base="' + s.url + '" href="' + relayUrl(s.url) + '" title="' + label + '">' +
-        '<span class="rail-icon">' + iconSvg(s.icon) + '</span><span class="rail-label">' + label + '</span></a>');
-    });
+    // 默认视图：全部作品（进主页，不带 tag）
+    parts.push('<a class="rail-all" data-base="' + HOME_URL + '" href="' + relayUrl(HOME_URL) + '" title="' + t('all') + '">' +
+      '<span class="rail-cat-icon">' + iconSvg(ALL_ICON) + '</span>' +
+      '<span class="rail-label">' + t('all') + '</span></a>');
 
-    // 按分类分组；多标签项目会出现在多个分组
+    // 仅 4 个分类入口：分类标题 + 一句整体介绍；具体项目由主页 ?tag= 过滤展示
     CATEGORIES.forEach(function (cat) {
       var label = L === 'zh' ? cat.zh : cat.en;
       var desc = L === 'zh' ? cat.zhDesc : cat.enDesc;
       var url = catUrl(cat.id);
-      parts.push('<a class="rail-group" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
-        '<span class="rail-group-label">' + label + '</span>' +
-        '<span class="rail-group-en">' + cat.en + '</span></a>');
-
-      var members = SITES.filter(function (s) {
-        return !s.home && s.status === 'online' && s.tags && s.tags.indexOf(cat.id) !== -1;
-      });
-      if (members.length === 0) {
-        parts.push('<div class="rail-empty">' + t('empty') + '</div>');
-      } else {
-        members.forEach(function (s) { parts.push(siteItemHTML(s, id, L)); });
-      }
+      parts.push('<a class="rail-cat" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
+        '<span class="rail-cat-icon">' + iconSvg(cat.icon) + '</span>' +
+        '<span class="rail-cat-text">' +
+          '<span class="rail-cat-name">' + label + '<span class="rail-cat-en">' + cat.en + '</span></span>' +
+          '<span class="rail-cat-desc">' + desc + '</span>' +
+        '</span></a>');
     });
 
     nav.innerHTML = parts.join('');
@@ -240,6 +222,7 @@
     brandLabel.textContent = t('home');
     brand.href = relayUrl(HOME_URL);
     brand.setAttribute('aria-label', t('home'));
+    document.getElementById('yf-rail-intro').textContent = t('intro');
 
     var collapsed = document.body.classList.contains('rail-collapsed');
     var collapseLabel = t(collapsed ? 'expand' : 'collapse');
@@ -277,15 +260,13 @@
     scrim.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
     nav.addEventListener('click', function (e) {
-      if (e.target.closest('a.rail-item, a.rail-group')) closeDrawer();
+      if (e.target.closest('a.rail-all, a.rail-cat')) closeDrawer();
     });
-    // 跨站链接点击瞬间重算参数，避免宿主切换语言/主题后 href 过期
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a[data-base]');
       if (a && a.getAttribute('data-base')) a.href = relayUrl(a.getAttribute('data-base'));
     }, true);
 
-    // 宿主切换语言/主题后重渲染（各站都是改 <html> 属性）
     var mo = new MutationObserver(function () { render(); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
     window.addEventListener('langchange', render);
@@ -299,7 +280,6 @@
     render();
     bind();
 
-    // SPA 顶栏晚于 DOMContentLoaded 渲染时，等槽位出现再把汉堡按钮移进去
     if (!ensureHostSlot() && typeof MutationObserver !== 'undefined') {
       var slotObserver = new MutationObserver(function () {
         if (ensureHostSlot()) slotObserver.disconnect();

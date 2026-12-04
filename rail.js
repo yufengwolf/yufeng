@@ -7,29 +7,97 @@
                ③ body 预留 padding-left（rail.css 已处理）。
    当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog）。
    语言/主题从 <html lang> 与 data-theme 读取，随宿主站切换自动同步。
+
+   ★ 单一数据源：CATEGORIES + SITES 同时供侧栏与 yufeng 主页使用。
+     主页以 <script src=".../rail.js" data-data-only> 引入，只取数据不渲染侧栏。
+     新增/调整作品 → 只改下面的 SITES（tags 可多值，决定出现在哪些分类）。
    ============================================================ */
 (function () {
   'use strict';
 
   var HOME_URL = 'https://yufeng-8x3.pages.dev/';
-  var SITES = [
-    { id: 'yufeng', zh: '御风主页', en: 'Yufeng Home', url: HOME_URL, type: 'internal',
-      icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
-    { id: 'img-cropper', zh: '多平台配图裁剪', en: 'Image Cropper', url: 'https://img-cropper-1bm.pages.dev/', type: 'external',
-      icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
-    { id: 'qr-art', zh: '艺术二维码生成器', en: 'Art QR Generator', url: 'https://qr-art.pages.dev/', type: 'external',
-      icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
-    { id: 'raptorqr', zh: '二维码文件传输', en: 'QR File Transfer', url: 'https://raptorqr-9ve.pages.dev/', type: 'external',
-      icon: '<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8"></path><path d="M20 4v4h-4"></path><path d="M20 12a8 8 0 0 1-13.7 5.7L4 16"></path><path d="M4 20v-4h4"></path>' },
-    { id: 'astro-solar-3d', zh: '太阳系 3D 可视化', en: 'Solar System 3D', url: 'https://astro-solar-3d.pages.dev/', type: 'external',
-      icon: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>' },
-    { id: 'astro-blog', zh: '星野笔记', en: 'Starry Notes', url: 'https://astro-blog-eqt.pages.dev/', type: 'external',
-      icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
+
+  /* ---------- 单一数据源：分类 ---------- */
+  var CATEGORIES = [
+    { id: 'tool',    zh: '实用工具', en: 'Tools',
+      zhDesc: '打开就能用的小工具，省下你的时间', enDesc: 'Little tools you can use right away' },
+    { id: 'demo',    zh: '互动演示', en: 'Demos',
+      zhDesc: '能动手玩的可视化，看看能做到什么', enDesc: 'Interactive pieces — see what is possible' },
+    { id: 'notes',   zh: '笔记文章', en: 'Notes',
+      zhDesc: '写下过程与想法，慢慢积累', enDesc: 'Notes on the process and the ideas' },
+    { id: 'service', zh: '定制服务', en: 'Services',
+      zhDesc: '有想法？我们可以一起做', enDesc: 'Have an idea? Let us build it together' }
   ];
 
+  /* ---------- 单一数据源：站点 / 作品 ----------
+     字段：id | zh/en 标题 | url | type | icon | color
+           tags  分类数组（可多值：既是工具也是演示）
+           status  'online' 在线 / 'pending' 待上线（不进侧栏，只在主页显示）
+           descZh/descEn  引流文案（一句话说清价值，别只写标题）
+  */
+  var SITES = [
+    { id: 'yufeng', zh: '全部作品', en: 'All Works', url: HOME_URL, type: 'internal', home: true, tags: ['home'],
+      icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
+
+    { id: 'img-cropper', zh: '多平台配图裁剪', en: 'Image Cropper', url: 'https://img-cropper-1bm.pages.dev/',
+      type: 'external', status: 'online', tags: ['tool'], color: '#7C9CFF',
+      descZh: '公众号、小红书、抖音封面，一键裁到刚好', descEn: 'Crop covers for WeChat, Xiaohongshu & Douyin in one click',
+      icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
+
+    { id: 'qr-art', zh: '艺术二维码生成器', en: 'Art QR Generator', url: 'https://qr-art.pages.dev/',
+      type: 'external', status: 'online', tags: ['tool', 'demo'], color: '#64D6C1',
+      descZh: '给二维码加上艺术背景、动图和 Logo，中英双语', descEn: 'Artistic QR codes — GIF, logo and backgrounds, bilingual UI',
+      icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
+
+    { id: 'raptorqr', zh: '二维码文件传输', en: 'QR File Transfer', url: 'https://raptorqr-9ve.pages.dev/',
+      type: 'external', status: 'online', tags: ['tool', 'demo'], color: '#64D6C1',
+      descZh: '没网络也能传文件——把文件变成一串二维码', descEn: 'No network? Stream files from one screen to another via QR codes',
+      icon: '<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8"></path><path d="M20 4v4h-4"></path><path d="M20 12a8 8 0 0 1-13.7 5.7L4 16"></path><path d="M4 20v-4h4"></path>' },
+
+    { id: 'astro-solar-3d', zh: '太阳系 3D 可视化', en: 'Solar System 3D', url: 'https://astro-solar-3d.pages.dev/',
+      type: 'external', status: 'online', tags: ['demo'], color: '#F2A25C',
+      descZh: '从可观测宇宙一路缩放到行星与卫星', descEn: 'Zoom from the observable universe all the way down to moons',
+      icon: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>' },
+
+    { id: 'astro-blog', zh: '星野笔记', en: 'Starry Notes', url: 'https://astro-blog-eqt.pages.dev/',
+      type: 'external', status: 'online', tags: ['notes'], color: '#8FB4FF',
+      descZh: '关于星空、宇宙，和一些慢慢写下的想法', descEn: 'Notes about the night sky, the universe, and slow thinking',
+      icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
+
+    /* --- 主页展示，不进侧栏（status: pending）--- */
+    { id: 'resume', zh: '个人简历', en: 'Resume', url: '', type: 'internal', status: 'pending', tags: ['notes'], color: '#F0B36B',
+      descZh: '经历、技能与正在关注的事情，慢慢整理成一页', descEn: 'Experience, skills and what I am exploring — in one page',
+      icon: '<rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
+
+    { id: 'bills', zh: '账单分类', en: 'Bill Classifier', url: '', type: 'internal', status: 'pending', tags: ['tool'], color: '#F09A7A',
+      descZh: '把日常账单理清楚，让每一笔花费都看得见', descEn: 'Sort everyday bills and make every expense visible',
+      icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
+
+    { id: 'words', zh: '一些文字', en: 'Some Words', url: '', type: 'internal', status: 'pending', tags: ['notes'], color: '#5FCFB0',
+      descZh: '不定期写下的想法、记录和小小的发现', descEn: 'Occasional thoughts, notes and small discoveries',
+      icon: '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h8"></path>' },
+
+    { id: 'more', zh: '更多，正在路上', en: 'More on the Way', url: '', type: 'internal', status: 'pending', tags: ['service'], color: '#D8C56B',
+      descZh: '新的小项目会陆续放在这里，保持好奇，继续折腾', descEn: 'New small projects will land here — stay curious, keep tinkering',
+      icon: '<path d="M12 5v14M5 12h14"></path>' }
+  ];
+
+  /* 暴露给 yufeng 主页（data-data-only 时用） */
+  window.YF_RAIL_DATA = { categories: CATEGORIES, sites: SITES, homeUrl: HOME_URL };
+
+  /* 主页只需要数据：检测 data-data-only 后立即返回，不注入侧栏 */
+  var selfScript = document.currentScript;
+  if (!selfScript) {
+    var scripts = document.querySelectorAll('script[src*="rail.js"]');
+    selfScript = scripts[scripts.length - 1];
+  }
+  if (selfScript && selfScript.hasAttribute && selfScript.hasAttribute('data-data-only')) return;
+
   var I18N = {
-    zh: { aria: '作品导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开作品导航', home: '御风 YUFENG', ext: '外链' },
-    en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation', home: 'YUFENG', ext: 'External' },
+    zh: { aria: '作品导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开作品导航',
+          home: '御风 YUFENG', ext: '外链', groupAria: '按分类浏览', empty: '还在准备中，欢迎来聊聊 →' },
+    en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
+          home: 'YUFENG', ext: 'External', groupAria: 'Browse by category', empty: 'Coming soon — let us talk →' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
   var EXT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>';
@@ -50,7 +118,7 @@
     var hash = parts.length > 1 ? '#' + parts.slice(1).join('#') : '';
     var url = parts[0];
     var sep = url.indexOf('?') === -1 ? '?' : '&';
-    // 去掉旧的 lang/theme 参数，避免累积
+    // 去掉旧的 lang/theme 参数，避免累积（保留 tag 等其它参数）
     url = url.replace(/([?&])lang=[^&]*&?/g, function (m, p) { return p === '?' ? '?' : ''; })
              .replace(/([?&])theme=[^&]*&?/g, function (m, p) { return p === '?' ? '?' : ''; })
              .replace(/[?&]$/, '');
@@ -66,6 +134,9 @@
   }
   function iconSvg(paths) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+  }
+  function catUrl(id) {
+    return HOME_URL + '?tag=' + encodeURIComponent(id);
   }
 
   // 把汉堡按钮放进宿主的顶栏槽位；SPA 里顶栏可能晚于 rail.js 渲染，
@@ -90,7 +161,7 @@
       '<a class="rail-brand" id="yf-rail-brand" href="' + HOME_URL + '" aria-label="御风 YUFENG">' +
         '<span class="mark">Y</span><span class="rail-label" id="yf-rail-brand-label"></span>' +
       '</a>' +
-      '<nav class="rail-nav" id="yf-rail-nav"></nav>' +
+      '<nav class="rail-nav" id="yf-rail-nav" aria-label="' + t('groupAria') + '"></nav>' +
       '<button class="rail-collapse" id="yf-rail-collapse" type="button">' + COLLAPSE_ICON +
         '<span class="rail-label" id="yf-rail-collapse-label"></span></button>';
     document.body.insertBefore(rail, document.body.firstChild);
@@ -111,23 +182,56 @@
     ensureHostSlot();
   }
 
+  function siteItemHTML(s, id, L) {
+    var label = L === 'zh' ? s.zh : s.en;
+    var desc = L === 'zh' ? s.descZh : s.descEn;
+    var ico = '<span class="rail-icon">' + iconSvg(s.icon) + '</span>';
+    var text = '<span class="rail-text"><span class="rail-label">' + label + '</span>' +
+               (desc ? '<span class="rail-item-desc">' + desc + '</span>' : '') + '</span>';
+    if (s.id === id) {
+      return '<span class="rail-item is-current" aria-current="page" title="' + desc + '">' + ico + text +
+        '<span class="rail-dot" aria-hidden="true"></span></span>';
+    }
+    return '<a class="rail-item" data-base="' + s.url + '" href="' + relayUrl(s.url) + '" title="' + desc + '">' + ico + text +
+      (s.type === 'external' ? '<span class="rail-ext" aria-hidden="true">' + EXT_ICON + '</span>' : '') + '</a>';
+  }
+
   function render() {
     ensureDom();
     var nav = document.getElementById('yf-rail-nav');
     var id = currentId();
     var L = lang();
 
-    nav.innerHTML = SITES.map(function (s) {
+    var parts = [];
+
+    // 顶部：全部作品（主页入口，不属于任何分类）
+    SITES.filter(function (s) { return s.home; }).forEach(function (s) {
       var label = L === 'zh' ? s.zh : s.en;
-      var ico = '<span class="rail-icon">' + iconSvg(s.icon) + '</span>';
-      if (s.id === id) {
-        return '<span class="rail-item is-current" aria-current="page" title="' + label + '">' + ico +
-          '<span class="rail-label">' + label + '</span><span class="rail-dot" aria-hidden="true"></span></span>';
+      parts.push('<a class="rail-item rail-all" data-base="' + s.url + '" href="' + relayUrl(s.url) + '" title="' + label + '">' +
+        '<span class="rail-icon">' + iconSvg(s.icon) + '</span><span class="rail-label">' + label + '</span></a>');
+    });
+
+    // 按分类分组；多标签项目会出现在多个分组
+    CATEGORIES.forEach(function (cat) {
+      var label = L === 'zh' ? cat.zh : cat.en;
+      var desc = L === 'zh' ? cat.zhDesc : cat.enDesc;
+      var url = catUrl(cat.id);
+      parts.push('<a class="rail-group" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
+        '<span class="rail-group-label">' + label + '</span>' +
+        '<span class="rail-group-en">' + cat.en + '</span></a>');
+
+      var members = SITES.filter(function (s) {
+        return !s.home && s.status === 'online' && s.tags && s.tags.indexOf(cat.id) !== -1;
+      });
+      if (members.length === 0) {
+        parts.push('<div class="rail-empty">' + t('empty') + '</div>');
+      } else {
+        members.forEach(function (s) { parts.push(siteItemHTML(s, id, L)); });
       }
-      return '<a class="rail-item" data-base="' + s.url + '" href="' + relayUrl(s.url) + '" title="' + label + '">' + ico +
-        '<span class="rail-label">' + label + '</span>' +
-        (s.type === 'external' ? '<span class="rail-ext" aria-hidden="true">' + EXT_ICON + '</span>' : '') + '</a>';
-    }).join('');
+    });
+
+    nav.innerHTML = parts.join('');
+    nav.setAttribute('aria-label', t('groupAria'));
 
     var rail = document.getElementById('yf-rail');
     rail.setAttribute('aria-label', t('aria'));
@@ -173,7 +277,7 @@
     scrim.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
     nav.addEventListener('click', function (e) {
-      if (e.target.closest('a.rail-item')) closeDrawer();
+      if (e.target.closest('a.rail-item, a.rail-group')) closeDrawer();
     });
     // 跨站链接点击瞬间重算参数，避免宿主切换语言/主题后 href 过期
     document.addEventListener('click', function (e) {

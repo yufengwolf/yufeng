@@ -204,7 +204,11 @@
     .card h3 { margin: 18px 0 8px; font-family: var(--font-display); font-size: 1.12rem; letter-spacing: -0.01em; font-weight: 700; line-height: 1.3; }
     .card p { margin: 0; color: var(--text-soft); font-size: 0.84rem; line-height: 1.7; flex: 1; }
     .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 18px; }
-    .tag { color: var(--muted); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .card-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    .tag-chip {
+      font-size: 0.6rem; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--text-soft); background: var(--surface);
+    }
     .card-tail { display: inline-flex; align-items: center; gap: 10px; }
     .type-chip { font-size: 0.6rem; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); text-transform: uppercase; }
     .type-chip.is-internal { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--grad-soft); }
@@ -308,11 +312,12 @@
       </div>
 
       <div class="toolbar reveal">
-        <nav class="filters" aria-label="按类别筛选" data-i18n-aria="filter.aria">
+        <nav class="filters" aria-label="按标签筛选" data-i18n-aria="filter.aria">
           <button class="filter" type="button" data-filter="all" aria-pressed="true" data-i18n="filter.all">全部</button>
-          <button class="filter" type="button" data-filter="工具" aria-pressed="false" data-i18n="filter.tools">工具</button>
-          <button class="filter" type="button" data-filter="作品" aria-pressed="false" data-i18n="filter.works">作品</button>
-          <button class="filter" type="button" data-filter="关于" aria-pressed="false" data-i18n="filter.about">关于</button>
+          <button class="filter" type="button" data-filter="tool" aria-pressed="false" data-i18n="filter.tool">工具</button>
+          <button class="filter" type="button" data-filter="demo" aria-pressed="false" data-i18n="filter.demo">演示</button>
+          <button class="filter" type="button" data-filter="notes" aria-pressed="false" data-i18n="filter.notes">笔记</button>
+          <button class="filter" type="button" data-filter="service" aria-pressed="false" data-i18n="filter.service">定制服务</button>
         </nav>
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
@@ -362,9 +367,12 @@
     <a href="#home" data-i18n="footer.top">回到顶部 ↑</a>
   </footer>
 
+  <!-- 单一数据源：与共享侧栏 rail.js 共用同一份 CATEGORIES + SITES（只取数据，不渲染侧栏） -->
+  <script src="./rail.js" data-data-only></script>
   <script>
     /* =========================================================
-       作品数据 —— 想新增一个作品，只需往下面这个数组加一条对象。
+       作品数据来自 rail.js（window.YF_RAIL_DATA）。
+       想新增一个作品 → 改 rail.js 里的 SITES 即可，侧栏与主页同时生效。
        字段：title 标题 | category 分类(工具/作品/关于)
             status 'online' 在线 / 'pending' 待上线
             type   'internal' 站内页面(直接放进本仓库) / 'external' 独立部署的外链
@@ -390,18 +398,20 @@
         'hero.asideValue': '正在打磨数字生活的边角',
         'hero.asideSub': '工具 · 作品 · 关于 · 持续更新',
         'works.title': '站点与项目',
-        'filter.aria': '按类别筛选',
+        'filter.aria': '按标签筛选',
         'filter.all': '全部',
-        'filter.tools': '工具',
-        'filter.works': '作品',
-        'filter.about': '关于',
+        'filter.tool': '工具',
+        'filter.demo': '演示',
+        'filter.notes': '笔记',
+        'filter.service': '定制服务',
         'search.placeholder': '搜索站点、关键词...',
         'search.aria': '搜索作品',
         'status.online': '在线',
         'status.pending': '待上线',
         'cat.tool': '工具',
-        'cat.work': '作品',
-        'cat.about': '关于',
+        'cat.demo': '演示',
+        'cat.notes': '笔记',
+        'cat.service': '定制服务',
         'type.internal': '站内',
         'type.external': '外链',
         'empty': '没有找到匹配的作品。',
@@ -438,18 +448,20 @@
         'hero.asideValue': 'Polishing the edges of digital life',
         'hero.asideSub': 'Tools · Works · About · Always updating',
         'works.title': 'Sites & Projects',
-        'filter.aria': 'Filter by category',
+        'filter.aria': 'Filter by tag',
         'filter.all': 'All',
-        'filter.tools': 'Tools',
-        'filter.works': 'Works',
-        'filter.about': 'About',
+        'filter.tool': 'Tools',
+        'filter.demo': 'Demos',
+        'filter.notes': 'Notes',
+        'filter.service': 'Services',
         'search.placeholder': 'Search sites, keywords...',
         'search.aria': 'Search works',
         'status.online': 'Live',
         'status.pending': 'Pending',
         'cat.tool': 'Tool',
-        'cat.work': 'Work',
-        'cat.about': 'About',
+        'cat.demo': 'Demo',
+        'cat.notes': 'Notes',
+        'cat.service': 'Service',
         'type.internal': 'Internal',
         'type.external': 'External',
         'empty': 'No matching works found.',
@@ -485,57 +497,18 @@
       try { localStorage.setItem('yf-lang', lang); } catch (e) { /* 隐私模式下忽略 */ }
     }
 
-    const PROJECTS = [
-      { title: "多平台配图裁剪", category: "工具", type: "external", status: "online", url: "https://img-cropper-1bm.pages.dev/",
-        desc: "公众号、小程序、小红书与抖音封面配图一键裁剪工具。",
-        tags: "配图 裁剪 封面 社交媒体 小红书 公众号", color: "#7C9CFF",
-        en: { title: "Multi-platform Image Cropper", desc: "One-click cover cropping for WeChat, Mini Programs, Xiaohongshu and Douyin.", tags: "crop cover social media xiaohongshu wechat douyin" },
-        icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
-      { title: "艺术二维码生成器", category: "工具", type: "external", status: "online", url: "https://qr-art.pages.dev/",
-        desc: "艺术背景融合、动态 GIF、Logo 叠加，支持中英双语，可下载 PNG/GIF。",
-        tags: "二维码 QR 艺术 动态 GIF Logo 生成器 双语", color: "#64D6C1",
-        en: { title: "Art QR Code Generator", desc: "Artistic backgrounds, animated GIF, logo overlay and a bilingual UI. Export PNG/GIF.", tags: "qr art artistic gif logo generator bilingual" },
-        icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
-      { title: "二维码文件传输", category: "工具", type: "external", status: "online", url: "https://raptorqr-9ve.pages.dev/",
-        desc: "把文件通过二维码流传输到目标设备，适合受限环境。",
-        tags: "光学 二维码 文件传输 传输工具", color: "#64D6C1",
-        en: { title: "QR File Transfer", desc: "Stream files to another device through QR codes — handy in restricted environments.", tags: "qr file transfer optical stream" },
-        icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
-      { title: "太阳系 3D 可视化", category: "工具", type: "external", status: "online", url: "https://astro-solar-3d.pages.dev/",
-        desc: "基于 Three.js 的宇宙层级 3D 交互可视化，从可观测宇宙一路下钻到行星卫星系统。",
-        tags: "太阳系 三维 3D Three.js 天文 宇宙 轨道 可视化", color: "#F2A25C",
-        en: { title: "Solar System 3D", desc: "A Three.js cosmic-level 3D explorer — zoom from the observable universe down to planetary moon systems.", tags: "solar system 3d three.js astronomy universe orbits visualization" },
-        icon: '<circle cx="12" cy="12" r="3.2"></circle><ellipse cx="12" cy="12" rx="9.5" ry="4"></ellipse><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"></ellipse><circle cx="21.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>' },
-      { title: "个人简历", category: "关于", type: "internal", status: "pending", url: "",
-        desc: "经历、技能与正在关注的事情，慢慢整理成一页。",
-        tags: "简历 履历 关于我 profile cv", color: "#F0B36B",
-        en: { title: "Resume", desc: "Experience, skills and what I'm exploring — slowly organized into one page.", tags: "resume cv profile experience skills" },
-        icon: '<rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
-      { title: "星野笔记", category: "作品", type: "external", status: "online", url: "https://astro-blog-eqt.pages.dev/",
-        desc: "关于夜空、宇宙，以及对宇宙的一点好奇。",
-        tags: "天文 星空 宇宙 观测 astronomy 博客", color: "#8FB4FF",
-        en: { title: "Starry Notes", desc: "Notes about the night sky, the universe, and a little curiosity about it.", tags: "astronomy stars universe observation blog" },
-        icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
-      { title: "账单分类", category: "工具", type: "internal", status: "pending", url: "",
-        desc: "把日常账单理清楚，让每一笔花费都看得见。",
-        tags: "账单 分类 记账 财务 日常消费", color: "#F09A7A",
-        en: { title: "Bill Classifier", desc: "Sort everyday bills and make every expense visible.", tags: "bills expenses budget finance tracking" },
-        icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
-      { title: "一些文字", category: "作品", type: "internal", status: "pending", url: "",
-        desc: "不定期写下来的想法、记录和小小的发现。",
-        tags: "博客 文章 随笔 写作 notes 文字", color: "#5FCFB0",
-        en: { title: "Some Words", desc: "Occasional thoughts, notes and small discoveries.", tags: "blog articles essays writing notes" },
-        icon: '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h8"></path>' },
-      { title: "更多，正在路上", category: "关于", type: "internal", status: "pending", url: "",
-        desc: "新的小项目会陆续放在这里，保持好奇，继续折腾。",
-        tags: "更多 项目 联系 关于 me", color: "#D8C56B",
-        en: { title: "More on the Way", desc: "New small projects will land here — stay curious, keep tinkering.", tags: "more projects contact about me" },
-        icon: '<path d="M12 5v14M5 12h14"></path>' }
-    ];
+    /* 数据源：rail.js 暴露的 window.YF_RAIL_DATA（与共享侧栏单一来源） */
+    const RAIL_DATA = window.YF_RAIL_DATA || { categories: [], sites: [] };
+    const PROJECTS = RAIL_DATA.sites
+      .filter((s) => !s.home)                       // "全部作品"入口不作为卡片
+      .map((s) => ({
+        title: s.zh, en: { title: s.en, desc: s.descEn, tags: (s.tags || []).join(' ') },
+        category: s.tags || [], type: s.type, status: s.status || 'online',
+        url: s.url, desc: s.descZh || '', tags: (s.tags || []).join(' '),
+        color: s.color || '#a78bfa', icon: s.icon,
+      }));
 
     const SVG_NS = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
-
-    const CAT_KEY = { "工具": "tool", "作品": "work", "关于": "about" };
 
     /* 跳转外链时附带 lang/theme，让目标站继承当前语言与主题 */
     function relayUrl(url) {
@@ -557,6 +530,8 @@
       const tail = p.url
         ? '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>'
         : '<span class="soon">Soon</span>';
+      // 多标签 chip（一个作品可同时属于工具与演示）
+      const tagChips = p.category.map((tag) => `<span class="tag-chip">${t['cat.' + tag] || tag}</span>`).join('');
       // 中英文都进搜索索引，任何语言下都能搜到
       const search = [p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc].join(' ').toLowerCase();
       const inner = `
@@ -566,19 +541,22 @@
         </div>
         <h3>${title}</h3>
         <p>${desc}</p>
-        <div class="card-bottom"><span class="tag">${t['cat.' + CAT_KEY[p.category]]}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
+        <div class="card-bottom"><span class="card-tags">${tagChips}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
       // 有链接时整张卡片可点击；无链接则为普通卡片
       if (p.url) {
-        return `<a class="card reveal" href="${p.url}" data-url="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${title}" data-category="${p.category}" data-search="${search}">${inner}</a>`;
+        return `<a class="card reveal" href="${p.url}" data-url="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${title}" data-tags="${p.tags}" data-search="${search}">${inner}</a>`;
       }
-      return `<article class="card reveal" data-category="${p.category}" data-search="${search}">${inner}</article>`;
+      return `<article class="card reveal" data-tags="${p.tags}" data-search="${search}">${inner}</article>`;
     }
 
     const grid = document.querySelector('#site-grid');
     const filters = [...document.querySelectorAll('.filter')];
     const searchInput = document.querySelector('#search-input');
     const countEl = document.querySelector('#site-count');
-    let activeFilter = 'all';
+    // URL ?tag= 深链（侧栏分类链接进入时直接过滤）；只接受已知标签
+    const VALID_TAGS = ['all', 'tool', 'demo', 'notes', 'service'];
+    const urlTag = urlParams.get('tag');
+    let activeFilter = VALID_TAGS.indexOf(urlTag) !== -1 ? urlTag : 'all';
 
     // 点击外链卡片时按当前语言/主题拼接跳转参数
     grid.addEventListener('click', (e) => {
@@ -597,7 +575,8 @@
       const cards = [...grid.querySelectorAll('.card')];
       let visible = 0;
       cards.forEach((card) => {
-        const matchCat = activeFilter === 'all' || card.dataset.category === activeFilter;
+        const cardTags = (card.dataset.tags || '').split(' ').filter(Boolean);
+        const matchCat = activeFilter === 'all' || cardTags.indexOf(activeFilter) !== -1;
         const matchSearch = !query || card.dataset.search.includes(query);
         const show = matchCat && matchSearch;
         card.style.display = show ? '' : 'none';
@@ -613,10 +592,20 @@
       } else if (visible > 0 && empty) { empty.remove(); }
     }
 
+    // 深链进入时同步筛选按钮高亮
+    filters.forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter)));
+
     filters.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter;
         filters.forEach((f) => f.setAttribute('aria-pressed', String(f === btn)));
+        // 同步到地址栏，方便分享/刷新保留筛选（保留 lang/theme）
+        try {
+          const u = new URL(location.href);
+          if (activeFilter === 'all') u.searchParams.delete('tag');
+          else u.searchParams.set('tag', activeFilter);
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        } catch (e) { /* 忽略 */ }
         updateCards();
       });
     });

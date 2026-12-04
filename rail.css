@@ -90,6 +90,7 @@ body.rail-open .rail-scrim { display: block; }
     box-shadow: 0 0 40px rgba(0,0,0,.4);
   }
   body.rail-open .rail { transform: translateX(0); }
+  body.rail-open { overflow: hidden; }
   .rail-collapse { display: none; }
   .rail-open-btn { display: grid; }
   body.rail-collapsed .rail-item { justify-content: flex-start; padding: 10px; }

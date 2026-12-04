@@ -21,6 +21,8 @@
       icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
     { id: 'raptorqr', zh: '二维码文件传输', en: 'QR File Transfer', url: 'https://raptorqr-9ve.pages.dev/', type: 'external',
       icon: '<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8"></path><path d="M20 4v4h-4"></path><path d="M20 12a8 8 0 0 1-13.7 5.7L4 16"></path><path d="M4 20v-4h4"></path>' },
+    { id: 'astro-solar-3d', zh: '太阳系 3D 可视化', en: 'Solar System 3D', url: 'https://astro-solar-3d.pages.dev/', type: 'external',
+      icon: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>' },
     { id: 'astro-blog', zh: '星野笔记', en: 'Starry Notes', url: 'https://astro-blog-eqt.pages.dev/', type: 'external',
       icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
   ];
@@ -66,6 +68,18 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
   }
 
+  // 把汉堡按钮放进宿主的顶栏槽位；SPA 里顶栏可能晚于 rail.js 渲染，
+  // 因此 init 里会挂 MutationObserver 反复尝试，成功后自动断开。
+  function ensureHostSlot() {
+    var open = document.getElementById('yf-rail-open');
+    if (!open || !open.classList.contains('rail-open-btn--fixed')) return true;
+    var hostSlot = document.querySelector('.topbar-brand, .home-actions, .topbar-nav');
+    if (!hostSlot) return false;
+    hostSlot.insertBefore(open, hostSlot.firstChild);
+    open.classList.remove('rail-open-btn--fixed');
+    return true;
+  }
+
   function ensureDom() {
     if (document.getElementById('yf-rail')) return;
 
@@ -91,14 +105,10 @@
     open.className = 'rail-open-btn rail-open-btn--fixed';
     open.type = 'button';
     open.innerHTML = MENU_ICON;
-    // 若宿主站已有汉堡按钮占位，复用其位置，避免遮挡品牌
-    var hostSlot = document.querySelector('.topbar-brand, .home-actions, .topbar-nav');
-    if (hostSlot) {
-      hostSlot.insertBefore(open, hostSlot.firstChild);
-      open.classList.remove('rail-open-btn--fixed');
-    } else {
-      document.body.appendChild(open);
-    }
+    document.body.appendChild(open);
+    // 若宿主站已有顶栏槽位则复用其位置；否则保持 fixed，并由 init 的
+    // MutationObserver 在 SPA 顶栏渲染出来后再移动进去。
+    ensureHostSlot();
   }
 
   function render() {
@@ -184,6 +194,14 @@
     document.body.classList.toggle('rail-collapsed', collapsed);
     render();
     bind();
+
+    // SPA 顶栏晚于 DOMContentLoaded 渲染时，等槽位出现再把汉堡按钮移进去
+    if (!ensureHostSlot() && typeof MutationObserver !== 'undefined') {
+      var slotObserver = new MutationObserver(function () {
+        if (ensureHostSlot()) slotObserver.disconnect();
+      });
+      slotObserver.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   if (document.readyState === 'loading') {

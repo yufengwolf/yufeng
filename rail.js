@@ -65,6 +65,11 @@
       descZh: '从可观测宇宙一路缩放到行星与卫星', descEn: 'Zoom from the observable universe all the way down to moons',
       icon: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>' },
 
+    { id: 'companion-survey', zh: '情侣关系健康度测评', en: 'Relationship Check', url: 'https://romantic-survey.pages.dev/',
+      type: 'external', status: 'online', tags: ['demo'], color: '#F29EBE',
+      descZh: '25 道题、5 个维度，各自作答后看看你们的默契差在哪', descEn: '25 questions, 5 dimensions — answer separately and see where you two differ',
+      icon: '<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"></path>' },
+
     { id: 'astro-blog', zh: '星野笔记', en: 'Starry Notes', url: 'https://astro-blog-eqt.pages.dev/',
       type: 'external', status: 'online', tags: ['notes'], color: '#8FB4FF',
       descZh: '关于星空、宇宙，和一些慢慢写下的想法', descEn: 'Notes about the night sky, the universe, and slow thinking',

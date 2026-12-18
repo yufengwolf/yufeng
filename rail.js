@@ -45,6 +45,11 @@
     { id: 'yufeng', zh: '全部作品', en: 'All Works', url: HOME_URL, type: 'internal', home: true, tags: ['home'],
       icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
 
+    { id: 'flow-analyzer', zh: '账单分析', en: 'Flow Analyzer', url: 'https://flow-analyzer.pages.dev/',
+      type: 'external', status: 'online', tags: ['tool'], color: '#F09A7A',
+      descZh: '导入账单与流水，本地完成分类、去重和对账，数据不上传', descEn: 'Import bills and bank flows — classify, dedupe and reconcile locally, nothing uploaded',
+      icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
+
     { id: 'img-cropper', zh: '多平台配图裁剪', en: 'Image Cropper', url: 'https://img-cropper-1bm.pages.dev/',
       type: 'external', status: 'online', tags: ['tool'], color: '#7C9CFF',
       descZh: '公众号、小红书、抖音封面，一键裁到刚好', descEn: 'Crop covers for WeChat, Xiaohongshu & Douyin in one click',
@@ -79,10 +84,6 @@
     { id: 'resume', zh: '个人简历', en: 'Resume', url: '', type: 'internal', status: 'pending', tags: ['notes'], color: '#F0B36B',
       descZh: '经历、技能与正在关注的事情，慢慢整理成一页', descEn: 'Experience, skills and what I am exploring — in one page',
       icon: '<rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
-
-    { id: 'bills', zh: '账单分类', en: 'Bill Classifier', url: '', type: 'internal', status: 'pending', tags: ['tool'], color: '#F09A7A',
-      descZh: '把日常账单理清楚，让每一笔花费都看得见', descEn: 'Sort everyday bills and make every expense visible',
-      icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
 
     { id: 'words', zh: '一些文字', en: 'Some Words', url: '', type: 'internal', status: 'pending', tags: ['notes'], color: '#5FCFB0',
       descZh: '不定期写下的想法、记录和小小的发现', descEn: 'Occasional thoughts, notes and small discoveries',

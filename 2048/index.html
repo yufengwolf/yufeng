@@ -6,7 +6,47 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Source: linyisonger/H5.Examples (064.2048.html), MIT -->
-    <style>body { margin: 0; }</style>
+    <style>
+        :root {
+            --rail-w: 0px; /* 阶段 2 接入共享侧栏时改为 var(--rail-w) */
+        }
+        html, body {
+            overscroll-behavior: none; /* 阻止下拉刷新 / 橡皮筋拉长 */
+        }
+        body {
+            margin: 0;
+            padding-left: var(--rail-w);
+            box-sizing: border-box;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(60% 50% at 50% 35%, rgba(255, 255, 255, .9), transparent 70%),
+                linear-gradient(160deg, #faf5ec 0%, #efe5d4 100%);
+            font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        /* 桌面端底部操作提示，手机端隐藏 */
+        body::after {
+            content: "方向键 / WASD / 滑动合并方块";
+            position: fixed;
+            bottom: 20px;
+            left: calc(50% + var(--rail-w) / 2);
+            transform: translateX(-50%);
+            font-size: 12px;
+            letter-spacing: .04em;
+            color: rgba(99, 76, 47, .65);
+            pointer-events: none;
+        }
+        @media (max-width: 600px) {
+            body {
+                display: block;
+                background: rgb(252, 244, 233);
+            }
+            body::after { display: none; }
+            body .game-container { border-radius: 0; box-shadow: none; }
+        }
+    </style>
 
     <style>
         .game-container {
@@ -14,6 +54,10 @@
             width: 100%;
             max-height: 100vh;
             max-width: 400px;
+            margin: 0 auto;
+            touch-action: none; /* 棋盘手势不交给浏览器滚动 */
+            border-radius: 12px;
+            box-shadow: 0 18px 48px rgba(99, 76, 47, .14);
             background-color: rgb(252, 244, 233);
             padding: 16px;
             box-sizing: border-box;
@@ -482,19 +526,29 @@
         }
     })
 
-    // 兼容触摸屏
+    // 兼容触摸屏：仅接管游戏卡片手势，避免页面滚动 / 下拉刷新被触发
+    const stageEl = document.querySelector('.game-container');
     let touchStartX = null
     let touchStartY = null
-    document.addEventListener("touchstart", (ev) => {
-        let { pageX, pageY } = ev.changedTouches[0]
-        touchStartX = pageX;
-        touchStartY = pageY;
-
-    })
-    document.addEventListener("touchend", (ev) => {
-        let { pageX, pageY } = ev.changedTouches[0]
-        let offsetX = pageX - touchStartX;
-        let offsetY = pageY - touchStartY;
+    stageEl.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length !== 1) return;
+        ev.preventDefault();
+        let { clientX, clientY } = ev.changedTouches[0]
+        touchStartX = clientX;
+        touchStartY = clientY;
+    }, { passive: false })
+    stageEl.addEventListener("touchmove", (ev) => {
+        ev.preventDefault();
+    }, { passive: false })
+    stageEl.addEventListener("touchend", (ev) => {
+        ev.preventDefault();
+        if (touchStartX === null || touchStartY === null) return;
+        let { clientX, clientY } = ev.changedTouches[0]
+        let offsetX = clientX - touchStartX;
+        let offsetY = clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (isGameOver) return;
 
         if (Math.abs(offsetX) > 20 || Math.abs(offsetY) > 20) {
             if (Math.abs(offsetX) > Math.abs(offsetY)) {
@@ -504,7 +558,7 @@
                 slideDirection(0, Math.sign(offsetY))
             }
         }
-    })
+    }, { passive: false })
 
 
 

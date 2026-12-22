@@ -70,6 +70,11 @@
       descZh: '从可观测宇宙一路缩放到行星与卫星', descEn: 'Zoom from the observable universe all the way down to moons',
       icon: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"></path>' },
 
+    { id: '2048', zh: '2048', en: '2048', url: './2048/index.html',
+      type: 'internal', status: 'online', tags: ['demo'], color: '#E8B87D',
+      descZh: '经典数字合成小游戏，滑动合并方块，挑战 2048', descEn: 'Classic tile-merging puzzle — slide, combine and reach 2048',
+      icon: '<rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect>' },
+
     { id: 'companion-survey', zh: '情侣关系健康度测评', en: 'Relationship Check', url: 'https://romantic-survey.pages.dev/',
       type: 'external', status: 'online', tags: ['demo'], color: '#F29EBE',
       descZh: '25 道题、5 个维度，各自作答后看看你们的默契差在哪', descEn: '25 questions, 5 dimensions — answer separately and see where you two differ',

@@ -5,10 +5,45 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极简4096</title>
     <!-- Source: linyisonger/H5.Examples (064.2048.html), MIT -->
     <style>
         :root {
             --rail-w: 0px; /* 阶段 2 接入共享侧栏时改为 var(--rail-w) */
+            --theme-overlay: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.32));
+            --theme-fallback: linear-gradient(160deg, #faf5ec 0%, #e9dcc7 100%);
+            --panel-bg: rgba(255, 252, 246, .48);
+            --panel-border: rgba(168, 141, 102, .26);
+            --panel-text: #634c2f;
+            --panel-strong: #4b3822;
+            --panel-muted: #9a8362;
+            --panel-row: rgba(168, 141, 102, .16);
+            --panel-row-me: rgba(242, 177, 121, .34);
+            --accent: #8f7a66;
+            --accent-soft: rgba(168, 141, 102, .14);
+            --mini-border: rgba(168, 141, 102, .38);
+            --container-bg: rgba(252, 244, 233, .54);
+            --board-title: #a88d66;
+            --board-sub: #634c2f;
+            --score-bg: rgba(185, 146, 99, .78);
+            --score-text: #faf3e0;
+            --grid-bg: rgba(187, 173, 160, .48);
+            --cell-bg: rgba(238, 228, 218, .35);
+            --gameover-bg: rgba(255, 255, 255, .50);
+            --shadow: rgba(72, 60, 50, .10);
+            --tile-bg-0: rgba(238, 228, 218, .88); --tile-fg-0: #776e65;
+            --tile-bg-1: rgba(237, 224, 200, .88); --tile-fg-1: #776e65;
+            --tile-bg-2: rgba(242, 177, 121, .88); --tile-fg-2: #f9f6f2;
+            --tile-bg-3: rgba(245, 149, 99, .88); --tile-fg-3: #f9f6f2;
+            --tile-bg-4: rgba(246, 124, 95, .88); --tile-fg-4: #f9f6f2;
+            --tile-bg-5: rgba(246, 94, 59, .88); --tile-fg-5: #f9f6f2;
+            --tile-bg-6: rgba(237, 207, 114, .88); --tile-fg-6: #f9f6f2;
+            --tile-bg-7: rgba(237, 204, 97, .88); --tile-fg-7: #f9f6f2;
+            --tile-bg-8: rgba(237, 200, 80, .88); --tile-fg-8: #f9f6f2;
+            --tile-bg-9: rgba(237, 197, 63, .88); --tile-fg-9: #f9f6f2;
+            --tile-bg-10: rgba(237, 194, 46, .88); --tile-fg-10: #f9f6f2;
+            --tile-bg-11: rgba(230, 184, 46, .88); --tile-fg-11: #f9f6f2;
+            --tile-bg-12: rgba(60, 58, 50, .88); --tile-fg-12: #f9f6f2;
         }
         html, body {
             overscroll-behavior: none; /* 阻止下拉刷新 / 橡皮筋拉长 */
@@ -21,30 +56,621 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background:
-                radial-gradient(60% 50% at 50% 35%, rgba(255, 255, 255, .9), transparent 70%),
-                linear-gradient(160deg, #faf5ec 0%, #efe5d4 100%);
+            background: var(--theme-fallback);
             font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
         }
-        /* 桌面端底部操作提示，手机端隐藏 */
-        body::after {
-            content: "方向键 / WASD / 滑动合并方块";
-            position: fixed;
-            bottom: 20px;
-            left: calc(50% + var(--rail-w) / 2);
-            transform: translateX(-50%);
-            font-size: 12px;
-            letter-spacing: .04em;
-            color: rgba(99, 76, 47, .65);
-            pointer-events: none;
+        .stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(16px, 2.2vw, 32px);
+            width: 100%;
+            max-width: 1500px;
+            padding: 20px 24px 36px;
+            box-sizing: border-box;
         }
-        @media (max-width: 600px) {
+        .center-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1 1 auto;
+            min-width: 320px;
+            max-width: min(680px, calc(100dvh - 190px));
+        }
+        .center-col > .game-container {
+            width: 100%;
+            max-width: none;
+        }
+        .help-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 10px 30px var(--shadow);
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--panel-text);
+            font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .help-card-tag {
+            flex: none;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+        }
+        .help-card-btn { margin-left: auto; }
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: clamp(200px, 18vw, 290px);
+            flex: 0 0 clamp(200px, 18vw, 290px);
+            max-height: calc(100dvh - 16px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--mini-border) transparent;
+        }
+        .left-col > .side-panel {
+            flex: 0 0 auto;
+            width: 100%;
+            padding: 9px 12px;
+            gap: 7px;
+        }
+        .stage > .board-panel {
+            align-self: center;
+            width: clamp(300px, 28vw, 400px);
+            flex: 0 0 clamp(300px, 28vw, 400px);
+            max-height: calc(100dvh - 56px);
+        }
+        .side-panel {
+            align-self: stretch;
+            background: var(--panel-bg);
+            backdrop-filter: blur(6px);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 18px 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 10px 30px var(--shadow);
+            font-size: 13px;
+            color: var(--panel-text);
+        }
+        .panel-tag {
+            font-size: 11px;
+            letter-spacing: .12em;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .player-name-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .player-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--panel-strong);
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .player-name-input {
+            display: none;
+            width: 100%;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border: 1px solid var(--mini-border);
+            border-radius: 6px;
+            background: var(--panel-bg);
+            color: var(--panel-strong);
+            box-sizing: border-box;
+        }
+        .mini-btn {
+            flex: none;
+            border: 1px solid var(--mini-border);
+            background: transparent;
+            color: var(--accent);
+            border-radius: 6px;
+            font-size: 11px;
+            padding: 3px 8px;
+            cursor: pointer;
+        }
+        .mini-btn:hover { background: var(--accent-soft); }
+        .mini-btn:disabled { opacity: .5; cursor: default; }
+        .player-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            color: var(--panel-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+        .player-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--panel-muted);
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .stat-grid > div {
+            background: var(--panel-row);
+            border-radius: 8px;
+            padding: 5px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .stat-grid span { font-size: 11px; color: var(--panel-muted); }
+        .stat-grid strong { font-size: 15px; color: var(--panel-strong); }
+        .sync-status {
+            margin-top: auto;
+            font-size: 11px;
+            color: var(--panel-muted);
+        }
+        .sync-status[data-kind="ok"] { color: #5d8a4f; }
+        .sync-status[data-kind="err"] { color: #c0563d; }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .rank-list {
+            list-style: none;
+            margin: 0;
+            padding: 0 4px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+            flex: 1 1 auto;
+            min-height: 0;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+            scrollbar-color: var(--mini-border) transparent;
+        }
+        .rank-head, .rank-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            font-size: 12px;
+        }
+        .rank-head {
+            padding: 7px 23px 6px 9px; /* 右侧补偿列表的 4px 内边距 + 10px 滚动条 */
+            border-bottom: 1px solid var(--panel-border);
+            font-size: 10px;
+            color: var(--panel-muted);
+            letter-spacing: .04em;
+            flex: none;
+        }
+        .rank-row {
+            border-radius: 6px;
+            background: var(--panel-row);
+        }
+        .rank-row.is-me {
+            background: var(--panel-row-me);
+            font-weight: 700;
+        }
+        .rank-no {
+            width: 22px;
+            flex: none;
+            text-align: center;
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .rank-row:nth-of-type(1) .rank-no { color: #d4912f; }
+        .rank-row:nth-of-type(2) .rank-no { color: #9b9b9b; }
+        .rank-row:nth-of-type(3) .rank-no { color: #b47548; }
+        .rank-name {
+            flex: 1 1 auto;
+            min-width: 44px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--panel-strong);
+        }
+        .rank-title {
+            flex: 0 0 72px;
+            width: 72px;
+            font-size: 11px;
+            font-weight: 400;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rank-score {
+            flex: 0 0 50px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: var(--panel-text);
+        }
+        .rank-time {
+            flex: 0 0 32px;
+            text-align: right;
+            font-size: 10px;
+            font-weight: 400;
+            color: var(--panel-muted);
+            white-space: nowrap;
+        }
+        .rank-empty, .board-foot {
+            font-size: 11px;
+            color: var(--panel-muted);
+            text-align: center;
+        }
+        .board-foot { margin-top: auto; }
+        /* 称号段位卡：12 档，默认可见 6 档，可滚轮查看全部 */
+        .title-card { gap: 7px; }
+        .title-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .title-current {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--panel-strong);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .title-progress {
+            height: 3px;
+            border-radius: 99px;
+            background: var(--accent-soft);
+            overflow: hidden;
+        }
+        .title-progress > i {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            background: var(--accent);
+            width: 0;
+        }
+        .title-list {
+            max-height: 166px; /* 6 × 26px + 5 × 2px */
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--mini-border) transparent;
+        }
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            height: 26px;
+            flex: none;
+            padding: 0 7px;
+            border-radius: 6px;
+            background: var(--panel-row);
+            font-size: 11px;
+            color: var(--panel-text);
+        }
+        .title-row.is-unlocked { color: var(--panel-strong); }
+        .title-row.is-current {
+            background: var(--panel-row-me);
+            font-weight: 700;
+        }
+        .title-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex: none;
+            background: currentColor;
+        }
+        .title-row.is-locked .title-dot { opacity: .35; }
+        .title-row.is-locked { opacity: .55; }
+        .title-name {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .title-threshold {
+            flex: none;
+            font-size: 10px;
+            color: var(--panel-muted);
+            font-variant-numeric: tabular-nums;
+        }
+        /* 主题选项卡卡片 */
+        .theme-card { gap: 7px; }
+        .theme-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .theme-mode {
+            font-size: 10px;
+            color: var(--panel-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .theme-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px;
+        }
+        .theme-tab {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+            padding: 4px 5px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            background: var(--panel-row);
+            color: var(--panel-text);
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+            transition: border-color .18s, background .18s;
+        }
+        .theme-tab:hover { background: var(--accent-soft); }
+        .theme-tab.is-active {
+            border-color: var(--accent);
+            background: var(--panel-row-me);
+            color: var(--panel-strong);
+            font-weight: 700;
+        }
+        .theme-dots { display: flex; flex: none; }
+        .theme-dots i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid rgba(128, 128, 128, .25);
+            margin-right: -2px;
+        }
+        .theme-tab-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .theme-random-btn {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+            border: 1px dashed var(--mini-border);
+        }
+        .wx-card {
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+        }
+        .wx-card-qr {
+            width: clamp(108px, 9vw, 128px);
+            height: clamp(108px, 9vw, 128px);
+            border-radius: 8px;
+            display: block;
+            background: #fff;
+            box-shadow: 0 4px 14px var(--shadow);
+            cursor: zoom-in;
+            transition: transform .18s;
+        }
+        .wx-card-qr:hover { transform: scale(1.03); }
+        .wx-card-title {
+            margin-top: 3px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--panel-strong);
+            white-space: nowrap;
+        }
+        .wx-card-desc {
+            font-size: 10px;
+            line-height: 1.4;
+            color: var(--panel-muted);
+            white-space: nowrap;
+        }
+        /* 手机端底部引流区（仅 <960px 显示，桌面端不出现） */
+        .mobile-cta { display: none; }
+        /* <960px：仅保留原始棋盘 + 引流入口，玩家档案 / 排行榜 / 后续桌面功能一律不显示 */
+        @media (max-width: 959px) {
             body {
                 display: block;
-                background: rgb(252, 244, 233);
+                background: rgb(252, 244, 233) !important;
+                padding-top: clamp(56px, 13vh, 116px);
+                padding-bottom: 28px;
             }
-            body::after { display: none; }
-            body .game-container { border-radius: 0; box-shadow: none; }
+            .stage {
+                display: block;
+                width: 100%;
+                max-width: none;
+                padding: 0;
+            }
+            .side-panel, .left-col, .help-card { display: none; }
+            .center-col {
+                display: block;
+                width: 100%;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+            body .game-container {
+                border-radius: 0;
+                box-shadow: none;
+                background-color: #fcf4e9;
+                backdrop-filter: none;
+            }
+            body .game-grid {
+                background-color: #bbada0;
+                backdrop-filter: none;
+            }
+            .mobile-cta {
+                display: block;
+                max-width: 400px;
+                margin: 24px auto 0;
+                padding: 22px 20px;
+                box-sizing: border-box;
+                text-align: center;
+                font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+                color: #8a6c44;
+                border-top: 1px solid rgba(168, 141, 102, .22);
+            }
+            .mobile-cta-title {
+                font-size: 15px;
+                font-weight: 700;
+                color: #634c2f;
+                margin-bottom: 8px;
+            }
+            .mobile-cta-desc {
+                font-size: 12px;
+                line-height: 1.8;
+                color: #9a8362;
+                margin-bottom: 18px;
+            }
+            .mobile-cta-btn {
+                display: inline-block;
+                padding: 10px 26px;
+                border: none;
+                border-radius: 999px;
+                background: #b99263;
+                color: #fffaf0;
+                font-size: 14px;
+                font-weight: 600;
+                letter-spacing: .03em;
+                cursor: pointer;
+                box-shadow: 0 6px 16px rgba(120, 88, 48, .18);
+            }
+            .mobile-cta-btn:active { background: #a88052; }
+            .mobile-cta-hint {
+                margin-top: 10px;
+                font-size: 11px;
+                color: #b09a7a;
+            }
+        }
+        /* 首次操作后引导跳转微信小游戏 */
+        .wx-gate[hidden] { display: none; }
+        .wx-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(64, 48, 30, .62);
+            box-sizing: border-box;
+        }
+        .wx-gate-card {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            padding: 26px 22px 22px;
+            border-radius: 16px;
+            background: #fffaf0;
+            box-shadow: 0 20px 60px rgba(40, 28, 14, .28);
+            text-align: center;
+            color: #5a4429;
+            font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .wx-gate-close {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            color: #a88d66;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .wx-gate-qr {
+            display: block;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 14px;
+            border-radius: 8px;
+        }
+        .wx-gate-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #4b3822;
+            margin-bottom: 6px;
+        }
+        .wx-gate-desc {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #7a6244;
+        }
+        .wx-gate-tip {
+            margin-top: 12px;
+            font-size: 11px;
+            color: #a88d66;
+        }
+        /* 点击二维码居中显示大图（桌面与手机通用） */
+        .qr-lightbox[hidden] { display: none; }
+        .qr-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            background: rgba(10, 14, 24, .72);
+            backdrop-filter: blur(6px);
+        }
+        .qr-lightbox-card {
+            position: relative;
+            padding: 20px;
+            border-radius: 16px;
+            background: #fffdf8;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+            text-align: center;
+            max-width: calc(100vw - 48px);
+            font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .qr-lightbox-img {
+            display: block;
+            width: min(72vw, 340px);
+            height: min(72vw, 340px);
+            border-radius: 10px;
+        }
+        .qr-lightbox-tip {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #7a6244;
+        }
+        .qr-lightbox-close {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: #fffdf8;
+            color: #634c2f;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
         }
     </style>
 
@@ -57,8 +683,9 @@
             margin: 0 auto;
             touch-action: none; /* 棋盘手势不交给浏览器滚动 */
             border-radius: 12px;
-            box-shadow: 0 18px 48px rgba(99, 76, 47, .14);
-            background-color: rgb(252, 244, 233);
+            box-shadow: 0 18px 48px var(--shadow);
+            background-color: var(--container-bg);
+            backdrop-filter: blur(6px);
             padding: 16px;
             box-sizing: border-box;
             flex-direction: column;
@@ -72,14 +699,15 @@
         }
 
         .game-board-title {
-            font-size: 40px;
+            font-size: clamp(28px, 3vw, 44px);
             font-weight: bold;
-            color: rgb(168, 141, 102);
+            color: var(--board-title);
+            white-space: nowrap;
         }
 
         .game-board-subtitle {
-            font-size: 14px;
-            color: rgb(99, 76, 47);
+            font-size: clamp(13px, 1.1vw, 16px);
+            color: var(--board-sub);
         }
 
         .game-board-subtitle span {
@@ -92,10 +720,10 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            background-color: rgb(185, 146, 99);
-            color: #faf3e0;
+            background-color: var(--score-bg);
+            color: var(--score-text);
             top: 0;
-            padding: 4px 10px;
+            padding: 6px 14px;
         }
 
         .game-board-maxscore {
@@ -103,17 +731,25 @@
         }
 
         .game-board-curscore {
-            right: 80px;
+            right: 104px;
         }
 
         .game-board-label {
-            font-size: 12px;
+            font-size: 13px;
+        }
+
+        .game-board-value {
+            font-size: 18px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
         }
 
         .game-grid {
             width: 100%;
+            aspect-ratio: 1 / 1;
             margin-top: 20px;
-            background-color: #bbada0;
+            background-color: var(--grid-bg);
+            backdrop-filter: blur(4px);
             position: relative;
             display: grid;
             padding: 10px;
@@ -123,12 +759,12 @@
         }
 
         .game-grid-gray {
-            background-color: rgba(238, 228, 218, 0.35);
+            background-color: var(--cell-bg);
         }
 
         .game-grid-item {
             position: absolute;
-            font-size: 20px;
+            font-size: clamp(22px, 2.1vw, 34px);
             font-weight: bold;
             display: flex;
             justify-content: center;
@@ -152,11 +788,27 @@
         .game-grid-pane {
             position: absolute;
             inset: 0;
-            background: rgba(255, 255, 255, .6);
+            background: var(--gameover-bg);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 14px;
+            text-align: center;
+            padding: 16px;
+            box-sizing: border-box;
         }
+        .game-over-btn {
+            border: 1px solid var(--mini-border);
+            background: var(--accent);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 22px;
+            cursor: pointer;
+        }
+        .game-over-btn:hover { filter: brightness(1.06); }
 
         @keyframes init {
             0% {
@@ -186,29 +838,181 @@
 </head>
 
 <body>
-    <div class="game-container">
-        <div class="game-board">
-            <div class="game-board-title">2048</div>
-            <div class="game-board-subtitle">通过移动组合数字，目标达到<span>2048</span>!</div>
+    <div class="stage">
+        <div class="left-col">
+            <aside class="side-panel player-panel">
+                <div class="panel-tag">玩家档案</div>
+                <div class="player-name-row">
+                    <span class="player-name" id="player-name" title="点击修改昵称"></span>
+                    <input class="player-name-input" id="player-name-input" maxlength="16" aria-label="昵称">
+                    <button class="mini-btn" id="edit-name-btn" type="button">改昵称</button>
+                </div>
+                <div class="player-id" id="player-id" title="点击复制唯一标识"></div>
+                <div class="player-title" id="p-title">尚未获得称号</div>
+                <div class="stat-grid">
+                    <div><span>历史最高</span><strong id="p-best">0</strong></div>
+                    <div><span>最大方块</span><strong id="p-tile">2</strong></div>
+                    <div><span>总局数</span><strong id="p-games">0</strong></div>
+                    <div><span>云端排名</span><strong id="p-rank">--</strong></div>
+                </div>
+                <div class="sync-status" id="sync-status">连接云端…</div>
+            </aside>
 
-            <div class="game-board-curscore">
-                <div class="game-board-label">当前分</div>
-                <div class="game-board-value">0</div>
+            <aside class="side-panel theme-card">
+                <div class="theme-head">
+                    <span class="panel-tag">主题配色</span>
+                    <span class="theme-mode" id="theme-mode">每次刷新随机</span>
+                </div>
+                <div class="theme-tabs" id="theme-tabs"></div>
+                <button class="mini-btn theme-random-btn" id="theme-random-btn" type="button">🎲 每次刷新随机</button>
+            </aside>
+
+            <aside class="side-panel title-card">
+                <div class="title-head">
+                    <span class="panel-tag">称号段位</span>
+                    <span class="title-current" id="title-current">尚未获得称号</span>
+                </div>
+                <div class="title-progress"><i id="title-progress-bar"></i></div>
+                <div class="title-list" id="title-list"></div>
+            </aside>
+
+            <aside class="side-panel wx-card">
+                <div class="panel-tag">微信小游戏</div>
+                <img class="wx-card-qr" src="./2048.jpg" alt="极简4096 微信小程序码" width="128" height="128" title="点击查看大图">
+                <div class="wx-card-title">极简4096 · 完整版</div>
+                <div class="wx-card-desc">撤销 / 成就 / 称号 / 排行榜</div>
+            </aside>
+        </div>
+
+        <div class="center-col">
+            <div class="game-container">
+                <div class="game-board">
+                    <div class="game-board-title">极简4096</div>
+                    <div class="game-board-subtitle">合并数字，挑战<span>2048</span>！</div>
+
+                    <div class="game-board-curscore">
+                        <div class="game-board-label">当前分</div>
+                        <div class="game-board-value">0</div>
+                    </div>
+                    <div class="game-board-maxscore">
+                        <div class="game-board-label">最高分</div>
+                        <div class="game-board-value">0</div>
+                    </div>
+                </div>
+                <div class="game-grid"></div>
             </div>
-            <div class="game-board-maxscore">
-                <div class="game-board-label">最高分</div>
-                <div class="game-board-value">0</div>
+            <div class="help-card">
+                <span class="help-card-tag">操作说明</span>
+                <span>使用方向键 / WASD 滑动合并方块</span>
+                <button class="mini-btn help-card-btn" id="restart-btn" type="button">新开一局</button>
             </div>
         </div>
-        <div class="game-grid"></div>
 
+        <div class="mobile-cta">
+            <div class="mobile-cta-title">想玩完整版？去微信小游戏</div>
+            <div class="mobile-cta-desc">网页版仅供随手试玩；撤销、成就、称号、排行榜等完整玩法<br>都在微信小游戏《极简4096》里</div>
+            <button class="mobile-cta-btn" id="mobile-qr-btn" type="button">查看小程序码</button>
+            <div class="mobile-cta-hint">点击可反复打开并长按保存二维码</div>
+        </div>
+
+        <aside class="side-panel board-panel">
+            <div class="panel-head">
+                <span class="panel-tag">云端排行榜</span>
+                <button class="mini-btn" id="refresh-board" type="button">刷新</button>
+            </div>
+            <div class="rank-head">
+                <span class="rank-no">#</span>
+                <span class="rank-name">玩家</span>
+                <span class="rank-title">称号</span>
+                <span class="rank-score">最高分</span>
+                <span class="rank-time">最近</span>
+            </div>
+            <ol class="rank-list" id="rank-list"><li class="rank-empty">加载中…</li></ol>
+            <div class="board-foot">与微信小游戏共用 Appwrite 榜单</div>
+        </aside>
+    </div>
+
+    <div class="wx-gate" id="wx-gate" hidden>
+        <div class="wx-gate-card" role="dialog" aria-modal="true" aria-label="前往微信小游戏">
+            <button class="wx-gate-close" id="wx-gate-close" type="button" aria-label="关闭">×</button>
+            <img class="wx-gate-qr" src="./2048.jpg" alt="极简4096 微信小程序码" width="200" height="200">
+            <div class="wx-gate-title">去微信玩《极简4096》</div>
+            <div class="wx-gate-desc">扫码体验撤销、成就、排行榜等完整功能<br>更多玩法都在微信小游戏里</div>
+            <div class="wx-gate-tip">长按二维码保存 · 或截图后在微信中识别</div>
+        </div>
+    </div>
+
+    <div class="qr-lightbox" id="qr-lightbox" hidden>
+        <div class="qr-lightbox-card" role="dialog" aria-modal="true" aria-label="极简4096 小程序码大图">
+            <button class="qr-lightbox-close" id="qr-lightbox-close" type="button" aria-label="关闭">×</button>
+            <img class="qr-lightbox-img" id="qr-lightbox-img" src="./2048.jpg" alt="极简4096 微信小程序码" width="340" height="340">
+            <div class="qr-lightbox-tip">长按保存小程序码 · 在微信中扫码玩《极简4096》完整版</div>
+        </div>
     </div>
 </body>
 
-
+<script>window.YF2048IsDesktop = window.matchMedia('(min-width: 960px)').matches;</script>
+<script src="./theme.js"></script>
+<script src="./title-system.js"></script>
+<script src="./identity.js"></script>
+<script>
+    (function () {
+        if (window.YF2048IsDesktop) {
+            window.YF2048MobileGate = { show: function () {}, open: function () {} };
+            return;
+        }
+        var gate = document.getElementById('wx-gate');
+        var closeBtn = document.getElementById('wx-gate-close');
+        var ctaBtn = document.getElementById('mobile-qr-btn');
+        var autoShown = false;
+        function openGate() {
+            if (gate) gate.hidden = false;
+        }
+        window.YF2048MobileGate = {
+            show: function () {
+                if (autoShown) return;
+                autoShown = true;
+                openGate();
+            },
+            open: openGate
+        };
+        if (ctaBtn) ctaBtn.addEventListener('click', openGate);
+        if (closeBtn) closeBtn.addEventListener('click', function () { gate.hidden = true; });
+        if (gate) gate.addEventListener('click', function (ev) {
+            if (ev.target === gate) gate.hidden = true;
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && gate && !gate.hidden) gate.hidden = true;
+        });
+    })();
+</script>
+<script>
+    (function () {
+        var box = document.getElementById('qr-lightbox');
+        var closeBtn = document.getElementById('qr-lightbox-close');
+        if (!box) return;
+        function hide() { box.hidden = true; }
+        document.querySelectorAll('.wx-card-qr, .wx-gate-qr').forEach(function (img) {
+            img.style.cursor = 'zoom-in';
+            img.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                box.hidden = false;
+            });
+        });
+        if (closeBtn) closeBtn.addEventListener('click', hide);
+        box.addEventListener('click', function (ev) { if (ev.target === box) hide(); });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && !box.hidden) hide();
+        });
+    })();
+</script>
 <script type="module">
-    import { Maths } from "https://gcore.jsdelivr.net/npm/@3r/tool/lib/maths.js";
-    import { Randoms } from "https://gcore.jsdelivr.net/npm/@3r/tool/lib/randoms.js";
+    const Maths = {
+        sum: (list) => list.reduce((acc, n) => acc + n, 0)
+    };
+    const Randoms = {
+        getRandomInt: (min, max) => Math.floor(Math.random() * (max - min)) + min
+    };
 
     // 宽高一致
     let gameGridDom = document.querySelector('.game-grid')
@@ -217,13 +1021,14 @@
     let gameMaxScoreDom = document.querySelector('.game-board-maxscore .game-board-value')
 
     let gameMaxScoreKey = '2048MaxScore';
+    let gameSaveKey = 'yf2048.game';
 
     let gameCurScore = 0;
     let gameMaxScore = localStorage.getItem(gameMaxScoreKey) || 0
+    let overText = ''
 
     gameMaxScoreDom.textContent = gameMaxScore
 
-    gameGridDom.style.height = `${gameGridDom.clientWidth}px`
     // 配置文件
     let config = {
         // 格子4×4
@@ -274,27 +1079,12 @@
         gameGridDom.style.gridTemplateColumns = `repeat(${config.gridSize},calc((100% - 30px) / ${config.gridSize}))`
         gameGridDom.style.gridTemplateRows = `repeat(${config.gridSize},calc((100% - 30px) / ${config.gridSize}))`
     }
-    // 随机生成元素
-    function randomGenerateElement() {
-        // 判断游戏是否结束 逻辑限制此问题不存在
-        // if (Object.values(girdMap).filter(item => item).length === config.gridSize * config.gridSize) {
-        //     isGameOver = true;
-        //     showGameOver('游戏结束 啊啦啦啦！/(ㄒoㄒ)/~~')
-        //     return;
-        // }
-
-        let x = Randoms.getRandomInt(0, config.gridSize);
-        let y = Randoms.getRandomInt(0, config.gridSize);
-        // 如果格子存在元素 则重新随机
-        if (girdMapDom[`${x},${y}`]) {
-            return randomGenerateElement()
-        }
-        // 随机是 2 或者 4
-        let value = Randoms.getRandomInt(0, 2) ? 2 : 4;
+    // 在指定坐标生成方块
+    function createTile(x, y, value, animate) {
         let gridGray = girdDomDict[`${x},${y}`]
         let gridItem = document.createElement("div")
         gridItem.classList.add('game-grid-item')
-        gridItem.classList.add('init')
+        if (animate) gridItem.classList.add('init')
         gridItem.style.left = gridGray.offsetLeft + 'px'
         gridItem.style.top = gridGray.offsetTop + 'px'
         gridItem.style.width = gridGray.offsetWidth + 'px'
@@ -308,17 +1098,111 @@
         girdMapDom[`${x},${y}`] = gridItem;
         gameGridDom.appendChild(gridItem)
 
+        if (animate) {
+            setTimeout(() => {
+                gridItem.classList.remove('init')
+            }, 250);
+        }
+    }
+    // 随机生成元素
+    function randomGenerateElement() {
+        let x = Randoms.getRandomInt(0, config.gridSize);
+        let y = Randoms.getRandomInt(0, config.gridSize);
+        // 如果格子存在元素 则重新随机
+        if (girdMapDom[`${x},${y}`]) {
+            return randomGenerateElement()
+        }
+        // 随机是 2 或者 4
+        let value = Randoms.getRandomInt(0, 2) ? 2 : 4;
+        createTile(x, y, value, true)
+
         calculateCurScore();
 
         printMap()
 
-        setTimeout(() => {
-            gridItem.classList.remove('init')
-        }, 250);
-
         // 检测是否还能合并 
         checkGameOver()
-
+        saveGame();
+    }
+    // 断点续玩：保存当前棋盘、分数、结束状态
+    function saveGame() {
+        try {
+            const grid = [];
+            for (let y = 0; y < config.gridSize; y++) {
+                for (let x = 0; x < config.gridSize; x++) {
+                    grid.push(girdMap[`${x},${y}`] || 0);
+                }
+            }
+            localStorage.setItem(gameSaveKey, JSON.stringify({
+                v: 1,
+                grid,
+                score: gameCurScore,
+                over: isGameOver,
+                overText: overText,
+                savedAt: Date.now()
+            }));
+        } catch (_) {}
+    }
+    function loadGame() {
+        try {
+            const s = JSON.parse(localStorage.getItem(gameSaveKey) || 'null');
+            if (!s || s.v !== 1 || !Array.isArray(s.grid) || s.grid.length !== 16) return null;
+            const grid = s.grid.map((n) => Number(n) || 0);
+            if (grid.some((n) => n !== 0 && (n < 2 || Math.log2(n) % 1 !== 0))) return null;
+            if (grid.filter(Boolean).length < 2) return null;
+            return {
+                grid,
+                score: Math.max(0, Number(s.score) || 0),
+                over: Boolean(s.over),
+                overText: typeof s.overText === 'string' ? s.overText : ''
+            };
+        } catch (_) {
+            return null;
+        }
+    }
+    function restoreGame(data) {
+        const size = config.gridSize;
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                const val = data.grid[y * size + x];
+                if (val) createTile(x, y, val, false);
+            }
+        }
+        gameCurScore = data.score;
+        gameCurScoreDom.textContent = gameCurScore;
+        if (gameCurScore > gameMaxScore) {
+            gameMaxScore = gameCurScore;
+            gameMaxScoreDom.textContent = gameCurScore;
+            try { localStorage.setItem(gameMaxScoreKey, gameCurScore); } catch (_) {}
+        }
+        if (data.over) {
+            isGameOver = true;
+            showGameOver(data.overText || '游戏结束 啊啦啦啦！/(ㄒoㄒ)/~~', true);
+        }
+        if (window.YF2048Identity) {
+            window.YF2048Identity.onScore({ score: gameCurScore, maxTile: currentMaxTile() });
+        }
+        printMap();
+    }
+    function restartGame() {
+        if (!isGameOver && gameCurScore > 0 && window.YF2048Identity) {
+            window.YF2048Identity.onGameOver({ score: gameCurScore, maxTile: currentMaxTile() });
+        }
+        try { localStorage.removeItem(gameSaveKey); } catch (_) {}
+        Object.keys(girdMap).forEach((k) => { delete girdMap[k]; });
+        Object.keys(girdMapDom).forEach((k) => {
+            if (girdMapDom[k]) girdMapDom[k].remove();
+            delete girdMapDom[k];
+        });
+        const pane = document.querySelector('.game-grid-pane');
+        if (pane) pane.remove();
+        overText = '';
+        isGameOver = false;
+        isSlideDirection = false;
+        gameCurScore = 0;
+        gameCurScoreDom.textContent = '0';
+        randomGenerateElement();
+        randomGenerateElement();
     }
     let isSlideDirection = false
 
@@ -379,6 +1263,9 @@
         }
 
         if (numberOfTimes) {
+            if (!window.YF2048IsDesktop && window.YF2048MobileGate) {
+                window.YF2048MobileGate.show();
+            }
             setTimeout(() => {
                 randomGenerateElement()
                 isSlideDirection = false;
@@ -452,16 +1339,16 @@
         }
         console.log(str)
     }
-    // 元素颜色变换
+    // 元素颜色变换：用 CSS 变量，切换主题时场上方块实时换色
     function elementColorTran(dom, val) {
-        // 换算成二进制 获取0的个数
         let numberOfZeros = val.toString(2).split('').filter(item => item == '0').length
-        // 颜色的索引
-        let colorIndex = numberOfZeros - 1
-        // 获取颜色
-        let color = config.gridItemColorList[colorIndex]
-        // 给背景设置颜色
-        dom.style.background = color
+        let colorIndex = Math.min(Math.max(numberOfZeros - 1, 0), 12)
+        dom.style.background = `var(--tile-bg-${colorIndex})`
+        dom.style.color = `var(--tile-fg-${colorIndex})`
+    }
+    // 当前局最大方块
+    function currentMaxTile() {
+        return Object.values(girdMap).filter(item => item).reduce((max, n) => Math.max(max, n), 2);
     }
     // 计算得分
     function calculateCurScore() {
@@ -473,14 +1360,31 @@
             gameMaxScoreDom.textContent = gameCurScore;
             localStorage.setItem(gameMaxScoreKey, gameCurScore)
         }
+        if (window.YF2048Identity) {
+            window.YF2048Identity.onScore({ score: gameCurScore, maxTile: currentMaxTile() });
+        }
     }
-    // 游戏胜利
-    function showGameOver(conclusion) {
+    // 游戏胜利 / 结束
+    function showGameOver(conclusion, silent) {
+        overText = conclusion;
         let gameOverPane = document.querySelector('.game-grid-pane') || document.createElement('div')
         gameOverPane.classList.add('game-grid-pane')
-        gameOverPane.textContent = conclusion
+        gameOverPane.innerHTML = ''
+        let msg = document.createElement('div')
+        msg.textContent = conclusion
+        let btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'game-over-btn'
+        btn.textContent = '新开一局'
+        btn.addEventListener('click', restartGame)
+        gameOverPane.appendChild(msg)
+        gameOverPane.appendChild(btn)
         gameOverPane.style.zIndex = 2;
         gameGridDom.appendChild(gameOverPane)
+        saveGame();
+        if (!silent && window.YF2048Identity) {
+            window.YF2048Identity.onGameOver({ score: gameCurScore, maxTile: currentMaxTile() });
+        }
     }
     // 检查死棋
     function checkGameOver() {
@@ -512,10 +1416,36 @@
             showGameOver('游戏结束 啊啦啦啦！/(ㄒoㄒ)/~~')
         }
     }
+    if (window.YF2048Identity) window.YF2048Identity.onGameStart();
     initGrid();
-    // 生成两个 就掉了两次
-    randomGenerateElement();
-    randomGenerateElement();
+    // 视口变化时同步方块坐标，避免自适应缩放后错位
+    let layoutRaf = 0;
+    function relayoutTiles() {
+        cancelAnimationFrame(layoutRaf);
+        layoutRaf = requestAnimationFrame(() => {
+            Object.keys(girdMapDom).forEach((key) => {
+                const tile = girdMapDom[key];
+                const gray = girdDomDict[key];
+                if (tile && gray) {
+                    tile.style.left = gray.offsetLeft + 'px';
+                    tile.style.top = gray.offsetTop + 'px';
+                    tile.style.width = gray.offsetWidth + 'px';
+                    tile.style.height = gray.offsetHeight + 'px';
+                }
+            });
+        });
+    }
+    window.addEventListener('resize', relayoutTiles);
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) restartBtn.addEventListener('click', restartGame);
+    // 优先恢复上局棋盘，无存档时生成两个
+    const savedGame = loadGame();
+    if (savedGame) {
+        restoreGame(savedGame);
+    } else {
+        randomGenerateElement();
+        randomGenerateElement();
+    }
 
     document.addEventListener("keydown", (ev) => {
         if (isGameOver) {

@@ -159,7 +159,7 @@
 
     /* 搜索引擎聚合：品牌 Hero 之下、作品区之上 */
     .web-search {
-      max-width: 720px; margin: 4px auto 0; padding: 0 0 56px;
+      max-width: 720px; margin: 4px auto 0; padding: 0 0 36px;
     }
     .web-search-form {
       position: relative;
@@ -292,7 +292,37 @@
       border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
       color: var(--accent); background: var(--grad-soft);
     }
+    .persona-badge {
+      font-size: 0.6rem; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+    }
     .filter.is-dynamic { border-style: dashed; }
+
+    /* 人设预设：搜索条下方，多选叠加 */
+    .persona-bar {
+      display: flex; align-items: center; gap: 10px; margin-top: 18px;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .persona-bar::-webkit-scrollbar { display: none; }
+    .persona-label {
+      flex: none; color: var(--muted); font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .persona-chip {
+      flex: none; display: inline-flex; align-items: center; gap: 7px;
+      height: 34px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-soft); font-family: inherit; font-size: 0.78rem; cursor: pointer;
+      transition: all .2s ease;
+    }
+    .persona-chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .persona-chip[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      background: var(--grad-soft); color: var(--text); font-weight: 600;
+    }
+    .persona-chip .p-icon { font-size: 0.95rem; line-height: 1; }
+    .persona-chip .p-check { font-size: 0.7rem; color: var(--accent); opacity: 0; }
+    .persona-chip[aria-pressed="true"] .p-check { opacity: 1; }
 
     /* 自定义主页管理弹窗 */
     .cf-modal {
@@ -330,6 +360,9 @@
     .cf-item-main strong { display: block; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cf-item-main small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cf-item-actions { display: flex; gap: 6px; flex: none; }
+    .cf-persona-box { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .cf-persona-head { display: block; margin-bottom: 10px; font-size: 0.78rem; color: var(--text-soft); }
+    .cf-persona-list { display: grid; gap: 6px; max-height: 220px; overflow-y: auto; }
     .cf-mini {
       padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
       color: var(--text-soft); font-family: inherit; font-size: 0.72rem; cursor: pointer;
@@ -413,11 +446,13 @@
       .search { flex: 1; min-width: 0; }
       .cf-grid2 { grid-template-columns: 1fr; }
       .cf-dialog { max-height: 92vh; }
-      .web-search { padding-bottom: 36px; }
+      .web-search { padding-bottom: 28px; }
       .web-search-form { height: 52px; }
       .web-engine-trigger { height: 36px; padding: 0 8px; font-size: .78rem; gap: 6px; }
       .web-picker { padding-right: 8px; }
       .web-search-go { padding: 0 12px; }
+      .persona-bar { margin-top: 14px; }
+      .persona-label { display: none; }
       footer { flex-direction: column; align-items: flex-start; gap: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -478,6 +513,10 @@
           <span data-i18n="websearch.submit">搜索</span>
         </button>
       </form>
+      <div class="persona-bar" id="persona-bar" role="group" data-i18n-aria="persona.aria">
+        <span class="persona-label" data-i18n="persona.label">人设</span>
+        <!-- 由 presets.js 动态生成，可多选叠加 -->
+      </div>
     </section>
 
     <!-- WORKS：主角 -->
@@ -567,6 +606,10 @@
       <div class="cf-body" id="cf-panel-cards" role="tabpanel">
         <button class="cf-primary" id="cf-add" type="button" data-i18n="custom.add">+ 添加卡片</button>
         <div class="cf-list" id="cf-list"></div>
+        <div class="cf-persona-box" id="cf-persona-box" hidden>
+          <strong class="cf-persona-head" data-i18n="custom.personaCards">人设卡片 · 复制后可自由修改，永久保留</strong>
+          <div class="cf-persona-list" id="cf-persona-list"></div>
+        </div>
         <form class="cf-form" id="cf-form" hidden>
           <h3 id="cf-form-title" data-i18n="custom.formTitle">卡片信息</h3>
           <div class="cf-grid2">
@@ -607,6 +650,7 @@
 
   <!-- 单一数据源：与共享侧栏 rail.js 共用同一份 CATEGORIES + SITES（只取数据，不渲染侧栏） -->
   <script src="./rail.js" data-data-only></script>
+  <script src="./presets.js"></script>
   <script>
     /* =========================================================
        作品数据来自 rail.js（window.YF_RAIL_DATA），为内置只读部分，无法在页面里删除。
@@ -645,6 +689,8 @@
         'websearch.inputAria': '输入关键词进行全网搜索',
         'websearch.submit': '搜索',
         'websearch.submitAria': '使用当前搜索引擎搜索',
+        'persona.aria': '按人设叠加常用站点（可多选）',
+        'persona.label': '人设',
         'works.title': '站点与项目',
         'filter.aria': '按标签筛选',
         'filter.all': '全部',
@@ -668,9 +714,11 @@
         'custom.manage': '自定义',
         'custom.aria': '管理自定义卡片与配置',
         'custom.title': '自定义主页',
-        'custom.modalSub': '内置作品与搜索入口固定保留；自定义卡片可增删改并导出到其它设备。',
+        'custom.modalSub': '内置作品与搜索入口固定保留；人设可多选叠加，个人卡片永久保留并可导出到其它设备。',
         'custom.tabCards': '我的卡片',
         'custom.tabConfig': '导入 / 导出',
+        'custom.personaCards': '人设卡片 · 复制后可自由修改，永久保留',
+        'custom.copy': '复制为我的',
         'custom.close': '关闭',
         'custom.add': '添加卡片',
         'custom.formTitle': '卡片信息',
@@ -685,23 +733,25 @@
         'custom.cancel': '取消',
         'custom.edit': '编辑',
         'custom.delete': '删除',
-        'custom.empty': '还没有自定义卡片。点「添加卡片」或在「导入 / 导出」里导入配置。',
+        'custom.empty': '还没有个人卡片。点「添加卡片」，或在下方人设卡片里「复制为我的」。',
         'custom.export': '导出配置 JSON',
         'custom.import': '导入配置 JSON',
-        'custom.importHint': '导入会覆盖当前自定义卡片；内置作品与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
-        'custom.reset': '清空自定义卡片',
+        'custom.importHint': '导入会恢复人设选择并覆盖当前个人卡片；内置作品与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
+        'custom.reset': '清空个人卡片',
         'custom.addCategory': '新增自定义标签',
         'custom.catZh': '中文标签',
         'custom.catEn': 'English tag',
         'custom.saved': '已保存',
         'custom.exported': '配置已下载',
         'custom.imported': '导入成功，共 {n} 张卡片',
-        'custom.cleared': '已清空自定义卡片',
+        'custom.cleared': '已清空个人卡片',
         'custom.catAdded': '标签已添加',
+        'custom.copied': '已复制到我的卡片',
         'custom.errName': '请至少填写中文或英文名称',
         'custom.errUrl': '请填写有效的 http(s) 链接',
         'custom.errJson': '配置文件格式不正确',
         'custom.confirmDelete': '确定删除这张卡片？',
+        'custom.confirmClear': '确定清空所有个人卡片？人设卡片与内置作品不受影响。',
         'about.title': '关于',
         'about.heading': '偏好把细碎问题，做成「真正能用的工具」。',
         'about.p1': '我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。',
@@ -743,6 +793,8 @@
         'websearch.inputAria': 'Enter keywords to search the web',
         'websearch.submit': 'Search',
         'websearch.submitAria': 'Search with the selected engine',
+        'persona.aria': 'Combine persona presets (multi-select)',
+        'persona.label': 'Persona',
         'works.title': 'Sites & Projects',
         'filter.aria': 'Filter by tag',
         'filter.all': 'All',
@@ -766,9 +818,11 @@
         'custom.manage': 'Customize',
         'custom.aria': 'Manage custom cards and config',
         'custom.title': 'Customize Home',
-        'custom.modalSub': 'Built-in works and search stay locked; your cards can be edited and exported to other devices.',
+        'custom.modalSub': 'Built-in works and search stay locked; combine personas, keep your own cards forever and export them.',
         'custom.tabCards': 'My Cards',
         'custom.tabConfig': 'Import / Export',
+        'custom.personaCards': 'Persona cards · Copy to edit and keep forever',
+        'custom.copy': 'Copy to mine',
         'custom.close': 'Close',
         'custom.add': '+ Add Card',
         'custom.formTitle': 'Card details',
@@ -783,23 +837,25 @@
         'custom.cancel': 'Cancel',
         'custom.edit': 'Edit',
         'custom.delete': 'Delete',
-        'custom.empty': 'No custom cards yet. Add one or import a config.',
+        'custom.empty': 'No personal cards yet. Add one, or copy a persona card below.',
         'custom.export': 'Export config JSON',
         'custom.import': 'Import config JSON',
-        'custom.importHint': 'Import replaces your current custom cards; built-in works and search stay untouched. Share the exported file so others can adapt it.',
-        'custom.reset': 'Clear custom cards',
+        'custom.importHint': 'Import restores your persona selection and replaces personal cards; built-in works and search stay untouched. Share the exported file so others can adapt it.',
+        'custom.reset': 'Clear my cards',
         'custom.addCategory': 'Add custom tag',
         'custom.catZh': 'Chinese tag',
         'custom.catEn': 'English tag',
         'custom.saved': 'Saved',
         'custom.exported': 'Config downloaded',
         'custom.imported': 'Imported {n} cards',
-        'custom.cleared': 'Custom cards cleared',
+        'custom.cleared': 'Personal cards cleared',
         'custom.catAdded': 'Tag added',
+        'custom.copied': 'Copied to your cards',
         'custom.errName': 'Enter at least a Chinese or English name',
         'custom.errUrl': 'Enter a valid http(s) URL',
         'custom.errJson': 'Invalid config file',
         'custom.confirmDelete': 'Delete this card?',
+        'custom.confirmClear': 'Clear all personal cards? Persona and built-in cards stay.',
         'about.title': 'About',
         'about.heading': 'Turning small everyday problems into tools that actually work.',
         'about.p1': 'I like slowly turning small needs in life into pages, tools and products. This site is where all those little things live — tools, works, ideas and entry points to long-term projects. I hope it keeps evolving with me.',
@@ -865,6 +921,7 @@
       const online = p.status === "online";
       const statusHTML = online ? `<span class="status online">${t['status.online']}</span>` : `<span class="status">${t['status.pending']}</span>`;
       const customHTML = p.custom ? `<span class="custom-badge" data-i18n="custom.manage">${t['custom.manage']}</span>` : '';
+      const personaHTML = p.persona ? `<span class="persona-badge">${esc(p.personaLabel)}</span>` : '';
       const typeKey = p.type === "internal" ? "internal" : "external";
       const typeHTML = p.url ? `<span class="type-chip is-${typeKey}">${t['type.' + typeKey]}</span>` : '';
       const tail = p.url
@@ -876,18 +933,19 @@
         return `<span class="tag-chip">${esc(label)}</span>`;
       }).join('');
       // 中英文都进搜索索引，任何语言下都能搜到
-      const search = esc([p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc].join(' ').toLowerCase());
+      const search = esc([p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc, p.personaLabel || ''].join(' ').toLowerCase());
       const inner = `
         <div class="card-top">
           <span class="card-icon" style="--icon-color:${esc(p.color)}"><svg ${SVG_NS}>${p.icon}</svg></span>
-          <span class="card-flags">${statusHTML}${customHTML}</span>
+          <span class="card-flags">${statusHTML}${personaHTML}${customHTML}</span>
         </div>
         <h3>${title}</h3>
         <p>${desc}</p>
         <div class="card-bottom"><span class="card-tags">${tagChips}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
       // 有链接时整张卡片可点击；无链接则为普通卡片
+      const external = p.custom || p.persona;
       if (p.url) {
-        return `<a class="card reveal${p.custom ? ' is-custom' : ''}" href="${esc(p.url)}" data-url="${esc(p.url)}"${p.custom ? ' data-custom="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</a>`;
+        return `<a class="card reveal${p.custom ? ' is-custom' : ''}" href="${esc(p.url)}" data-url="${esc(p.url)}"${external ? ' data-external="1"' : ''}${p.custom ? ' data-custom="1"' : ''}${p.persona ? ` data-persona-id="${esc(p.persona)}"` : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</a>`;
       }
       return `<article class="card reveal" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</article>`;
     }
@@ -906,12 +964,13 @@
     // 点击外链卡片时按当前语言/主题拼接跳转参数（自定义第三方链接保持原样）
     grid.addEventListener('click', (e) => {
       const a = e.target.closest('a.card');
-      if (a && a.dataset.url && !a.dataset.custom) a.href = relayUrl(a.dataset.url);
+      if (a && a.dataset.url && !a.dataset.external) a.href = relayUrl(a.dataset.url);
     });
 
     function render() {
+      const personas = window.YFHome ? window.YFHome.personaProjects() : [];
       const custom = window.YFHome ? window.YFHome.projects() : [];
-      grid.innerHTML = PROJECTS.concat(custom).map(cardHTML).join('');
+      grid.innerHTML = PROJECTS.concat(custom, personas).map(cardHTML).join('');
       bindReveal(grid.querySelectorAll('.card'));
       updateCards();
     }
@@ -1093,11 +1152,19 @@
        ========================================================= */
     (function () {
       const KEY = 'yf-home-config';
+      const PERSONA_KEY = 'yf-home-personas';
       const MAX_CARDS = 200;
       const MAX_CATS = 20;
+      const PRESETS = window.YF_HOME_PRESETS || { categories: [], personas: [] };
+      const PERSONA_MAP = new Map(PRESETS.personas.map((p) => [p.id, p]));
+      const PERSONA_CATS = new Map(PRESETS.categories.map((c) => [c.id, c]));
+      const DEFAULT_PERSONAS = ['worker', 'indie-dev'];
       const RESERVED_IDS = new Set(BASE_TAG_IDS.concat(['home']));
       const BUILTIN_IDS = new Set(PROJECTS.map((p) => p.id).filter(Boolean));
       const DEFAULT_ICON = '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>';
+      const personaBar = document.querySelector('#persona-bar');
+      const personaBox = document.querySelector('#cf-persona-box');
+      const personaList = document.querySelector('#cf-persona-list');
       const modal = document.querySelector('#cf-modal');
       const listEl = document.querySelector('#cf-list');
       const form = document.querySelector('#cf-form');
@@ -1106,6 +1173,7 @@
       const catListEl = document.querySelector('#cf-cat-list');
       const fileInput = document.querySelector('#cf-import');
       let state = { v: 1, categories: [], cards: [] };
+      let selectedPersonas = DEFAULT_PERSONAS.slice();
       let editingId = null;
 
       const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
@@ -1129,7 +1197,7 @@
         (Array.isArray(arr) ? arr : []).slice(0, MAX_CATS).forEach((c) => {
           if (!c || typeof c !== 'object') return;
           const id = clean(c.id, 24).toLowerCase();
-          if (!/^[a-z][a-z0-9_-]{0,23}$/.test(id) || RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || seen.has(id)) return;
+          if (!/^[a-z][a-z0-9_-]{0,23}$/.test(id) || RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || PERSONA_CATS.has(id) || seen.has(id)) return;
           const zh = clean(c.zh, 20);
           const en = clean(c.en, 24);
           if (!zh && !en) return;
@@ -1181,9 +1249,81 @@
         try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
         catch (e) { status(lang === 'en' ? 'Storage unavailable' : '本地存储不可用', true); return false; }
       }
-      function tagExists(id) { return state.categories.some((c) => c.id === id); }
+      function loadPersonas() {
+        selectedPersonas = DEFAULT_PERSONAS.slice();
+        try {
+          const raw = localStorage.getItem(PERSONA_KEY);
+          if (raw !== null) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) selectedPersonas = arr.filter((id) => PERSONA_MAP.has(id));
+          }
+        } catch (e) { /* 保留默认人设 */ }
+      }
+      function savePersonas() {
+        try { localStorage.setItem(PERSONA_KEY, JSON.stringify(selectedPersonas)); } catch (e) {}
+      }
+      function activePersonaCats() {
+        const used = new Set();
+        selectedPersonas.forEach((id) => {
+          const p = PERSONA_MAP.get(id);
+          if (p && p.tag) used.add(p.tag);
+        });
+        return PRESETS.categories.filter((c) => used.has(c.id));
+      }
+      // 人设卡片：多个选中人设叠加，同链接去重；个人卡片优先级最高（覆盖人设卡片）
+      function personaCards() {
+        const owned = new Set(state.cards.map((c) => c.url.replace(/\/+$/, '')));
+        const seen = new Set();
+        const out = [];
+        selectedPersonas.forEach((id) => {
+          const p = PERSONA_MAP.get(id);
+          if (!p) return;
+          const label = lang === 'en' ? (p.nameEn || p.name) : p.name;
+          (p.cards || []).forEach((c) => {
+            const url = (c.url || '').replace(/\/+$/, '');
+            if (!url || seen.has(url) || owned.has(url)) return;
+            seen.add(url);
+            out.push(Object.assign({}, c, { persona: id, personaLabel: label }));
+          });
+        });
+        return out;
+      }
+      function personaProjects() {
+        return personaCards().map((c) => {
+          const tagStr = c.tags.join(' ');
+          return {
+            id: c.id, persona: c.persona, personaLabel: c.personaLabel,
+            type: 'external', status: 'online',
+            title: c.title, desc: c.desc,
+            en: { title: c.titleEn || c.title, desc: c.descEn || c.desc, tags: tagStr },
+            category: c.tags, tags: tagStr, url: c.url, color: c.color, icon: DEFAULT_ICON
+          };
+        });
+      }
+      function renderPersonaBar() {
+        const label = I18N[lang]['persona.label'];
+        personaBar.innerHTML = `<span class="persona-label">${escHtml(label)}</span>` + PRESETS.personas.map((p) => {
+          const on = selectedPersonas.indexOf(p.id) !== -1;
+          const name = lang === 'en' ? (p.nameEn || p.name) : p.name;
+          const desc = lang === 'en' ? (p.descEn || p.desc) : p.desc;
+          return `<button class="persona-chip" type="button" data-persona="${escHtml(p.id)}" aria-pressed="${on}" title="${escHtml(desc)}">` +
+            `<span class="p-icon" aria-hidden="true">${escHtml(p.icon || '')}</span><span>${escHtml(name)}</span><span class="p-check" aria-hidden="true">✓</span></button>`;
+        }).join('');
+      }
+      function renderPersonaCardList() {
+        const cards = personaCards();
+        personaBox.hidden = !cards.length;
+        personaList.innerHTML = cards.map((c) => {
+          const title = lang === 'en' ? (c.titleEn || c.title) : c.title;
+          return `<div class="cf-item" data-pid="${escHtml(c.id)}">
+            <div class="cf-item-main"><strong>${escHtml(title)}</strong><small>${escHtml(c.url)}</small></div>
+            <div class="cf-item-actions"><button class="cf-mini" type="button" data-copy="${escHtml(c.id)}">${escHtml(t().custom.copy)}</button></div>
+          </div>`;
+        }).join('');
+      }
+      function tagExists(id) { return PERSONA_CATS.has(id) || state.categories.some((c) => c.id === id); }
       function tagLabel(id) {
-        const c = state.categories.find((x) => x.id === id);
+        const c = PERSONA_CATS.get(id) || state.categories.find((x) => x.id === id);
         return c ? (lang === 'en' ? (c.en || c.zh) : (c.zh || c.en)) : '';
       }
       function projects() {
@@ -1201,7 +1341,7 @@
       // 把自定义标签同步成主页筛选按钮
       function syncFilters() {
         filtersBox.querySelectorAll('.filter.is-dynamic').forEach((el) => el.remove());
-        state.categories.forEach((c) => {
+        activePersonaCats().concat(state.categories).forEach((c) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'filter is-dynamic';
@@ -1223,7 +1363,7 @@
         document.querySelector('#cf-panel-config').hidden = name !== 'config';
         status('');
       }
-      function open() { modal.hidden = false; document.body.style.overflow = 'hidden'; renderList(); renderCatList(); status(''); }
+      function open() { modal.hidden = false; document.body.style.overflow = 'hidden'; renderList(); renderPersonaCardList(); renderCatList(); status(''); }
       function close() { modal.hidden = true; document.body.style.overflow = ''; form.hidden = true; }
 
       function escHtml(s) {
@@ -1254,6 +1394,7 @@
       function renderFormTags(selected) {
         const sel = new Set(selected || ['frequent']);
         const all = BASE_TAG_IDS.slice(1).map((id) => ({ id, label: t()['cat.' + id] || id }))
+          .concat(PRESETS.categories.map((c) => ({ id: c.id, label: tagLabel(c.id) })))
           .concat(state.categories.map((c) => ({ id: c.id, label: tagLabel(c.id) })));
         tagsEl.innerHTML = all.map((o) =>
           `<label class="cf-tag-check"><input type="checkbox" value="${escHtml(o.id)}"${sel.has(o.id) ? ' checked' : ''}><span>${escHtml(o.label)}</span></label>`
@@ -1274,6 +1415,29 @@
       }
 
       // 事件绑定
+      personaBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-persona]');
+        if (!btn || !PERSONA_MAP.has(btn.dataset.persona)) return;
+        const id = btn.dataset.persona;
+        const idx = selectedPersonas.indexOf(id);
+        if (idx === -1) selectedPersonas.push(id); else selectedPersonas.splice(idx, 1);
+        savePersonas();
+        ensureActiveFilter(); renderPersonaBar(); syncFilters(); renderPersonaCardList(); render();
+      });
+      personaList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy]');
+        if (!btn) return;
+        const card = personaCards().find((c) => c.id === btn.dataset.copy);
+        if (!card) return;
+        if (state.cards.length >= MAX_CARDS) return status(lang === 'en' ? 'Card limit reached' : '卡片数量已达上限', true);
+        state.cards.push({
+          id: newId(), title: card.title, titleEn: card.titleEn,
+          desc: card.desc, descEn: card.descEn, url: card.url,
+          color: card.color, tags: card.tags.slice()
+        });
+        save(); renderList(); renderPersonaCardList(); render();
+        status(t().custom.copied);
+      });
       document.querySelector('#custom-open').addEventListener('click', open);
       document.querySelector('#cf-close').addEventListener('click', close);
       modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
@@ -1318,10 +1482,11 @@
 
       document.querySelector('#cf-export').addEventListener('click', () => {
         const payload = {
-          app: 'yufeng-home', v: 1, exportedAt: new Date().toISOString(),
+          app: 'yufeng-home', v: 2, exportedAt: new Date().toISOString(),
+          personas: selectedPersonas.slice(),
           note: lang === 'en'
-            ? 'Built-in works and search are read-only; import only affects custom cards and custom tags.'
-            : '内置作品与搜索入口为只读，导入仅影响自定义卡片与自定义标签。',
+            ? 'Built-in works and search are read-only; import restores persona selection and personal cards/tags.'
+            : '内置作品与搜索入口为只读，导入会恢复人设选择并覆盖个人卡片与自定义标签。',
           categories: state.categories, cards: state.cards
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1338,15 +1503,19 @@
         if (!file) return;
         try {
           const parsed = JSON.parse(await file.text());
+          if (parsed && Array.isArray(parsed.personas)) {
+            selectedPersonas = parsed.personas.filter((id) => PERSONA_MAP.has(id));
+            savePersonas();
+          }
           state = normalize(parsed);
-          save(); ensureActiveFilter(); syncFilters(); renderList(); renderCatList(); render();
-          status(t().custom.imported.replace('{n}', state.cards.length));
+          save(); ensureActiveFilter(); renderPersonaBar(); syncFilters(); renderList(); renderPersonaCardList(); renderCatList(); render();
+          status(t().custom.imported.replace('{n}', state.cards.length + personaCards().length));
         } catch (err) { status(t().custom.errJson, true); }
         fileInput.value = '';
       });
 
       document.querySelector('#cf-clear').addEventListener('click', () => {
-        if (!confirm(t().custom.confirmDelete)) return;
+        if (!confirm(t().custom.confirmClear)) return;
         state.cards = [];
         save(); ensureActiveFilter(); renderList(); render(); status(t().custom.cleared);
       });
@@ -1358,7 +1527,7 @@
         if (!zh && !en) return status(t().custom.errName, true);
         let id = (en || zh).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20);
         if (!id || !/^[a-z]/.test(id)) id = 'cat_' + Date.now().toString(36).slice(-5);
-        if (RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || tagExists(id)) return status(lang === 'en' ? 'Tag already exists' : '标签已存在', true);
+        if (RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || PERSONA_CATS.has(id) || tagExists(id)) return status(lang === 'en' ? 'Tag already exists' : '标签已存在', true);
         state.categories.push({ id, zh, en });
         document.querySelector('#cf-cat-zh').value = '';
         document.querySelector('#cf-cat-en').value = '';
@@ -1378,9 +1547,14 @@
       });
 
       load();
+      loadPersonas();
+      renderPersonaBar();
       window.YFHome = {
-        projects, tagExists, tagLabel,
-        onLangChange: () => { syncFilters(); renderList(); renderCatList(); if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags); }
+        projects, personaProjects, tagExists, tagLabel,
+        onLangChange: () => {
+          renderPersonaBar(); syncFilters(); renderList(); renderPersonaCardList(); renderCatList();
+          if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
+        }
       };
     })();
 

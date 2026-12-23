@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" id="theme-color" content="#0a0b0f">
-  <meta name="description" content="御风的个人作品集 —— 工具、作品与个人项目的集中展示。静态部署，方便扩展。">
+  <meta name="description" content="御风 Yufeng —— 一处慢慢打磨的数字生活工作台：常用工具、站点与零散记录，收在顺手的地方。">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="御风 · Yufeng">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="御风 · Yufeng — 个人作品集">
-  <meta property="og:description" content="御风的个人作品集 —— 工具、作品与个人项目的集中展示。">
+  <meta property="og:title" content="御风 · Yufeng — 数字生活工作台">
+  <meta property="og:description" content="常用工具、站点与零散记录，慢慢收拢成一处顺手的空间。">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2367e8f9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='800' text-anchor='middle' fill='%230a0b0f'%3EY%3C/text%3E%3C/svg%3E">
-  <title>御风 · Yufeng — 个人作品集</title>
+  <title>御风 · Yufeng — 数字生活工作台</title>
 
   <style>
     :root {
@@ -222,6 +222,13 @@
     .nav-links { display: flex; gap: 20px; }
     .nav-links a { color: var(--text-soft); font-size: 0.82rem; letter-spacing: 0.03em; transition: color 0.2s ease; }
     .nav-links a:hover { color: var(--text); }
+    .clock {
+      display: inline-flex; align-items: baseline; gap: 9px; white-space: nowrap;
+      padding-right: 16px; border-right: 1px solid var(--border);
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-soft);
+    }
+    .clock-time { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; }
+    .clock-date { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.02em; }
     .theme-toggle {
       width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
       border: 1px solid var(--border); background: var(--surface); color: var(--text-soft); transition: all 0.2s ease;
@@ -255,7 +262,7 @@
 
     /* Hero —— 克制，不抢戏 */
     .hero {
-      display: grid; grid-template-columns: minmax(0, 1fr) 220px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 260px;
       gap: 40px; align-items: end; padding: 72px 0 44px;
     }
     .eyebrow {
@@ -271,10 +278,12 @@
     }
     h1 .accent { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .lead { max-width: 520px; margin: 18px 0 0; color: var(--text-soft); font-size: 1rem; line-height: 1.8; }
-    .hero-aside { padding: 14px 0 4px 18px; border-left: 1px solid var(--border-strong); }
-    .aside-label { margin: 0 0 7px; color: var(--muted); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; }
-    .aside-value { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
-    .aside-sub { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; }
+    .hero-aside { padding: 10px 0 4px 20px; border-left: 1px solid var(--border-strong); }
+    .aside-label { margin: 0 0 12px; color: var(--muted); font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; }
+    .aside-value {
+      margin: 0; font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(1.35rem, 1.8vw, 1.65rem); line-height: 1.55; letter-spacing: 0.06em;
+    }
 
     /* 搜索引擎聚合：品牌 Hero 之下、作品区之上 */
     .web-search {
@@ -552,6 +561,8 @@
     @media (max-width: 920px) {
       .hero { grid-template-columns: 1fr; gap: 24px; padding: 56px 0 36px; }
       .hero-aside { padding: 0; border-left: 0; }
+      .clock-date { display: none; }
+      .clock { padding-right: 12px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .about { grid-template-columns: 1fr; }
     }
@@ -591,9 +602,10 @@
     <nav class="nav" aria-label="主导航" data-i18n-aria="nav.aria">
       <div class="nav-links">
         <a href="#home" data-i18n="nav.home">首页</a>
-        <a href="#works" data-i18n="nav.works">作品</a>
+        <a href="#works" data-i18n="nav.works">站点</a>
         <a href="#about" data-i18n="nav.about">关于</a>
       </div>
+      <span class="clock" id="clock" aria-label="当前时间" data-i18n-aria="clock.aria"></span>
       <button class="theme-toggle lang-toggle" id="lang-toggle" type="button" aria-label="切换到英文">EN</button>
       <div class="theme-picker" id="theme-picker">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="选择配色主题" aria-haspopup="menu" aria-expanded="false" data-i18n-aria="theme.aria">
@@ -606,17 +618,16 @@
   </header>
 
   <main id="home" class="shell">
-    <!-- HERO：克制 -->
+    <!-- HERO：克制，不抢戏 -->
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow" data-i18n="hero.eyebrow">个人作品集 · PORTFOLIO</p>
+        <p class="eyebrow" data-i18n="hero.eyebrow">数字生活工作台 · DIGITAL WORKBENCH</p>
         <h1 id="hero-title" data-i18n-html="hero.title"> ⌈ <span class="accent"> 御风</span> ⌋ 的空间</h1>
-        <p class="lead" data-i18n="hero.lead">这里收集了我做过的工具、作品，以及一些想慢慢搭建的小站。选一个，去看看。</p>
+        <p class="lead" data-i18n="hero.lead">把常用的工具、站点与零散想法收在一处，慢慢打磨成顺手的数字生活工作台。</p>
       </div>
       <aside class="hero-aside">
-        <p class="aside-label">CURRENTLY</p>
-        <p class="aside-value" data-i18n="hero.asideValue">正在打磨数字生活的边角</p>
-        <p class="aside-sub" data-i18n="hero.asideSub">工具 · 作品 · 关于 · 持续更新</p>
+        <p class="aside-label" data-i18n="hero.asideLabel">MOTTO</p>
+        <p class="aside-value" data-i18n-html="hero.asideValue">心之所向，<br>御风往之</p>
       </aside>
     </section>
 
@@ -645,7 +656,7 @@
     <!-- WORKS：主角 -->
     <section class="section" id="works" aria-labelledby="works-title">
       <div class="section-head reveal">
-        <h2 id="works-title" data-i18n="works.title">站点与项目</h2>
+        <h2 id="works-title" data-i18n="works.title">站点与工具</h2>
         <span class="count" id="site-count" role="status" aria-live="polite">00 SITES</span>
       </div>
 
@@ -680,16 +691,16 @@
       </div>
       <div class="about reveal">
         <div>
-          <h2 data-i18n="about.heading">偏好把细碎问题，做成「真正能用的工具」。</h2>
-          <p data-i18n="about.p1">我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。</p>
-          <p data-i18n="about.p2">技术栈以静态前端为主，配合少量后端能力；重视「简单可维护、低成本部署、方便持续扩展」。</p>
-          <div class="pills" aria-label="个人标签" data-i18n-aria="about.pillsAria">
-            <span data-i18n="about.pill1">网页工具</span><span data-i18n="about.pill2">项目展示</span><span data-i18n="about.pill3">生活记录</span>
-            <span data-i18n="about.pill4">静态站点</span><span data-i18n="about.pill5">界面设计</span><span data-i18n="about.pill6">产品思维</span><span data-i18n="about.pill7">持续迭代</span>
+          <h2 data-i18n="about.heading">把日常要用的东西，慢慢收拢成一处顺手的空间。</h2>
+          <p data-i18n="about.p1">这里放着我常用的工具、喜欢的演示与零散记录，也从日常的小需求里慢慢长出新的页面。可以按自己的习惯挑选、增删，让它越用越顺手。</p>
+          <p data-i18n="about.p2">纯静态部署，个人配置留在浏览器本地；主题与语言会在站内站点间接力，方便长期维护与二次改造。</p>
+          <div class="pills" aria-label="空间标签" data-i18n-aria="about.pillsAria">
+            <span data-i18n="about.pill1">数字生活</span><span data-i18n="about.pill2">常用工具</span><span data-i18n="about.pill3">互动演示</span>
+            <span data-i18n="about.pill4">人设预设</span><span data-i18n="about.pill5">自由定制</span><span data-i18n="about.pill6">多配色</span><span data-i18n="about.pill7">静态部署</span>
           </div>
         </div>
         <div class="contact-card">
-          <h3 data-i18n="contact.title">联系方式</h3>
+          <h3 data-i18n="contact.title">联系与交流</h3>
           <div class="contact-row">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
             <span class="meta"><small>Email</small><a href="mailto:994327432@qq.com">994327432@qq.com</a></span>
@@ -708,17 +719,17 @@
   </main>
 
   <footer class="shell">
-    <span>© <span id="year"></span> <span data-i18n="footer.copy">御风 YUFENG · MADE WITH CURIOSITY</span></span>
+    <span>© <span id="year"></span> <span data-i18n="footer.copy">御风 YUFENG · 数字生活工作台</span></span>
     <a href="#home" data-i18n="footer.top">回到顶部 ↑</a>
   </footer>
 
-  <!-- 自定义主页管理：内置作品固定保留，自定义卡片存本地并可导出/导入同步 -->
+  <!-- 自定义主页管理：内置站点固定保留，自定义卡片存本地并可导出/导入同步 -->
   <div class="cf-modal" id="cf-modal" hidden>
     <div class="cf-dialog" role="dialog" aria-modal="true" aria-labelledby="cf-title">
       <div class="cf-head">
         <div>
-          <h2 id="cf-title" data-i18n="custom.title">自定义主页</h2>
-          <p data-i18n="custom.modalSub">内置作品与搜索入口固定保留；自定义卡片可增删改并导出到其它设备。</p>
+          <h2 id="cf-title" data-i18n="custom.title">布置你的空间</h2>
+          <p data-i18n="custom.modalSub">内置入口固定保留；人设可多选叠加，个人卡片永久留存，也可导出配置带走。</p>
         </div>
         <button class="cf-close" id="cf-close" type="button" aria-label="关闭" data-i18n-aria="custom.close">×</button>
       </div>
@@ -758,7 +769,7 @@
           <label class="cf-primary" for="cf-import" style="cursor:pointer"><span data-i18n="custom.import">导入配置 JSON</span><input id="cf-import" type="file" accept=".json,application/json" hidden></label>
           <button class="cf-mini is-danger" id="cf-clear" type="button" data-i18n="custom.reset">清空自定义卡片</button>
         </div>
-        <p class="cf-hint" data-i18n="custom.importHint">导入会覆盖当前自定义卡片；内置作品与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
+        <p class="cf-hint" data-i18n="custom.importHint">导入会恢复人设选择并覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
         <div class="cf-status" id="cf-status"></div>
         <div class="cf-cat-add">
           <strong style="font-size:.8rem" data-i18n="custom.addCategory">新增自定义标签</strong>
@@ -776,8 +787,8 @@
   <script src="./presets.js"></script>
   <script>
     /* =========================================================
-       作品数据来自 rail.js（window.YF_RAIL_DATA），为内置只读部分，无法在页面里删除。
-       想新增一个内置作品 → 改 rail.js 里的 SITES 即可，侧栏与主页同时生效。
+       站点数据来自 rail.js（window.YF_RAIL_DATA），为内置只读部分，无法在页面里删除。
+       想新增一个内置站点 → 改 rail.js 里的 SITES 即可，侧栏与主页同时生效。
        个人自用卡片 → 点工具栏「自定义」添加，或导入/导出 yufeng-home-config.json 同步。
        字段：title 标题 | category 分类(工具/作品/关于)
             status 'online' 在线 / 'pending' 待上线
@@ -789,21 +800,22 @@
     /* 界面文案（中 / 英），卡片文案则写在每个作品的 en 字段里 */
     const I18N = {
       zh: {
-        'meta.title': '御风 · Yufeng — 个人作品集',
-        'meta.desc': '御风的个人作品集 —— 工具、作品与个人项目的集中展示。静态部署，方便扩展。',
+        'meta.title': '御风 · Yufeng — 数字生活工作台',
+        'meta.desc': '御风 Yufeng —— 一处慢慢打磨的数字生活工作台：常用工具、站点与零散记录，收在顺手的地方。',
         'brand.aria': '御风 首页',
         'nav.aria': '主导航',
         'nav.home': '首页',
-        'nav.works': '作品',
+        'nav.works': '站点',
         'nav.about': '关于',
         'theme.aria': '选择配色主题',
         'theme.menuAria': '配色主题',
         'lang.aria': '切换到英文',
-        'hero.eyebrow': '个人作品集 · PORTFOLIO',
+        'hero.eyebrow': '数字生活工作台 · DIGITAL WORKBENCH',
         'hero.title': ' ⌈ <span class="accent"> 御风</span> ⌋ 的空间',
-        'hero.lead': '这里收集了我做过的工具、作品，以及一些想慢慢搭建的小站。选一个，去看看。',
-        'hero.asideValue': '正在打磨数字生活的边角',
-        'hero.asideSub': '工具 · 作品 · 关于 · 持续更新',
+        'hero.lead': '把常用的工具、站点与零散想法收在一处，慢慢打磨成顺手的数字生活工作台。',
+        'hero.asideLabel': '座右铭',
+        'hero.asideValue': '心之所向，<br>御风往之',
+        'clock.aria': '当前时间',
         'websearch.aria': '搜索引擎聚合',
         'websearch.enginesAria': '选择搜索引擎',
         'websearch.baidu': '百度',
@@ -815,7 +827,7 @@
         'websearch.submitAria': '使用当前搜索引擎搜索',
         'persona.aria': '按人设叠加常用站点（可多选）',
         'persona.label': '人设',
-        'works.title': '站点与项目',
+        'works.title': '站点与工具',
         'filter.aria': '按标签筛选',
         'filter.all': '全部',
         'filter.frequent': '常用网站',
@@ -824,7 +836,7 @@
         'filter.notes': '笔记',
         'filter.service': '定制服务',
         'search.placeholder': '搜索站点、关键词...',
-        'search.aria': '搜索作品',
+        'search.aria': '搜索站点',
         'status.online': '在线',
         'status.pending': '待上线',
         'cat.frequent': '常用网站',
@@ -834,11 +846,11 @@
         'cat.service': '定制服务',
         'type.internal': '站内',
         'type.external': '外链',
-        'empty': '没有找到匹配的作品。',
+        'empty': '没有找到匹配的站点。',
         'custom.manage': '自定义',
         'custom.aria': '管理自定义卡片与配置',
-        'custom.title': '自定义主页',
-        'custom.modalSub': '内置作品与搜索入口固定保留；人设可多选叠加，个人卡片永久保留并可导出到其它设备。',
+        'custom.title': '布置你的空间',
+        'custom.modalSub': '内置入口固定保留；人设可多选叠加，个人卡片永久留存，也可导出配置带走。',
         'custom.tabCards': '我的卡片',
         'custom.tabConfig': '导入 / 导出',
         'custom.personaCards': '人设卡片 · 复制后可自由修改，永久保留',
@@ -860,7 +872,7 @@
         'custom.empty': '还没有个人卡片。点「添加卡片」，或在下方人设卡片里「复制为我的」。',
         'custom.export': '导出配置 JSON',
         'custom.import': '导入配置 JSON',
-        'custom.importHint': '导入会恢复人设选择并覆盖当前个人卡片；内置作品与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
+        'custom.importHint': '导入会恢复人设选择并覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
         'custom.reset': '清空个人卡片',
         'custom.addCategory': '新增自定义标签',
         'custom.catZh': '中文标签',
@@ -875,40 +887,41 @@
         'custom.errUrl': '请填写有效的 http(s) 链接',
         'custom.errJson': '配置文件格式不正确',
         'custom.confirmDelete': '确定删除这张卡片？',
-        'custom.confirmClear': '确定清空所有个人卡片？人设卡片与内置作品不受影响。',
+        'custom.confirmClear': '确定清空所有个人卡片？人设卡片与内置站点不受影响。',
         'about.title': '关于',
-        'about.heading': '偏好把细碎问题，做成「真正能用的工具」。',
-        'about.p1': '我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。',
-        'about.p2': '技术栈以静态前端为主，配合少量后端能力；重视「简单可维护、低成本部署、方便持续扩展」。',
-        'about.pillsAria': '个人标签',
-        'about.pill1': '网页工具',
-        'about.pill2': '项目展示',
-        'about.pill3': '生活记录',
-        'about.pill4': '静态站点',
-        'about.pill5': '界面设计',
-        'about.pill6': '产品思维',
-        'about.pill7': '持续迭代',
-        'contact.title': '联系方式',
+        'about.heading': '把日常要用的东西，慢慢收拢成一处顺手的空间。',
+        'about.p1': '这里放着我常用的工具、喜欢的演示与零散记录，也从日常的小需求里慢慢长出新的页面。可以按自己的习惯挑选、增删，让它越用越顺手。',
+        'about.p2': '纯静态部署，个人配置留在浏览器本地；主题与语言会在站内站点间接力，方便长期维护与二次改造。',
+        'about.pillsAria': '空间标签',
+        'about.pill1': '数字生活',
+        'about.pill2': '常用工具',
+        'about.pill3': '互动演示',
+        'about.pill4': '人设预设',
+        'about.pill5': '自由定制',
+        'about.pill6': '多配色',
+        'about.pill7': '静态部署',
+        'contact.title': '联系与交流',
         'contact.wechat': '微信',
-        'footer.copy': '御风 YUFENG · MADE WITH CURIOSITY',
+        'footer.copy': '御风 YUFENG · 数字生活工作台',
         'footer.top': '回到顶部 ↑'
       },
       en: {
-        'meta.title': 'Yufeng — Personal Portfolio',
-        'meta.desc': "Yufeng's personal portfolio — tools, works and personal projects in one place.",
+        'meta.title': 'Yufeng — Digital Life Workbench',
+        'meta.desc': 'Yufeng — a slowly shaped digital workbench: everyday tools, sites and scattered notes, all within reach.',
         'brand.aria': 'Yufeng home',
         'nav.aria': 'Main navigation',
         'nav.home': 'Home',
-        'nav.works': 'Works',
+        'nav.works': 'Sites',
         'nav.about': 'About',
         'theme.aria': 'Choose color theme',
         'theme.menuAria': 'Color themes',
         'lang.aria': 'Switch to Chinese',
-        'hero.eyebrow': 'PERSONAL PORTFOLIO',
+        'hero.eyebrow': 'DIGITAL WORKBENCH',
         'hero.title': ' ⌈ <span class="accent"> Yufeng</span> ⌋\'s Space',
-        'hero.lead': "I collect the tools, works and small sites I've built here. Pick one and take a look.",
-        'hero.asideValue': 'Polishing the edges of digital life',
-        'hero.asideSub': 'Tools · Works · About · Always updating',
+        'hero.lead': 'Everyday tools, favorite sites and scattered ideas gathered in one place — a digital workbench, shaped over time.',
+        'hero.asideLabel': 'MOTTO',
+        'hero.asideValue': 'Where the heart leads,<br>Yufeng follows.',
+        'clock.aria': 'Current time',
         'websearch.aria': 'Web search',
         'websearch.enginesAria': 'Choose a search engine',
         'websearch.baidu': 'Baidu',
@@ -920,7 +933,7 @@
         'websearch.submitAria': 'Search with the selected engine',
         'persona.aria': 'Combine persona presets (multi-select)',
         'persona.label': 'Persona',
-        'works.title': 'Sites & Projects',
+        'works.title': 'Sites & Tools',
         'filter.aria': 'Filter by tag',
         'filter.all': 'All',
         'filter.frequent': 'Favorites',
@@ -929,7 +942,7 @@
         'filter.notes': 'Notes',
         'filter.service': 'Services',
         'search.placeholder': 'Search sites, keywords...',
-        'search.aria': 'Search works',
+        'search.aria': 'Search sites',
         'status.online': 'Live',
         'status.pending': 'Pending',
         'cat.frequent': 'Favorites',
@@ -939,11 +952,11 @@
         'cat.service': 'Service',
         'type.internal': 'Internal',
         'type.external': 'External',
-        'empty': 'No matching works found.',
+        'empty': 'No matching sites found.',
         'custom.manage': 'Customize',
         'custom.aria': 'Manage custom cards and config',
-        'custom.title': 'Customize Home',
-        'custom.modalSub': 'Built-in works and search stay locked; combine personas, keep your own cards forever and export them.',
+        'custom.title': 'Make It Yours',
+        'custom.modalSub': 'Built-in entries and search stay put; combine personas, keep your own cards and take the config with you.',
         'custom.tabCards': 'My Cards',
         'custom.tabConfig': 'Import / Export',
         'custom.personaCards': 'Persona cards · Copy to edit and keep forever',
@@ -965,7 +978,7 @@
         'custom.empty': 'No personal cards yet. Add one, or copy a persona card below.',
         'custom.export': 'Export config JSON',
         'custom.import': 'Import config JSON',
-        'custom.importHint': 'Import restores your persona selection and replaces personal cards; built-in works and search stay untouched. Share the exported file so others can adapt it.',
+        'custom.importHint': 'Import restores your persona selection and replaces personal cards; built-in sites and search stay untouched. Share the exported file so others can adapt it.',
         'custom.reset': 'Clear my cards',
         'custom.addCategory': 'Add custom tag',
         'custom.catZh': 'Chinese tag',
@@ -982,20 +995,20 @@
         'custom.confirmDelete': 'Delete this card?',
         'custom.confirmClear': 'Clear all personal cards? Persona and built-in cards stay.',
         'about.title': 'About',
-        'about.heading': 'Turning small everyday problems into tools that actually work.',
-        'about.p1': 'I like slowly turning small needs in life into pages, tools and products. This site is where all those little things live — tools, works, ideas and entry points to long-term projects. I hope it keeps evolving with me.',
-        'about.p2': 'Mostly static front-end with a little back-end. I value simple, maintainable code, low-cost deployment and easy continued expansion.',
-        'about.pillsAria': 'Personal tags',
-        'about.pill1': 'Web Tools',
-        'about.pill2': 'Project Showcase',
-        'about.pill3': 'Life Notes',
-        'about.pill4': 'Static Sites',
-        'about.pill5': 'UI Design',
-        'about.pill6': 'Product Thinking',
-        'about.pill7': 'Keep Iterating',
-        'contact.title': 'Contact',
+        'about.heading': 'The things I reach for every day, gathered into one familiar space.',
+        'about.p1': 'Tools, interactive pieces and scattered notes live here — new pages grow slowly out of small everyday needs. Pick what fits, add your own, and let it become more useful over time.',
+        'about.p2': 'Static by design, with personal config kept in your browser. Theme and language carry over between sites so it stays easy to maintain and remix.',
+        'about.pillsAria': 'Space tags',
+        'about.pill1': 'Digital Life',
+        'about.pill2': 'Everyday Tools',
+        'about.pill3': 'Interactive Demos',
+        'about.pill4': 'Persona Presets',
+        'about.pill5': 'Make It Yours',
+        'about.pill6': 'Color Themes',
+        'about.pill7': 'Static Hosting',
+        'contact.title': 'Get in Touch',
         'contact.wechat': 'WeChat',
-        'footer.copy': 'YUFENG · MADE WITH CURIOSITY',
+        'footer.copy': 'YUFENG · DIGITAL LIFE WORKBENCH',
         'footer.top': 'Back to top ↑'
       }
     };
@@ -1016,7 +1029,7 @@
     /* 数据源：rail.js 暴露的 window.YF_RAIL_DATA（与共享侧栏单一来源） */
     const RAIL_DATA = window.YF_RAIL_DATA || { categories: [], sites: [] };
     const PROJECTS = RAIL_DATA.sites
-      .filter((s) => !s.home)                       // "全部作品"入口不作为卡片
+      .filter((s) => !s.home)                       // "全部站点"入口不作为卡片
       .map((s) => ({
         id: s.id, title: s.zh, en: { title: s.en, desc: s.descEn, tags: (s.tags || []).join(' ') },
         category: s.tags || [], type: s.type, status: s.status || 'online',
@@ -1304,7 +1317,7 @@
     })();
 
     /* =========================================================
-       自定义主页：内置作品（rail.js SITES）与搜索入口固定保留、
+       自定义主页：内置站点（rail.js SITES）与搜索入口固定保留、
        无法删除；自定义卡片与自定义标签存 localStorage，
        支持 JSON 导出/导入，在多设备同步或分享给别人改造。
        ========================================================= */
@@ -1644,7 +1657,7 @@
           personas: selectedPersonas.slice(),
           note: lang === 'en'
             ? 'Built-in works and search are read-only; import restores persona selection and personal cards/tags.'
-            : '内置作品与搜索入口为只读，导入会恢复人设选择并覆盖个人卡片与自定义标签。',
+            : '内置站点与搜索入口为只读，导入会恢复人设选择并覆盖个人卡片与自定义标签。',
           categories: state.categories, cards: state.cards
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1714,6 +1727,23 @@
           if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
         }
       };
+    })();
+
+    /* 右上角实时时钟：时:分:秒 + 日期，随语言切换格式 */
+    (function () {
+      const el = document.querySelector('#clock');
+      if (!el) return;
+      const pad = (n) => String(n).padStart(2, '0');
+      function tick() {
+        const d = new Date();
+        const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
+        const time = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+        const date = new Intl.DateTimeFormat(locale, { month: 'numeric', day: 'numeric', weekday: 'short' }).format(d);
+        el.innerHTML = '<span class="clock-time">' + time + '</span><span class="clock-date">' + date + '</span>';
+        el.title = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'medium' }).format(d);
+      }
+      tick();
+      setInterval(tick, 1000);
     })();
 
     document.querySelector('#year').textContent = new Date().getFullYear();

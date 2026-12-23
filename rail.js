@@ -42,7 +42,7 @@
      ★ 侧栏不读取这里的条目；新增作品只改这里，侧栏无需改动。
   */
   var SITES = [
-    { id: 'yufeng', zh: '全部作品', en: 'All Works', url: HOME_URL, type: 'internal', home: true, tags: ['home'],
+    { id: 'yufeng', zh: '全部站点', en: 'All Sites', url: HOME_URL, type: 'internal', home: true, tags: ['home'],
       icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
 
     { id: 'flow-analyzer', zh: '账单分析', en: 'Flow Analyzer', url: 'https://flow-analyzer.pages.dev/',
@@ -112,10 +112,10 @@
 
   var I18N = {
     zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
-          home: 'yufeng', homeAria: '御风 yufeng · 首页', intro: '把想法做成能用的东西', all: '全部作品',
+          home: 'yufeng', homeAria: '御风 yufeng · 数字生活工作台', intro: '探索数字生活', all: '全部站点',
           groupAria: '按分类浏览' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
-          home: 'yufeng', homeAria: 'yufeng · Home', intro: 'Ideas, made real', all: 'All Works',
+          home: 'yufeng', homeAria: 'yufeng · Digital Workbench', intro: 'Exploring digital life', all: 'All Sites',
           groupAria: 'Browse by category' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
@@ -208,7 +208,7 @@
     var L = lang();
     var parts = [];
 
-    // 默认视图：全部作品（进主页，不带 tag）
+    // 默认视图：全部站点（进主页，不带 tag）
     parts.push('<a class="rail-all" data-base="' + HOME_URL + '" href="' + relayUrl(HOME_URL) + '" title="' + t('all') + '">' +
       '<span class="rail-cat-icon">' + iconSvg(ALL_ICON) + '</span>' +
       '<span class="rail-label">' + t('all') + '</span></a>');

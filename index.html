@@ -157,6 +157,64 @@
     .aside-value { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
     .aside-sub { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; }
 
+    /* 搜索引擎聚合：品牌 Hero 之下、作品区之上 */
+    .web-search {
+      max-width: 720px; margin: 4px auto 0; padding: 0 0 56px;
+    }
+    .web-search-form {
+      position: relative;
+      display: flex; align-items: center; height: 56px; padding: 6px 8px 6px 10px;
+      border-radius: 16px; border: 1px solid var(--border-strong, var(--border));
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 40px color-mix(in srgb, var(--accent) 10%, transparent);
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .web-search-form:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 14px 44px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .web-picker { position: relative; flex: none; padding-right: 10px; border-right: 1px solid var(--border); }
+    .web-engine-trigger {
+      display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-hover);
+      color: var(--text); font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      transition: border-color .2s ease;
+    }
+    .web-engine-trigger:hover { border-color: var(--border-strong, var(--border)); }
+    .web-engine-trigger svg { width: 13px; height: 13px; color: var(--muted); transition: transform .2s ease; }
+    .web-engine-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .web-engine-menu {
+      position: absolute; top: calc(100% + 12px); left: 0; z-index: 20;
+      min-width: 124px; padding: 6px; border-radius: 12px;
+      border: 1px solid var(--border-strong, var(--border));
+      background: var(--surface); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+    }
+    .web-engine-menu[hidden] { display: none; }
+    .web-engine-option {
+      width: 100%; display: flex; align-items: center; padding: 9px 12px;
+      border: 0; border-radius: 8px; background: transparent; color: var(--text-soft);
+      font-family: inherit; font-size: 0.86rem; text-align: left; cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+    .web-engine-option:hover { background: var(--surface-hover); color: var(--text); }
+    .web-engine-option[aria-selected="true"] { background: var(--surface-hover); color: var(--text); font-weight: 700; }
+    .web-search-form input {
+      flex: 1; min-width: 0; height: 100%; padding: 0 14px;
+      border: 0; outline: 0; background: transparent; color: var(--text);
+      font-family: inherit; font-size: 0.95rem;
+    }
+    .web-search-form input::placeholder { color: var(--muted); }
+    .web-search-go {
+      flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px;
+      padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer;
+      background: var(--grad); color: #0a0b0f; font-family: inherit; font-size: 0.8rem; font-weight: 700;
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .web-search-go:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .web-search-go svg { width: 15px; height: 15px; }
+
     /* 区块 */
     .section { padding: 40px 0; }
     .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 8px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
@@ -195,6 +253,7 @@
     .card:hover::before { opacity: 1; }
     .card > * { position: relative; z-index: 1; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-flags { display: inline-flex; align-items: center; gap: 6px; }
     .card-icon { width: 40px; height: 40px; border-radius: 12px 12px 12px 4px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: var(--icon-color, var(--accent)); }
     .card-icon svg { width: 19px; height: 19px; }
     .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
@@ -217,6 +276,97 @@
     .card:hover .card-go { color: var(--accent); transform: translate(2px, -2px); }
     .soon { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
     .empty { grid-column: 1 / -1; padding: 44px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius); }
+
+    /* 自定义卡片：工具栏入口 + 卡片徽标 */
+    .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .custom-btn {
+      display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+      color: var(--text-soft); font-family: inherit; font-size: 0.8rem; cursor: pointer;
+      transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .custom-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
+    .custom-btn svg { width: 15px; height: 15px; flex: none; }
+    .custom-badge {
+      font-size: 0.6rem; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      color: var(--accent); background: var(--grad-soft);
+    }
+    .filter.is-dynamic { border-style: dashed; }
+
+    /* 自定义主页管理弹窗 */
+    .cf-modal {
+      position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px;
+      background: rgba(0, 0, 0, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .cf-modal[hidden] { display: none; }
+    .cf-dialog {
+      width: min(680px, 100%); max-height: min(88vh, 820px); display: flex; flex-direction: column;
+      border-radius: 18px; border: 1px solid var(--border-strong); background: var(--surface);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .5); overflow: hidden;
+    }
+    .cf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 12px; }
+    .cf-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+    .cf-head p { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
+    .cf-close {
+      flex: none; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface-hover); color: var(--text-soft); font-size: 1.2rem; line-height: 1; cursor: pointer;
+    }
+    .cf-close:hover { color: var(--text); border-color: var(--border-strong); }
+    .cf-tabs { display: flex; gap: 6px; padding: 0 22px 12px; border-bottom: 1px solid var(--border); }
+    .cf-tab {
+      padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px;
+      background: transparent; color: var(--text-soft); font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    }
+    .cf-tab[aria-selected="true"] { border-color: transparent; background: var(--grad); color: #0a0b0f; font-weight: 700; }
+    .cf-body { padding: 16px 22px 22px; overflow-y: auto; }
+    .cf-body[hidden] { display: none; }
+    .cf-list { display: grid; gap: 8px; margin-top: 12px; }
+    .cf-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 11px; background: var(--surface-hover);
+    }
+    .cf-item-main { min-width: 0; }
+    .cf-item-main strong { display: block; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cf-item-main small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cf-item-actions { display: flex; gap: 6px; flex: none; }
+    .cf-mini {
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+      color: var(--text-soft); font-family: inherit; font-size: 0.72rem; cursor: pointer;
+    }
+    .cf-mini:hover { color: var(--text); border-color: var(--border-strong); }
+    .cf-mini.is-danger:hover { color: #ff7b7b; border-color: #ff7b7b66; }
+    .cf-empty { padding: 24px 12px; text-align: center; color: var(--muted); font-size: 0.8rem; border: 1px dashed var(--border); border-radius: 11px; }
+    .cf-form { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .cf-form[hidden] { display: none; }
+    .cf-form h3 { margin: 0; font-size: 0.88rem; }
+    .cf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cf-field { display: grid; gap: 5px; }
+    .cf-field label { color: var(--muted); font-size: 0.72rem; }
+    .cf-field input[type="text"], .cf-field input[type="url"] {
+      width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.82rem; outline: 0;
+    }
+    .cf-field input:focus { border-color: var(--accent); }
+    .cf-field input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+    .cf-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cf-tag-check { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; color: var(--text-soft); cursor: pointer; }
+    .cf-tag-check input { accent-color: var(--accent); margin: 0; }
+    .cf-form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
+    .cf-primary {
+      padding: 8px 18px; border: 0; border-radius: 9px; background: var(--grad); color: #0a0b0f;
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .cf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cf-hint { margin: 12px 0 0; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
+    .cf-status { margin-top: 10px; font-size: 0.78rem; min-height: 1.2em; color: var(--accent); }
+    .cf-status.is-err { color: #ff7b7b; }
+    .cf-cat-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); align-items: center; }
+    .cf-cat-add input { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.78rem; width: 130px; outline: 0; }
+    .cf-cat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .cf-cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; color: var(--text-soft); }
+    .cf-cat-chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0 2px; }
+    .cf-cat-chip button:hover { color: #ff7b7b; }
 
     /* 关于 + 联系 */
     .about { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 34px; align-items: center; }
@@ -259,7 +409,15 @@
       .hero { padding: 44px 0 28px; }
       .grid { grid-template-columns: 1fr; }
       .toolbar { flex-direction: column; align-items: stretch; }
-      .search { width: 100%; }
+      .toolbar-right { width: 100%; }
+      .search { flex: 1; min-width: 0; }
+      .cf-grid2 { grid-template-columns: 1fr; }
+      .cf-dialog { max-height: 92vh; }
+      .web-search { padding-bottom: 36px; }
+      .web-search-form { height: 52px; }
+      .web-engine-trigger { height: 36px; padding: 0 8px; font-size: .78rem; gap: 6px; }
+      .web-picker { padding-right: 8px; }
+      .web-search-go { padding: 0 12px; }
       footer { flex-direction: column; align-items: flex-start; gap: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -304,6 +462,24 @@
       </aside>
     </section>
 
+    <!-- 搜索引擎聚合：顶部留给品牌，中部提供统一搜索入口 -->
+    <section class="web-search" aria-label="搜索引擎聚合" data-i18n-aria="websearch.aria">
+      <form class="web-search-form" id="web-search-form" method="GET" target="_blank" rel="noopener noreferrer" action="https://www.baidu.com/s">
+        <div class="web-picker" id="web-picker">
+          <button class="web-engine-trigger" id="web-engine-trigger" type="button" data-engine="baidu" aria-haspopup="listbox" aria-expanded="false" aria-label="选择搜索引擎" data-i18n-aria="websearch.enginesAria">
+            <span id="web-engine-name" data-i18n="websearch.baidu">百度</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div class="web-engine-menu" id="web-engine-menu" role="listbox" data-i18n-aria="websearch.enginesAria" hidden><!-- 由 ENGINES 动态生成 --></div>
+        </div>
+        <input id="web-search-input" name="wd" type="search" placeholder="搜索全网，回车跳转..." autocomplete="off" data-i18n-placeholder="websearch.placeholder" data-i18n-aria="websearch.inputAria">
+        <button class="web-search-go" type="submit" data-i18n-aria="websearch.submitAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <span data-i18n="websearch.submit">搜索</span>
+        </button>
+      </form>
+    </section>
+
     <!-- WORKS：主角 -->
     <section class="section" id="works" aria-labelledby="works-title">
       <div class="section-head reveal">
@@ -312,17 +488,24 @@
       </div>
 
       <div class="toolbar reveal">
-        <nav class="filters" aria-label="按标签筛选" data-i18n-aria="filter.aria">
+        <nav class="filters" id="filters" aria-label="按标签筛选" data-i18n-aria="filter.aria">
           <button class="filter" type="button" data-filter="all" aria-pressed="true" data-i18n="filter.all">全部</button>
+          <button class="filter" type="button" data-filter="frequent" aria-pressed="false" data-i18n="filter.frequent">常用网站</button>
           <button class="filter" type="button" data-filter="tool" aria-pressed="false" data-i18n="filter.tool">工具</button>
           <button class="filter" type="button" data-filter="demo" aria-pressed="false" data-i18n="filter.demo">演示</button>
           <button class="filter" type="button" data-filter="notes" aria-pressed="false" data-i18n="filter.notes">笔记</button>
           <button class="filter" type="button" data-filter="service" aria-pressed="false" data-i18n="filter.service">定制服务</button>
         </nav>
-        <label class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
-          <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索作品" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
-        </label>
+        <div class="toolbar-right">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索作品" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
+          </label>
+          <button class="custom-btn" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            <span data-i18n="custom.manage">自定义</span>
+          </button>
+        </div>
       </div>
 
       <div class="grid" id="site-grid"><!-- 卡片由脚本渲染 --></div>
@@ -367,12 +550,68 @@
     <a href="#home" data-i18n="footer.top">回到顶部 ↑</a>
   </footer>
 
+  <!-- 自定义主页管理：内置作品固定保留，自定义卡片存本地并可导出/导入同步 -->
+  <div class="cf-modal" id="cf-modal" hidden>
+    <div class="cf-dialog" role="dialog" aria-modal="true" aria-labelledby="cf-title">
+      <div class="cf-head">
+        <div>
+          <h2 id="cf-title" data-i18n="custom.title">自定义主页</h2>
+          <p data-i18n="custom.modalSub">内置作品与搜索入口固定保留；自定义卡片可增删改并导出到其它设备。</p>
+        </div>
+        <button class="cf-close" id="cf-close" type="button" aria-label="关闭" data-i18n-aria="custom.close">×</button>
+      </div>
+      <div class="cf-tabs" role="tablist">
+        <button class="cf-tab" id="cf-tab-cards" type="button" role="tab" aria-selected="true" data-tab="cards" data-i18n="custom.tabCards">我的卡片</button>
+        <button class="cf-tab" id="cf-tab-config" type="button" role="tab" aria-selected="false" data-tab="config" data-i18n="custom.tabConfig">导入 / 导出</button>
+      </div>
+      <div class="cf-body" id="cf-panel-cards" role="tabpanel">
+        <button class="cf-primary" id="cf-add" type="button" data-i18n="custom.add">+ 添加卡片</button>
+        <div class="cf-list" id="cf-list"></div>
+        <form class="cf-form" id="cf-form" hidden>
+          <h3 id="cf-form-title" data-i18n="custom.formTitle">卡片信息</h3>
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-title-zh" data-i18n="custom.nameZh">名称（中文）</label><input id="cf-title-zh" type="text" maxlength="40" autocomplete="off"></div>
+            <div class="cf-field"><label for="cf-title-en" data-i18n="custom.nameEn">名称（英文）</label><input id="cf-title-en" type="text" maxlength="40" autocomplete="off"></div>
+          </div>
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-desc-zh" data-i18n="custom.descZh">描述（中文）</label><input id="cf-desc-zh" type="text" maxlength="120" autocomplete="off"></div>
+            <div class="cf-field"><label for="cf-desc-en" data-i18n="custom.descEn">描述（英文）</label><input id="cf-desc-en" type="text" maxlength="120" autocomplete="off"></div>
+          </div>
+          <div class="cf-field"><label for="cf-url" data-i18n="custom.url">链接（https://...）</label><input id="cf-url" type="url" maxlength="500" placeholder="https://example.com" autocomplete="off"></div>
+          <div class="cf-field"><label data-i18n="custom.tags">标签（可多选）</label><div class="cf-tags" id="cf-tags"></div></div>
+          <div class="cf-field"><label for="cf-color" data-i18n="custom.color">图标颜色</label><input id="cf-color" type="color" value="#a78bfa"></div>
+          <div class="cf-form-actions">
+            <button class="cf-mini" id="cf-cancel" type="button" data-i18n="custom.cancel">取消</button>
+            <button class="cf-primary" type="submit" data-i18n="custom.save">保存</button>
+          </div>
+        </form>
+      </div>
+      <div class="cf-body" id="cf-panel-config" role="tabpanel" hidden>
+        <div class="cf-actions">
+          <button class="cf-primary" id="cf-export" type="button" data-i18n="custom.export">导出配置 JSON</button>
+          <label class="cf-primary" for="cf-import" style="cursor:pointer"><span data-i18n="custom.import">导入配置 JSON</span><input id="cf-import" type="file" accept=".json,application/json" hidden></label>
+          <button class="cf-mini is-danger" id="cf-clear" type="button" data-i18n="custom.reset">清空自定义卡片</button>
+        </div>
+        <p class="cf-hint" data-i18n="custom.importHint">导入会覆盖当前自定义卡片；内置作品与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
+        <div class="cf-status" id="cf-status"></div>
+        <div class="cf-cat-add">
+          <strong style="font-size:.8rem" data-i18n="custom.addCategory">新增自定义标签</strong>
+          <input id="cf-cat-zh" type="text" maxlength="16" placeholder="中文标签" data-i18n-placeholder="custom.catZh">
+          <input id="cf-cat-en" type="text" maxlength="20" placeholder="English tag" data-i18n-placeholder="custom.catEn">
+          <button class="cf-mini" id="cf-cat-add" type="button" data-i18n="custom.add">添加</button>
+        </div>
+        <div class="cf-cat-list" id="cf-cat-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- 单一数据源：与共享侧栏 rail.js 共用同一份 CATEGORIES + SITES（只取数据，不渲染侧栏） -->
   <script src="./rail.js" data-data-only></script>
   <script>
     /* =========================================================
-       作品数据来自 rail.js（window.YF_RAIL_DATA）。
-       想新增一个作品 → 改 rail.js 里的 SITES 即可，侧栏与主页同时生效。
+       作品数据来自 rail.js（window.YF_RAIL_DATA），为内置只读部分，无法在页面里删除。
+       想新增一个内置作品 → 改 rail.js 里的 SITES 即可，侧栏与主页同时生效。
+       个人自用卡片 → 点工具栏「自定义」添加，或导入/导出 yufeng-home-config.json 同步。
        字段：title 标题 | category 分类(工具/作品/关于)
             status 'online' 在线 / 'pending' 待上线
             type   'internal' 站内页面(直接放进本仓库) / 'external' 独立部署的外链
@@ -397,9 +636,19 @@
         'hero.lead': '这里收集了我做过的工具、作品，以及一些想慢慢搭建的小站。选一个，去看看。',
         'hero.asideValue': '正在打磨数字生活的边角',
         'hero.asideSub': '工具 · 作品 · 关于 · 持续更新',
+        'websearch.aria': '搜索引擎聚合',
+        'websearch.enginesAria': '选择搜索引擎',
+        'websearch.baidu': '百度',
+        'websearch.google': 'Google',
+        'websearch.bing': 'Bing',
+        'websearch.placeholder': '搜索全网，回车跳转...',
+        'websearch.inputAria': '输入关键词进行全网搜索',
+        'websearch.submit': '搜索',
+        'websearch.submitAria': '使用当前搜索引擎搜索',
         'works.title': '站点与项目',
         'filter.aria': '按标签筛选',
         'filter.all': '全部',
+        'filter.frequent': '常用网站',
         'filter.tool': '工具',
         'filter.demo': '演示',
         'filter.notes': '笔记',
@@ -408,6 +657,7 @@
         'search.aria': '搜索作品',
         'status.online': '在线',
         'status.pending': '待上线',
+        'cat.frequent': '常用网站',
         'cat.tool': '工具',
         'cat.demo': '演示',
         'cat.notes': '笔记',
@@ -415,6 +665,43 @@
         'type.internal': '站内',
         'type.external': '外链',
         'empty': '没有找到匹配的作品。',
+        'custom.manage': '自定义',
+        'custom.aria': '管理自定义卡片与配置',
+        'custom.title': '自定义主页',
+        'custom.modalSub': '内置作品与搜索入口固定保留；自定义卡片可增删改并导出到其它设备。',
+        'custom.tabCards': '我的卡片',
+        'custom.tabConfig': '导入 / 导出',
+        'custom.close': '关闭',
+        'custom.add': '添加卡片',
+        'custom.formTitle': '卡片信息',
+        'custom.nameZh': '名称（中文）',
+        'custom.nameEn': '名称（英文）',
+        'custom.descZh': '描述（中文）',
+        'custom.descEn': '描述（英文）',
+        'custom.url': '链接（https://...）',
+        'custom.tags': '标签（可多选）',
+        'custom.color': '图标颜色',
+        'custom.save': '保存',
+        'custom.cancel': '取消',
+        'custom.edit': '编辑',
+        'custom.delete': '删除',
+        'custom.empty': '还没有自定义卡片。点「添加卡片」或在「导入 / 导出」里导入配置。',
+        'custom.export': '导出配置 JSON',
+        'custom.import': '导入配置 JSON',
+        'custom.importHint': '导入会覆盖当前自定义卡片；内置作品与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
+        'custom.reset': '清空自定义卡片',
+        'custom.addCategory': '新增自定义标签',
+        'custom.catZh': '中文标签',
+        'custom.catEn': 'English tag',
+        'custom.saved': '已保存',
+        'custom.exported': '配置已下载',
+        'custom.imported': '导入成功，共 {n} 张卡片',
+        'custom.cleared': '已清空自定义卡片',
+        'custom.catAdded': '标签已添加',
+        'custom.errName': '请至少填写中文或英文名称',
+        'custom.errUrl': '请填写有效的 http(s) 链接',
+        'custom.errJson': '配置文件格式不正确',
+        'custom.confirmDelete': '确定删除这张卡片？',
         'about.title': '关于',
         'about.heading': '偏好把细碎问题，做成「真正能用的工具」。',
         'about.p1': '我喜欢把生活中的小需求，慢慢整理成页面、工具和产品。这个站点就是这些小东西的集中展示：工具、作品、灵感与长期项目的入口，也希望它能随我不断迭代，越来越成熟。',
@@ -447,9 +734,19 @@
         'hero.lead': "I collect the tools, works and small sites I've built here. Pick one and take a look.",
         'hero.asideValue': 'Polishing the edges of digital life',
         'hero.asideSub': 'Tools · Works · About · Always updating',
+        'websearch.aria': 'Web search',
+        'websearch.enginesAria': 'Choose a search engine',
+        'websearch.baidu': 'Baidu',
+        'websearch.google': 'Google',
+        'websearch.bing': 'Bing',
+        'websearch.placeholder': 'Search the web, press Enter...',
+        'websearch.inputAria': 'Enter keywords to search the web',
+        'websearch.submit': 'Search',
+        'websearch.submitAria': 'Search with the selected engine',
         'works.title': 'Sites & Projects',
         'filter.aria': 'Filter by tag',
         'filter.all': 'All',
+        'filter.frequent': 'Favorites',
         'filter.tool': 'Tools',
         'filter.demo': 'Demos',
         'filter.notes': 'Notes',
@@ -458,6 +755,7 @@
         'search.aria': 'Search works',
         'status.online': 'Live',
         'status.pending': 'Pending',
+        'cat.frequent': 'Favorites',
         'cat.tool': 'Tool',
         'cat.demo': 'Demo',
         'cat.notes': 'Notes',
@@ -465,6 +763,43 @@
         'type.internal': 'Internal',
         'type.external': 'External',
         'empty': 'No matching works found.',
+        'custom.manage': 'Customize',
+        'custom.aria': 'Manage custom cards and config',
+        'custom.title': 'Customize Home',
+        'custom.modalSub': 'Built-in works and search stay locked; your cards can be edited and exported to other devices.',
+        'custom.tabCards': 'My Cards',
+        'custom.tabConfig': 'Import / Export',
+        'custom.close': 'Close',
+        'custom.add': '+ Add Card',
+        'custom.formTitle': 'Card details',
+        'custom.nameZh': 'Name (Chinese)',
+        'custom.nameEn': 'Name (English)',
+        'custom.descZh': 'Description (Chinese)',
+        'custom.descEn': 'Description (English)',
+        'custom.url': 'URL (https://...)',
+        'custom.tags': 'Tags (multi-select)',
+        'custom.color': 'Icon color',
+        'custom.save': 'Save',
+        'custom.cancel': 'Cancel',
+        'custom.edit': 'Edit',
+        'custom.delete': 'Delete',
+        'custom.empty': 'No custom cards yet. Add one or import a config.',
+        'custom.export': 'Export config JSON',
+        'custom.import': 'Import config JSON',
+        'custom.importHint': 'Import replaces your current custom cards; built-in works and search stay untouched. Share the exported file so others can adapt it.',
+        'custom.reset': 'Clear custom cards',
+        'custom.addCategory': 'Add custom tag',
+        'custom.catZh': 'Chinese tag',
+        'custom.catEn': 'English tag',
+        'custom.saved': 'Saved',
+        'custom.exported': 'Config downloaded',
+        'custom.imported': 'Imported {n} cards',
+        'custom.cleared': 'Custom cards cleared',
+        'custom.catAdded': 'Tag added',
+        'custom.errName': 'Enter at least a Chinese or English name',
+        'custom.errUrl': 'Enter a valid http(s) URL',
+        'custom.errJson': 'Invalid config file',
+        'custom.confirmDelete': 'Delete this card?',
         'about.title': 'About',
         'about.heading': 'Turning small everyday problems into tools that actually work.',
         'about.p1': 'I like slowly turning small needs in life into pages, tools and products. This site is where all those little things live — tools, works, ideas and entry points to long-term projects. I hope it keeps evolving with me.',
@@ -502,7 +837,7 @@
     const PROJECTS = RAIL_DATA.sites
       .filter((s) => !s.home)                       // "全部作品"入口不作为卡片
       .map((s) => ({
-        title: s.zh, en: { title: s.en, desc: s.descEn, tags: (s.tags || []).join(' ') },
+        id: s.id, title: s.zh, en: { title: s.en, desc: s.descEn, tags: (s.tags || []).join(' ') },
         category: s.tags || [], type: s.type, status: s.status || 'online',
         url: s.url, desc: s.descZh || '', tags: (s.tags || []).join(' '),
         color: s.color || '#a78bfa', icon: s.icon,
@@ -519,53 +854,64 @@
       return base + sep + `lang=${lang}&theme=${theme}` + hash;
     }
 
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function cardHTML(p) {
       const t = I18N[lang];
-      const title = lang === 'en' ? p.en.title : p.title;
-      const desc = lang === 'en' ? p.en.desc : p.desc;
+      const title = esc(lang === 'en' ? (p.en.title || p.title) : p.title);
+      const desc = esc(lang === 'en' ? (p.en.desc || p.desc) : p.desc);
       const online = p.status === "online";
       const statusHTML = online ? `<span class="status online">${t['status.online']}</span>` : `<span class="status">${t['status.pending']}</span>`;
+      const customHTML = p.custom ? `<span class="custom-badge" data-i18n="custom.manage">${t['custom.manage']}</span>` : '';
       const typeKey = p.type === "internal" ? "internal" : "external";
       const typeHTML = p.url ? `<span class="type-chip is-${typeKey}">${t['type.' + typeKey]}</span>` : '';
       const tail = p.url
         ? '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>'
         : '<span class="soon">Soon</span>';
-      // 多标签 chip（一个作品可同时属于工具与演示）
-      const tagChips = p.category.map((tag) => `<span class="tag-chip">${t['cat.' + tag] || tag}</span>`).join('');
+      // 多标签 chip（内置分类 + 自定义标签）
+      const tagChips = p.category.map((tag) => {
+        const label = t['cat.' + tag] || (window.YFHome ? window.YFHome.tagLabel(tag) : '') || tag;
+        return `<span class="tag-chip">${esc(label)}</span>`;
+      }).join('');
       // 中英文都进搜索索引，任何语言下都能搜到
-      const search = [p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc].join(' ').toLowerCase();
+      const search = esc([p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc].join(' ').toLowerCase());
       const inner = `
         <div class="card-top">
-          <span class="card-icon" style="--icon-color:${p.color}"><svg ${SVG_NS}>${p.icon}</svg></span>
-          ${statusHTML}
+          <span class="card-icon" style="--icon-color:${esc(p.color)}"><svg ${SVG_NS}>${p.icon}</svg></span>
+          <span class="card-flags">${statusHTML}${customHTML}</span>
         </div>
         <h3>${title}</h3>
         <p>${desc}</p>
         <div class="card-bottom"><span class="card-tags">${tagChips}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
       // 有链接时整张卡片可点击；无链接则为普通卡片
       if (p.url) {
-        return `<a class="card reveal" href="${p.url}" data-url="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${title}" data-tags="${p.tags}" data-search="${search}">${inner}</a>`;
+        return `<a class="card reveal${p.custom ? ' is-custom' : ''}" href="${esc(p.url)}" data-url="${esc(p.url)}"${p.custom ? ' data-custom="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</a>`;
       }
-      return `<article class="card reveal" data-tags="${p.tags}" data-search="${search}">${inner}</article>`;
+      return `<article class="card reveal" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</article>`;
     }
 
     const grid = document.querySelector('#site-grid');
-    const filters = [...document.querySelectorAll('.filter')];
+    const filtersBox = document.querySelector('#filters');
     const searchInput = document.querySelector('#search-input');
     const countEl = document.querySelector('#site-count');
+    const getFilters = () => [...filtersBox.querySelectorAll('.filter')];
     // URL ?tag= 深链（侧栏分类链接进入时直接过滤）；只接受已知标签
-    const VALID_TAGS = ['all', 'tool', 'demo', 'notes', 'service'];
+    const BASE_TAG_IDS = ['all', 'frequent', 'tool', 'demo', 'notes', 'service'];
+    const isValidTag = (tag) => BASE_TAG_IDS.indexOf(tag) !== -1 || Boolean(window.YFHome && window.YFHome.tagExists(tag));
     const urlTag = urlParams.get('tag');
-    let activeFilter = VALID_TAGS.indexOf(urlTag) !== -1 ? urlTag : 'all';
+    let activeFilter = isValidTag(urlTag) ? urlTag : 'all';
 
-    // 点击外链卡片时按当前语言/主题拼接跳转参数
+    // 点击外链卡片时按当前语言/主题拼接跳转参数（自定义第三方链接保持原样）
     grid.addEventListener('click', (e) => {
       const a = e.target.closest('a.card');
-      if (a && a.dataset.url) a.href = relayUrl(a.dataset.url);
+      if (a && a.dataset.url && !a.dataset.custom) a.href = relayUrl(a.dataset.url);
     });
 
     function render() {
-      grid.innerHTML = PROJECTS.map(cardHTML).join('');
+      const custom = window.YFHome ? window.YFHome.projects() : [];
+      grid.innerHTML = PROJECTS.concat(custom).map(cardHTML).join('');
       bindReveal(grid.querySelectorAll('.card'));
       updateCards();
     }
@@ -592,22 +938,24 @@
       } else if (visible > 0 && empty) { empty.remove(); }
     }
 
-    // 深链进入时同步筛选按钮高亮
-    filters.forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter)));
+    function syncFilterPressed() {
+      getFilters().forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter)));
+    }
+    syncFilterPressed();
 
-    filters.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeFilter = btn.dataset.filter;
-        filters.forEach((f) => f.setAttribute('aria-pressed', String(f === btn)));
-        // 同步到地址栏，方便分享/刷新保留筛选（保留 lang/theme）
-        try {
-          const u = new URL(location.href);
-          if (activeFilter === 'all') u.searchParams.delete('tag');
-          else u.searchParams.set('tag', activeFilter);
-          history.replaceState(null, '', u.pathname + u.search + u.hash);
-        } catch (e) { /* 忽略 */ }
-        updateCards();
-      });
+    filtersBox.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      syncFilterPressed();
+      // 同步到地址栏，方便分享/刷新保留筛选（保留 lang/theme）
+      try {
+        const u = new URL(location.href);
+        if (activeFilter === 'all') u.searchParams.delete('tag');
+        else u.searchParams.set('tag', activeFilter);
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (e) { /* 忽略 */ }
+      updateCards();
     });
     searchInput.addEventListener('input', updateCards);
 
@@ -623,8 +971,10 @@
       document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t[el.dataset.i18nHtml] || ''; });
       document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t[el.dataset.i18nPlaceholder] || ''; });
       document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t[el.dataset.i18nAria] || ''); });
+      document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t[el.dataset.i18nTitle] || ''; });
       langToggle.textContent = next === 'zh' ? 'EN' : '中';
       langToggle.setAttribute('aria-label', t['lang.aria']);
+      if (window.YFHome) window.YFHome.onLangChange();
     }
     langToggle.addEventListener('click', () => {
       lang = lang === 'zh' ? 'en' : 'zh';
@@ -677,6 +1027,362 @@
       }
       els.forEach((e) => revealObserver.observe(e));
     }
+
+    /* 搜索引擎聚合：下拉切换 + 新标签跳转，引擎清单在这里扩展即可 */
+    (function () {
+      const ENGINES = [
+        { id: 'baidu',  labelKey: 'websearch.baidu',  action: 'https://www.baidu.com/s',      param: 'wd' },
+        { id: 'google', labelKey: 'websearch.google', action: 'https://www.google.com/search', param: 'q' },
+        { id: 'bing',   labelKey: 'websearch.bing',   action: 'https://www.bing.com/search',   param: 'q' }
+      ];
+      const KEY = 'yf-web-engine';
+      const form = document.querySelector('#web-search-form');
+      const input = document.querySelector('#web-search-input');
+      const picker = document.querySelector('#web-picker');
+      const trigger = document.querySelector('#web-engine-trigger');
+      const name = document.querySelector('#web-engine-name');
+      const menu = document.querySelector('#web-engine-menu');
+      const byId = (id) => ENGINES.find((e) => e.id === id);
+      let active = 'baidu';
+      try { const saved = localStorage.getItem(KEY); if (saved && byId(saved)) active = saved; } catch (e) {}
+
+      // 菜单由 ENGINES 生成，新增引擎只需在上面加一行
+      menu.innerHTML = ENGINES.map((e) =>
+        `<button class="web-engine-option" type="button" role="option" data-engine="${e.id}" aria-selected="false" data-i18n="${e.labelKey}">${I18N[lang][e.labelKey]}</button>`
+      ).join('');
+      const options = [...menu.querySelectorAll('.web-engine-option')];
+
+      function openMenu(v) {
+        menu.hidden = !v;
+        trigger.setAttribute('aria-expanded', String(v));
+      }
+      function selectEngine(id) {
+        const eng = byId(id);
+        if (!eng) return;
+        active = id;
+        form.action = eng.action;
+        input.name = eng.param;
+        trigger.dataset.engine = id;
+        name.dataset.i18n = eng.labelKey;
+        name.textContent = I18N[lang][eng.labelKey];
+        options.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.engine === id)));
+        try { localStorage.setItem(KEY, id); } catch (e) {}
+        openMenu(false);
+      }
+      trigger.addEventListener('click', () => openMenu(menu.hidden));
+      options.forEach((b) => b.addEventListener('click', () => selectEngine(b.dataset.engine)));
+      document.addEventListener('click', (e) => { if (!picker.contains(e.target)) openMenu(false); });
+      selectEngine(active);
+
+      form.addEventListener('submit', (e) => {
+        if (!(input.value || '').trim()) e.preventDefault();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') openMenu(false);
+        // 作为浏览器主页时，Ctrl/Cmd+K 直接聚焦搜索
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault(); input.focus(); input.select();
+        }
+      });
+    })();
+
+    /* =========================================================
+       自定义主页：内置作品（rail.js SITES）与搜索入口固定保留、
+       无法删除；自定义卡片与自定义标签存 localStorage，
+       支持 JSON 导出/导入，在多设备同步或分享给别人改造。
+       ========================================================= */
+    (function () {
+      const KEY = 'yf-home-config';
+      const MAX_CARDS = 200;
+      const MAX_CATS = 20;
+      const RESERVED_IDS = new Set(BASE_TAG_IDS.concat(['home']));
+      const BUILTIN_IDS = new Set(PROJECTS.map((p) => p.id).filter(Boolean));
+      const DEFAULT_ICON = '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>';
+      const modal = document.querySelector('#cf-modal');
+      const listEl = document.querySelector('#cf-list');
+      const form = document.querySelector('#cf-form');
+      const tagsEl = document.querySelector('#cf-tags');
+      const statusEl = document.querySelector('#cf-status');
+      const catListEl = document.querySelector('#cf-cat-list');
+      const fileInput = document.querySelector('#cf-import');
+      let state = { v: 1, categories: [], cards: [] };
+      let editingId = null;
+
+      const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+      const validUrl = (u) => /^https?:\/\//i.test(u) && (() => { try { new URL(u); return true; } catch (e) { return false; } })();
+      const newId = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const t = () => {
+        const d = I18N[lang];
+        const custom = {};
+        Object.keys(d).forEach((k) => { if (k.indexOf('custom.') === 0) custom[k.slice(7)] = d[k]; });
+        return { custom };
+      };
+
+      function status(msg, isErr) {
+        statusEl.textContent = msg || '';
+        statusEl.classList.toggle('is-err', Boolean(isErr));
+      }
+
+      function normCategories(arr) {
+        const out = [];
+        const seen = new Set();
+        (Array.isArray(arr) ? arr : []).slice(0, MAX_CATS).forEach((c) => {
+          if (!c || typeof c !== 'object') return;
+          const id = clean(c.id, 24).toLowerCase();
+          if (!/^[a-z][a-z0-9_-]{0,23}$/.test(id) || RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || seen.has(id)) return;
+          const zh = clean(c.zh, 20);
+          const en = clean(c.en, 24);
+          if (!zh && !en) return;
+          seen.add(id);
+          out.push({ id, zh, en });
+        });
+        return out;
+      }
+
+      function normCards(arr, catIds) {
+        const allowed = new Set(BASE_TAG_IDS.concat(catIds));
+        const out = [];
+        const seen = new Set();
+        (Array.isArray(arr) ? arr : []).slice(0, MAX_CARDS).forEach((c) => {
+          if (!c || typeof c !== 'object') return;
+          const title = clean(c.title, 40);
+          const titleEn = clean(c.titleEn, 40);
+          const url = clean(c.url, 500);
+          if (!title && !titleEn) return;
+          if (!validUrl(url)) return;
+          let id = clean(c.id, 48);
+          if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || BUILTIN_IDS.has(id) || seen.has(id)) id = newId();
+          seen.add(id);
+          const tags = (Array.isArray(c.tags) ? c.tags : []).map((x) => clean(x, 24)).filter((x) => allowed.has(x));
+          const color = /^#[0-9a-fA-F]{6}$/.test(clean(c.color, 7)) ? clean(c.color, 7) : '#a78bfa';
+          out.push({
+            id, title, titleEn, url,
+            desc: clean(c.desc, 120), descEn: clean(c.descEn, 120),
+            tags: tags.length ? tags : ['frequent'], color
+          });
+        });
+        return out;
+      }
+
+      function normalize(raw) {
+        const obj = Array.isArray(raw) ? { cards: raw } : (raw && typeof raw === 'object' ? raw : {});
+        const categories = normCategories(obj.categories);
+        const cards = normCards(obj.cards, categories.map((c) => c.id));
+        return { v: 1, categories, cards };
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          state = raw ? normalize(JSON.parse(raw)) : { v: 1, categories: [], cards: [] };
+        } catch (e) { state = { v: 1, categories: [], cards: [] }; }
+      }
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+        catch (e) { status(lang === 'en' ? 'Storage unavailable' : '本地存储不可用', true); return false; }
+      }
+      function tagExists(id) { return state.categories.some((c) => c.id === id); }
+      function tagLabel(id) {
+        const c = state.categories.find((x) => x.id === id);
+        return c ? (lang === 'en' ? (c.en || c.zh) : (c.zh || c.en)) : '';
+      }
+      function projects() {
+        return state.cards.map((c) => {
+          const tagStr = c.tags.join(' ');
+          return {
+            id: c.id, custom: true, type: 'external', status: 'online',
+            title: c.title || c.titleEn, desc: c.desc || c.descEn,
+            en: { title: c.titleEn || c.title, desc: c.descEn || c.desc, tags: tagStr },
+            category: c.tags, tags: tagStr, url: c.url, color: c.color, icon: DEFAULT_ICON
+          };
+        });
+      }
+
+      // 把自定义标签同步成主页筛选按钮
+      function syncFilters() {
+        filtersBox.querySelectorAll('.filter.is-dynamic').forEach((el) => el.remove());
+        state.categories.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter is-dynamic';
+          btn.dataset.filter = c.id;
+          btn.dataset.dynamicLabel = c.id;
+          btn.textContent = tagLabel(c.id);
+          btn.setAttribute('aria-pressed', String(activeFilter === c.id));
+          filtersBox.append(btn);
+        });
+        syncFilterPressed();
+      }
+      function ensureActiveFilter() {
+        if (!isValidTag(activeFilter)) { activeFilter = 'all'; syncFilterPressed(); }
+      }
+
+      function setTab(name) {
+        document.querySelectorAll('.cf-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+        document.querySelector('#cf-panel-cards').hidden = name !== 'cards';
+        document.querySelector('#cf-panel-config').hidden = name !== 'config';
+        status('');
+      }
+      function open() { modal.hidden = false; document.body.style.overflow = 'hidden'; renderList(); renderCatList(); status(''); }
+      function close() { modal.hidden = true; document.body.style.overflow = ''; form.hidden = true; }
+
+      function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function renderList() {
+        if (!state.cards.length) {
+          listEl.innerHTML = `<div class="cf-empty">${escHtml(t().custom.empty)}</div>`;
+          return;
+        }
+        listEl.innerHTML = state.cards.map((c) => {
+          const title = lang === 'en' ? (c.titleEn || c.title) : c.title;
+          const desc = lang === 'en' ? (c.descEn || c.desc) : c.desc;
+          return `<div class="cf-item" data-id="${escHtml(c.id)}">
+            <div class="cf-item-main"><strong>${escHtml(title)}</strong><small>${escHtml(desc || c.url)}</small></div>
+            <div class="cf-item-actions">
+              <button class="cf-mini" type="button" data-act="edit">${escHtml(t().custom.edit)}</button>
+              <button class="cf-mini is-danger" type="button" data-act="delete">${escHtml(t().custom.delete)}</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      function renderCatList() {
+        catListEl.innerHTML = state.categories.map((c) =>
+          `<span class="cf-cat-chip">${escHtml(tagLabel(c.id))}<button type="button" data-cat="${escHtml(c.id)}" aria-label="×">×</button></span>`
+        ).join('');
+      }
+      function renderFormTags(selected) {
+        const sel = new Set(selected || ['frequent']);
+        const all = BASE_TAG_IDS.slice(1).map((id) => ({ id, label: t()['cat.' + id] || id }))
+          .concat(state.categories.map((c) => ({ id: c.id, label: tagLabel(c.id) })));
+        tagsEl.innerHTML = all.map((o) =>
+          `<label class="cf-tag-check"><input type="checkbox" value="${escHtml(o.id)}"${sel.has(o.id) ? ' checked' : ''}><span>${escHtml(o.label)}</span></label>`
+        ).join('');
+      }
+      function openForm(card) {
+        editingId = card ? card.id : null;
+        document.querySelector('#cf-form-title').textContent = card ? t().custom.edit : t().custom.add;
+        document.querySelector('#cf-title-zh').value = card ? card.title : '';
+        document.querySelector('#cf-title-en').value = card ? card.titleEn : '';
+        document.querySelector('#cf-desc-zh').value = card ? card.desc : '';
+        document.querySelector('#cf-desc-en').value = card ? card.descEn : '';
+        document.querySelector('#cf-url').value = card ? card.url : '';
+        document.querySelector('#cf-color').value = card ? card.color : '#a78bfa';
+        renderFormTags(card ? card.tags : ['frequent']);
+        form.hidden = false;
+        document.querySelector('#cf-title-zh').focus();
+      }
+
+      // 事件绑定
+      document.querySelector('#custom-open').addEventListener('click', open);
+      document.querySelector('#cf-close').addEventListener('click', close);
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+      document.querySelectorAll('.cf-tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+      document.querySelector('#cf-add').addEventListener('click', () => openForm(null));
+      document.querySelector('#cf-cancel').addEventListener('click', () => { form.hidden = true; });
+
+      listEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const id = btn.closest('.cf-item').dataset.id;
+        const card = state.cards.find((c) => c.id === id);
+        if (!card) return;
+        if (btn.dataset.act === 'edit') openForm(card);
+        else if (btn.dataset.act === 'delete' && confirm(t().custom.confirmDelete)) {
+          state.cards = state.cards.filter((c) => c.id !== id);
+          save(); ensureActiveFilter(); renderList(); syncFilters(); render();
+        }
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = clean(document.querySelector('#cf-title-zh').value, 40);
+        const titleEn = clean(document.querySelector('#cf-title-en').value, 40);
+        const url = clean(document.querySelector('#cf-url').value, 500);
+        if (!title && !titleEn) return status(t().custom.errName, true);
+        if (!validUrl(url)) return status(t().custom.errUrl, true);
+        const checked = [...tagsEl.querySelectorAll('input:checked')].map((i) => i.value);
+        const card = {
+          id: editingId || newId(), title, titleEn, url,
+          desc: clean(document.querySelector('#cf-desc-zh').value, 120),
+          descEn: clean(document.querySelector('#cf-desc-en').value, 120),
+          color: /^#[0-9a-fA-F]{6}$/.test(document.querySelector('#cf-color').value) ? document.querySelector('#cf-color').value : '#a78bfa',
+          tags: checked.length ? checked : ['frequent']
+        };
+        if (state.cards.length >= MAX_CARDS && !editingId) return status(lang === 'en' ? 'Card limit reached' : '卡片数量已达上限', true);
+        const idx = state.cards.findIndex((c) => c.id === card.id);
+        if (idx === -1) state.cards.push(card); else state.cards[idx] = card;
+        save(); form.hidden = true; renderList(); syncFilters(); render(); status(t().custom.saved);
+      });
+
+      document.querySelector('#cf-export').addEventListener('click', () => {
+        const payload = {
+          app: 'yufeng-home', v: 1, exportedAt: new Date().toISOString(),
+          note: lang === 'en'
+            ? 'Built-in works and search are read-only; import only affects custom cards and custom tags.'
+            : '内置作品与搜索入口为只读，导入仅影响自定义卡片与自定义标签。',
+          categories: state.categories, cards: state.cards
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'yufeng-home-config.json';
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status(t().custom.exported);
+      });
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          state = normalize(parsed);
+          save(); ensureActiveFilter(); syncFilters(); renderList(); renderCatList(); render();
+          status(t().custom.imported.replace('{n}', state.cards.length));
+        } catch (err) { status(t().custom.errJson, true); }
+        fileInput.value = '';
+      });
+
+      document.querySelector('#cf-clear').addEventListener('click', () => {
+        if (!confirm(t().custom.confirmDelete)) return;
+        state.cards = [];
+        save(); ensureActiveFilter(); renderList(); render(); status(t().custom.cleared);
+      });
+
+      document.querySelector('#cf-cat-add').addEventListener('click', () => {
+        if (state.categories.length >= MAX_CATS) return status(lang === 'en' ? 'Tag limit reached' : '自定义标签已达上限', true);
+        const zh = clean(document.querySelector('#cf-cat-zh').value, 20);
+        const en = clean(document.querySelector('#cf-cat-en').value, 24);
+        if (!zh && !en) return status(t().custom.errName, true);
+        let id = (en || zh).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20);
+        if (!id || !/^[a-z]/.test(id)) id = 'cat_' + Date.now().toString(36).slice(-5);
+        if (RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || tagExists(id)) return status(lang === 'en' ? 'Tag already exists' : '标签已存在', true);
+        state.categories.push({ id, zh, en });
+        document.querySelector('#cf-cat-zh').value = '';
+        document.querySelector('#cf-cat-en').value = '';
+        save(); syncFilters(); renderCatList();
+        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+        status(t().custom.catAdded);
+      });
+
+      catListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cat]');
+        if (!btn) return;
+        const id = btn.dataset.cat;
+        state.categories = state.categories.filter((c) => c.id !== id);
+        state.cards.forEach((c) => { c.tags = c.tags.filter((x) => x !== id); if (!c.tags.length) c.tags = ['frequent']; });
+        save(); ensureActiveFilter(); syncFilters(); renderCatList(); renderList(); render();
+        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+      });
+
+      load();
+      window.YFHome = {
+        projects, tagExists, tagLabel,
+        onLangChange: () => { syncFilters(); renderList(); renderCatList(); if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags); }
+      };
+    })();
 
     document.querySelector('#year').textContent = new Date().getFullYear();
     applyLanguage(lang);

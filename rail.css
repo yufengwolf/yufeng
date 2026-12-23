@@ -9,11 +9,12 @@
 
 :root { --rail-w: 244px; }
 body { padding-left: var(--rail-w); }
-body.rail-collapsed { --rail-w: 74px; }
+body.rail-collapsed { --rail-w: 92px; }
 
 /* 侧边栏主体 */
 .rail {
   position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+  box-sizing: border-box;
   width: var(--rail-w);
   display: flex; flex-direction: column; gap: 14px;
   padding: 20px 14px 18px;
@@ -23,15 +24,19 @@ body.rail-collapsed { --rail-w: 74px; }
   transition: width .28s ease, transform .28s ease;
   overflow: hidden;
 }
+.rail a { text-decoration: none; }
 .rail-brand {
-  display: flex; align-items: center; gap: 11px; padding: 2px 4px 0;
-  font-family: var(--font-display); font-weight: 800; letter-spacing: .1em;
-  font-size: .78rem; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; padding: 2px 4px 0;
+  color: var(--text);
+  font-family: var(--font-display); font-weight: 800; letter-spacing: .05em;
+  font-size: 1.05rem; white-space: nowrap;
 }
 .rail-brand .mark {
   width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px 10px 10px 3px;
   background: var(--grad); color: #0a0b0f; display: grid; place-items: center;
+  font-size: .78rem; letter-spacing: 0;
 }
+.rail-brand-name { display: inline-block; }
 
 /* 整体介绍：一句说清这个站群是做什么的 */
 .rail-intro {
@@ -62,12 +67,12 @@ body.rail-collapsed { --rail-w: 74px; }
   border-color: var(--border-strong, var(--border));
 }
 .rail-cat-icon {
-  flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px;
+  flex: 0 0 26px; width: 26px; height: 26px; margin-top: 1px;
   display: grid; place-items: center; color: var(--muted);
   transition: color .2s ease;
 }
 .rail-cat:hover .rail-cat-icon { color: var(--accent); }
-.rail-cat-icon svg { width: 18px; height: 18px; }
+.rail-cat-icon svg { width: 22px; height: 22px; }
 .rail-cat-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .rail-cat-name {
   display: flex; align-items: baseline; gap: 6px;
@@ -91,18 +96,31 @@ body.rail-collapsed { --rail-w: 74px; }
   font-size: .78rem; white-space: nowrap;
 }
 .rail-collapse:hover { color: var(--text); border-color: var(--border-strong, var(--border)); background: var(--surface-hover); }
-.rail-collapse svg { flex: 0 0 16px; width: 16px; height: 16px; transition: transform .28s ease; }
+.rail-collapse svg { flex: 0 0 20px; width: 20px; height: 20px; transition: transform .28s ease; }
 
-/* 折叠态：只留图标 */
+/* 折叠态：品牌名保持原字号居中显示；图标放大到按钮的 55% 并居中 */
+body.rail-collapsed .rail { padding: 20px 10px 18px; gap: 10px; }
+body.rail-collapsed .rail-nav { gap: 8px; }
+body.rail-collapsed .rail-brand { justify-content: center; padding: 4px 0 0; }
+body.rail-collapsed .rail-brand .mark { display: none; }
 body.rail-collapsed .rail-all,
-body.rail-collapsed .rail-cat { justify-content: center; padding-left: 0; padding-right: 0; }
-body.rail-collapsed .rail-brand { justify-content: center; }
+body.rail-collapsed .rail-cat {
+  justify-content: center; align-items: center;
+  width: 64px; min-height: 64px; margin: 0 auto; padding: 0;
+  border-radius: 16px;
+}
+body.rail-collapsed .rail-all .rail-cat-icon,
+body.rail-collapsed .rail-cat-icon { margin-top: 0; flex: 0 0 36px; width: 36px; height: 36px; }
+body.rail-collapsed .rail-cat-icon svg { width: 36px; height: 36px; stroke-width: 2; }
 body.rail-collapsed .rail-intro,
 body.rail-collapsed .rail-label,
 body.rail-collapsed .rail-cat-text { display: none; }
-body.rail-collapsed .rail-cat-icon { margin-top: 0; flex-basis: 22px; }
-body.rail-collapsed .rail-collapse { justify-content: center; }
-body.rail-collapsed .rail-collapse svg { transform: rotate(180deg); }
+body.rail-collapsed .rail-collapse {
+  justify-content: center; align-items: center;
+  width: 64px; min-height: 56px; margin: auto auto 0; padding: 0;
+  border-radius: 16px;
+}
+body.rail-collapsed .rail-collapse svg { flex: 0 0 32px; width: 32px; height: 32px; transform: rotate(180deg); }
 
 /* 移动端抽屉 */
 .rail-scrim {
@@ -129,16 +147,21 @@ body.rail-open .rail-scrim { display: block; }
   body.rail-open { overflow: hidden; }
   .rail-collapse { display: none; }
   .rail-open-btn { display: grid; }
+  body.rail-collapsed .rail { padding: 20px 14px 18px; gap: 14px; }
+  body.rail-collapsed .rail-nav { gap: 5px; }
   body.rail-collapsed .rail-all,
-  body.rail-collapsed .rail-cat { justify-content: flex-start; padding: 9px 10px; }
-  body.rail-collapsed .rail-brand { justify-content: flex-start; }
+  body.rail-collapsed .rail-cat { justify-content: flex-start; align-items: center; width: auto; min-height: 0; margin: 0; padding: 9px 10px; }
+  body.rail-collapsed .rail-cat { align-items: flex-start; }
+  body.rail-collapsed .rail-brand { justify-content: flex-start; padding: 2px 4px 0; }
+  body.rail-collapsed .rail-brand .mark { display: grid; width: 32px; height: 32px; flex-basis: 32px; font-size: .78rem; }
   body.rail-collapsed .rail-label { display: inline; }
   body.rail-collapsed .rail-intro { display: block; }
   body.rail-collapsed .rail-cat-text { display: flex; }
-  body.rail-collapsed .rail-cat-icon { margin-top: 2px; }
+  body.rail-collapsed .rail-cat-icon { margin-top: 2px; flex-basis: 20px; width: 20px; height: 20px; }
+  body.rail-collapsed .rail-cat-icon svg { width: 18px; height: 18px; stroke-width: 1.7; }
 }
 @media (min-width: 861px) {
-  body.rail-collapsed .rail { width: 74px; }
+  body.rail-collapsed .rail { width: 92px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

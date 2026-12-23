@@ -23,7 +23,8 @@
     const BOARD_KEY = 'yf2048.board';
     const PAGE_SIZE = 100;
     const DOC_PATH = `${APPWRITE.endpoint}/databases/${APPWRITE.databaseId}/collections/${APPWRITE.collectionId}/documents`;
-    const NAME_PREFIXES = ['星尘旅人', '御风棋手', '数字行者', '无声推演', '方块工匠', '暮色观测者', '纸上玩家', '微光旅者'];
+    const I18n = window.YF2048I18n;
+    const t = (key, vars) => I18n ? I18n.t(key, vars) : key;
 
     function q(method, attribute, values) {
         const query = { method };
@@ -40,9 +41,12 @@
     }
 
     function randomNickname() {
-        const prefix = NAME_PREFIXES[Math.floor(Math.random() * NAME_PREFIXES.length)];
-        const suffix = String(Math.floor(1000 + Math.random() * 9000));
-        return prefix + suffix;
+        const prefixes = I18n ? I18n.nicknamePrefixes() : ['Player'];
+        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        const suffix = I18n && I18n.lang === 'en'
+            ? String(Math.floor(100 + Math.random() * 900))
+            : String(Math.floor(1000 + Math.random() * 9000));
+        return prefix + ' ' + suffix;
     }
 
     function loadProfile() {
@@ -129,9 +133,11 @@
     let syncing = false;
     let pendingSync = false;
 
-    function setStatus(text, kind) {
+    let lastStatus = null;
+    function setStatus(key, kind, vars) {
+        lastStatus = { key, kind: kind || 'idle', vars };
         if (!el.status) return;
-        el.status.textContent = text;
+        el.status.textContent = t(key, vars);
         el.status.dataset.kind = kind || 'idle';
     }
 
@@ -140,17 +146,17 @@
         const time = Number(ts) || 0;
         if (time <= 0) return '';
         const days = Math.max(0, (Date.now() - time) / 86400000);
-        if (days < 1) return '今天';
-        if (days < 3) return '1天前';
-        if (days < 7) return '3天前';
-        if (days < 30) return '7天前';
-        return '1月前';
+        if (days < 1) return t('time.today');
+        if (days < 3) return t('time.d1');
+        if (days < 7) return t('time.d3');
+        if (days < 30) return t('time.d7');
+        return t('time.m1');
     }
 
     function renderTitleCard() {
         if (!T) return;
         const snap = T.buildSnapshot(profile.maxTile);
-        const currentText = snap.current ? snap.current.name : '尚未获得称号';
+        const currentText = snap.current && I18n ? I18n.titleName(snap.current.id) : (snap.current ? snap.current.name : t('profile.noTitle'));
         if (el.titleCurrent) el.titleCurrent.textContent = currentText;
         if (el.pTitle) {
             el.pTitle.textContent = currentText;
@@ -160,9 +166,11 @@
         if (el.titleList) {
             el.titleList.innerHTML = snap.list.map((tier) => {
                 const cls = 'title-row ' + (tier.isCurrent ? 'is-current' : tier.unlocked ? 'is-unlocked' : 'is-locked');
-                return `<div class="${cls}" title="${escapeHtml(tier.name)}">
+                const fullName = I18n ? I18n.titleName(tier.id) : tier.name;
+                const shortName = I18n ? I18n.titleShort(tier.id) : tier.shortName;
+                return `<div class="${cls}" title="${escapeHtml(fullName)}">
                     <span class="title-dot" style="color:${tier.color};background:${tier.color}"></span>
-                    <span class="title-name">${escapeHtml(tier.shortName)}</span>
+                    <span class="title-name">${escapeHtml(shortName)}</span>
                     <span class="title-threshold">${tier.threshold}</span>
                 </div>`;
             }).join('');
@@ -176,27 +184,28 @@
         if (el.tile) el.tile.textContent = profile.maxTile;
         if (el.games) el.games.textContent = profile.games;
         const me = topDocs.find((doc) => doc.openid === profile.playerId);
-        if (el.rank) el.rank.textContent = me ? '#' + (topDocs.indexOf(me) + 1) : (boardLoaded ? '榜外' : '--');
+        if (el.rank) el.rank.textContent = me ? '#' + (topDocs.indexOf(me) + 1) : (boardLoaded ? t('profile.outside') : '--');
         renderTitleCard();
     }
 
     function renderBoard() {
         if (!el.rankList) return;
+        const anon = t('rank.anonymous');
         if (!topDocs.length) {
-            el.rankList.innerHTML = '<li class="rank-empty">暂无榜单数据</li>';
+            el.rankList.innerHTML = `<li class="rank-empty">${t('rank.empty')}</li>`;
         } else {
             el.rankList.innerHTML = topDocs.map((doc, i) => {
                 const isMe = doc.openid === profile.playerId;
                 const score = Number(doc.bestScore || doc.score || 0);
                 const tile = Number(doc.maxTile || 0);
                 const title = T ? T.resolveTitle(tile) : null;
-                const titleName = title ? T.getTitleShortName(title.name) : '';
+                const titleName = I18n ? I18n.titleShortByTile(tile) : (title ? T.getTitleShortName(title.name) : '');
                 const playTime = formatPlayTime(doc.lastPlayTime);
                 return `<li class="rank-row${isMe ? ' is-me' : ''}">
                     <span class="rank-no">${i + 1}</span>
-                    <span class="rank-name" title="${escapeHtml(doc.nickname || '匿名玩家')}">${escapeHtml(doc.nickname || '匿名玩家')}</span>
+                    <span class="rank-name" title="${escapeHtml(doc.nickname || anon)}">${escapeHtml(doc.nickname || anon)}</span>
                     <span class="rank-title"${title ? ` style="color:${title.color}"` : ''}>${escapeHtml(titleName || '--')}</span>
-                    <span class="rank-score">${score.toLocaleString('zh-CN')}</span>
+                    <span class="rank-score">${score.toLocaleString(I18n && I18n.lang === 'en' ? 'en-US' : 'zh-CN')}</span>
                     <span class="rank-time">${playTime || ''}</span>
                 </li>`;
             }).join('');
@@ -204,8 +213,9 @@
         if (el.boardFoot) {
             const all = boardTotal && topDocs.length >= boardTotal;
             el.boardFoot.textContent = boardLoaded
-                ? (all ? `已显示全部 ${boardTotal || topDocs.length} 名` : `已加载 ${topDocs.length} / ${boardTotal || '…'} 名 · 下滑加载更多`)
-                : '与微信小游戏共用 Appwrite 榜单';
+                ? (all ? t('rank.all', { n: boardTotal || topDocs.length })
+                    : t('rank.loaded', { a: topDocs.length, b: boardTotal || '…' }))
+                : t('rank.foot');
         }
     }
 
@@ -246,11 +256,11 @@
     }
 
     function formatError(err) {
-        const msg = String(err && err.message || err || '未知错误');
+        const msg = String(err && err.message || err || t('err.unknown'));
         if (err && (err.type === 'general_unknown_origin' || msg.includes('Invalid Origin'))) {
-            return '当前域名未加入 Appwrite Web 平台白名单';
+            return t('err.origin');
         }
-        if (err && !err.status) return '网络不可达或请求被拦截';
+        if (err && !err.status) return t('err.network');
         return msg;
     }
 
@@ -287,9 +297,9 @@
             saveCache(topDocs, boardTotal);
             renderBoard();
             renderProfile();
-            setStatus(opts.afterSync ? '已同步云端' : '云端已连接', 'ok');
+            setStatus(opts.afterSync ? 'status.synced' : 'status.connected', 'ok');
         } catch (err) {
-            setStatus('排行榜加载失败：' + formatError(err), 'err');
+            setStatus(t('status.loadFail', { msg: formatError(err) }), 'err');
         } finally {
             loadingPage = false;
             if (el.refreshBtn) el.refreshBtn.disabled = false;
@@ -311,9 +321,9 @@
             saveCache(topDocs, boardTotal);
             renderBoard();
             renderProfile();
-            setStatus(`已加载 ${topDocs.length} / ${boardTotal || '…'} 名`, 'ok');
+            setStatus('status.more', 'ok', { a: topDocs.length, b: boardTotal || '…' });
         } catch (err) {
-            setStatus('加载更多失败：' + formatError(err), 'err');
+            setStatus(t('status.moreFail', { msg: formatError(err) }), 'err');
         } finally {
             loadingPage = false;
         }
@@ -333,7 +343,7 @@
             renderProfile();
         } catch (err) {
             if (err.status !== 404) {
-                setStatus('云端档案读取失败：' + formatError(err), 'err');
+                setStatus(t('status.selfFail', { msg: formatError(err) }), 'err');
             }
         }
     }
@@ -366,7 +376,7 @@
         }
         const options = opts || {};
         syncing = true;
-        if (options.refreshBoard !== false) setStatus('正在同步云端…', 'idle');
+        if (options.refreshBoard !== false) setStatus('status.syncing', 'idle');
         const payload = buildPayload(state);
         try {
             if (!profile.hasDoc) {
@@ -400,12 +410,12 @@
                 if (me) me.nickname = profile.nickname;
                 saveCache(topDocs, boardTotal);
                 renderBoard();
-                setStatus('昵称已同步', 'ok');
+                setStatus('status.nameSynced', 'ok');
             } else {
                 await loadBoard({ afterSync: true });
             }
         } catch (err) {
-            setStatus('同步失败：' + formatError(err), 'err');
+            setStatus(t('status.syncFail', { msg: formatError(err) }), 'err');
         } finally {
             syncing = false;
             if (pendingSync) {
@@ -460,14 +470,23 @@
             if (node.scrollTop + node.clientHeight >= node.scrollHeight - 40) loadMore();
         }, { passive: true });
     }
+    function renderIdTitle() {
+        if (el.id) el.id.title = t('profile.idTitle') + '：' + profile.playerId;
+    }
     if (el.id) {
-        el.id.title = '点击复制唯一标识：' + profile.playerId;
+        renderIdTitle();
         el.id.addEventListener('click', () => {
             if (navigator.clipboard) navigator.clipboard.writeText(profile.playerId).catch(() => {});
-            el.id.textContent = '已复制 ID';
+            el.id.textContent = t('profile.idCopied');
             setTimeout(renderProfile, 1200);
         });
     }
+    if (I18n) I18n.onLangChange(() => {
+        renderProfile();
+        renderBoard();
+        renderIdTitle();
+        if (lastStatus) setStatus(lastStatus.key, lastStatus.kind, lastStatus.vars);
+    });
 
     // 排行榜高度与左侧栏保持一致，不额外占满视口
     const leftCol = document.querySelector('.left-col');
@@ -489,7 +508,7 @@
         boardLoaded = true;
         renderBoard();
         renderProfile();
-        setStatus(`已载入缓存榜单（${topDocs.length} 名）`, 'ok');
+        setStatus('status.cache', 'ok', { n: topDocs.length });
     } else {
         loadBoard();
         loadSelf();

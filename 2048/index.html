@@ -1,15 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="极简4096 网页版 —— 桌面端合并数字挑战 2048，云端排行榜、称号与主题配色，与微信小游戏共用数据。">
     <title>极简4096</title>
     <!-- Source: linyisonger/H5.Examples (064.2048.html), MIT -->
+    <link rel="stylesheet" href="../rail.css">
     <style>
         :root {
-            --rail-w: 0px; /* 阶段 2 接入共享侧栏时改为 var(--rail-w) */
+            /* 共享侧栏 rail.css 的设计令牌：随 2048 主题变量实时联动 */
+            --bg: var(--panel-bg);
+            --surface: var(--panel-row);
+            --surface-hover: var(--panel-row);
+            --border: var(--panel-border);
+            --border-strong: var(--panel-border);
+            --text: var(--panel-strong);
+            --text-soft: var(--panel-text);
+            --muted: var(--panel-muted);
+            --grad: linear-gradient(120deg, var(--accent), var(--panel-border));
+            --font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
             --theme-overlay: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.32));
             --theme-fallback: linear-gradient(160deg, #faf5ec 0%, #e9dcc7 100%);
             --panel-bg: rgba(255, 252, 246, .48);
@@ -59,6 +71,7 @@
             background: var(--theme-fallback);
             font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
         }
+        #yf-rail { color: var(--text); }
         .stage {
             display: flex;
             align-items: center;
@@ -192,6 +205,13 @@
         }
         .mini-btn:hover { background: var(--accent-soft); }
         .mini-btn:disabled { opacity: .5; cursor: default; }
+        .lang-toggle {
+            font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+            font-weight: 700;
+            letter-spacing: .04em;
+            min-width: 30px;
+            text-align: center;
+        }
         .player-id {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: 11px;
@@ -492,6 +512,7 @@
             body {
                 display: block;
                 background: rgb(252, 244, 233) !important;
+                padding-left: 0;
                 padding-top: clamp(56px, 13vh, 116px);
                 padding-bottom: 28px;
             }
@@ -672,6 +693,41 @@
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
         }
+
+        /* 共享侧栏在 2048 手机端走抽屉，断点与 2048 的 959px 对齐 */
+        @media (max-width: 959px) {
+            body { padding-left: 0; }
+            .rail {
+                --bg: #fcf4e9;
+                --surface: rgba(168, 141, 102, .14);
+                --surface-hover: rgba(168, 141, 102, .22);
+                --border: rgba(168, 141, 102, .26);
+                --border-strong: rgba(168, 141, 102, .4);
+                --text: #4b3822;
+                --text-soft: #634c2f;
+                --muted: #9a8362;
+                --accent: #b99263;
+                --grad: linear-gradient(120deg, #d2a570, #b99263);
+                width: 260px;
+                transform: translateX(-100%);
+                box-shadow: 0 0 40px rgba(0, 0, 0, .4);
+            }
+            body.rail-open .rail { transform: translateX(0); }
+            body.rail-open { overflow: hidden; }
+            .rail-collapse { display: none; }
+            .rail-open-btn { display: grid; }
+            body.rail-collapsed .rail { padding: 20px 14px 18px; gap: 14px; }
+            body.rail-collapsed .rail-nav { gap: 5px; }
+            body.rail-collapsed .rail-all,
+            body.rail-collapsed .rail-cat { justify-content: flex-start; align-items: center; width: auto; min-height: 0; margin: 0; padding: 9px 10px; }
+            body.rail-collapsed .rail-cat { align-items: flex-start; }
+            body.rail-collapsed .rail-brand { justify-content: flex-start; padding: 2px 4px 0; }
+            body.rail-collapsed .rail-brand .mark { display: grid; width: 32px; height: 32px; flex-basis: 32px; font-size: .78rem; }
+            body.rail-collapsed .rail-intro { display: block; }
+            body.rail-collapsed .rail-cat-text { display: flex; }
+            body.rail-collapsed .rail-cat-icon { margin-top: 2px; flex-basis: 20px; width: 20px; height: 20px; }
+            body.rail-collapsed .rail-cat-icon svg { width: 18px; height: 18px; stroke-width: 1.7; }
+        }
     </style>
 
     <style>
@@ -841,117 +897,122 @@
     <div class="stage">
         <div class="left-col">
             <aside class="side-panel player-panel">
-                <div class="panel-tag">玩家档案</div>
+                <div class="panel-head">
+                    <span class="panel-tag" data-i18n="profile.title">玩家档案</span>
+                    <button class="mini-btn lang-toggle" id="lang-toggle" type="button" aria-label="切换到英文">EN</button>
+                </div>
                 <div class="player-name-row">
-                    <span class="player-name" id="player-name" title="点击修改昵称"></span>
-                    <input class="player-name-input" id="player-name-input" maxlength="16" aria-label="昵称">
-                    <button class="mini-btn" id="edit-name-btn" type="button">改昵称</button>
+                    <span class="player-name" id="player-name" data-i18n-title="profile.nameTitle" title="点击修改昵称"></span>
+                    <input class="player-name-input" id="player-name-input" maxlength="16" data-i18n-aria="profile.nameAria" aria-label="昵称">
+                    <button class="mini-btn" id="edit-name-btn" type="button" data-i18n="profile.editName">改昵称</button>
                 </div>
-                <div class="player-id" id="player-id" title="点击复制唯一标识"></div>
-                <div class="player-title" id="p-title">尚未获得称号</div>
+                <div class="player-id" id="player-id" data-i18n-title="profile.idTitle" title="点击复制唯一标识"></div>
+                <div class="player-title" id="p-title" data-i18n="profile.noTitle">尚未获得称号</div>
                 <div class="stat-grid">
-                    <div><span>历史最高</span><strong id="p-best">0</strong></div>
-                    <div><span>最大方块</span><strong id="p-tile">2</strong></div>
-                    <div><span>总局数</span><strong id="p-games">0</strong></div>
-                    <div><span>云端排名</span><strong id="p-rank">--</strong></div>
+                    <div><span data-i18n="profile.best">历史最高</span><strong id="p-best">0</strong></div>
+                    <div><span data-i18n="profile.tile">最大方块</span><strong id="p-tile">2</strong></div>
+                    <div><span data-i18n="profile.games">总局数</span><strong id="p-games">0</strong></div>
+                    <div><span data-i18n="profile.rank">云端排名</span><strong id="p-rank">--</strong></div>
                 </div>
-                <div class="sync-status" id="sync-status">连接云端…</div>
+                <div class="sync-status" id="sync-status" data-i18n="status.connecting">连接云端…</div>
             </aside>
 
             <aside class="side-panel theme-card">
                 <div class="theme-head">
-                    <span class="panel-tag">主题配色</span>
-                    <span class="theme-mode" id="theme-mode">每次刷新随机</span>
+                    <span class="panel-tag" data-i18n="theme.title">主题配色</span>
+                    <span class="theme-mode" id="theme-mode"></span>
                 </div>
                 <div class="theme-tabs" id="theme-tabs"></div>
-                <button class="mini-btn theme-random-btn" id="theme-random-btn" type="button">🎲 每次刷新随机</button>
+                <button class="mini-btn theme-random-btn" id="theme-random-btn" type="button" data-i18n="theme.randomBtn">🎲 每次刷新随机</button>
             </aside>
 
             <aside class="side-panel title-card">
                 <div class="title-head">
-                    <span class="panel-tag">称号段位</span>
-                    <span class="title-current" id="title-current">尚未获得称号</span>
+                    <span class="panel-tag" data-i18n="title.title">称号段位</span>
+                    <span class="title-current" id="title-current" data-i18n="profile.noTitle">尚未获得称号</span>
                 </div>
                 <div class="title-progress"><i id="title-progress-bar"></i></div>
                 <div class="title-list" id="title-list"></div>
             </aside>
 
             <aside class="side-panel wx-card">
-                <div class="panel-tag">微信小游戏</div>
-                <img class="wx-card-qr" src="./2048.jpg" alt="极简4096 微信小程序码" width="128" height="128" title="点击查看大图">
-                <div class="wx-card-title">极简4096 · 完整版</div>
-                <div class="wx-card-desc">撤销 / 成就 / 称号 / 排行榜</div>
+                <div class="panel-tag" data-i18n="wx.title">微信小游戏</div>
+                <img class="wx-card-qr" src="./2048.jpg" data-i18n-alt="wx.qrAlt" alt="极简4096 微信小程序码" width="128" height="128" data-i18n-title="wx.qrTitle" title="点击查看大图">
+                <div class="wx-card-title" data-i18n="wx.cardTitle">极简4096 · 完整版</div>
+                <div class="wx-card-desc" data-i18n="wx.cardDesc">撤销 / 成就 / 称号 / 排行榜</div>
             </aside>
         </div>
 
         <div class="center-col">
             <div class="game-container">
                 <div class="game-board">
-                    <div class="game-board-title">极简4096</div>
-                    <div class="game-board-subtitle">合并数字，挑战<span>2048</span>！</div>
+                    <div class="game-board-title" data-i18n="board.title">极简4096</div>
+                    <div class="game-board-subtitle" data-i18n-html="board.subtitle">合并数字，挑战<span>2048</span>！</div>
 
                     <div class="game-board-curscore">
-                        <div class="game-board-label">当前分</div>
+                        <div class="game-board-label" data-i18n="board.score">当前分</div>
                         <div class="game-board-value">0</div>
                     </div>
                     <div class="game-board-maxscore">
-                        <div class="game-board-label">最高分</div>
+                        <div class="game-board-label" data-i18n="board.best">最高分</div>
                         <div class="game-board-value">0</div>
                     </div>
                 </div>
                 <div class="game-grid"></div>
             </div>
             <div class="help-card">
-                <span class="help-card-tag">操作说明</span>
-                <span>使用方向键 / WASD 滑动合并方块</span>
-                <button class="mini-btn help-card-btn" id="restart-btn" type="button">新开一局</button>
+                <span class="help-card-tag" data-i18n="help.tag">操作说明</span>
+                <span data-i18n="help.desc">使用方向键 / WASD 滑动合并方块</span>
+                <button class="mini-btn help-card-btn" id="restart-btn" type="button" data-i18n="help.restart">新开一局</button>
             </div>
         </div>
 
         <div class="mobile-cta">
-            <div class="mobile-cta-title">想玩完整版？去微信小游戏</div>
-            <div class="mobile-cta-desc">网页版仅供随手试玩；撤销、成就、称号、排行榜等完整玩法<br>都在微信小游戏《极简4096》里</div>
-            <button class="mobile-cta-btn" id="mobile-qr-btn" type="button">查看小程序码</button>
-            <div class="mobile-cta-hint">点击可反复打开并长按保存二维码</div>
+            <div class="mobile-cta-title" data-i18n="mobile.ctaTitle">想玩完整版？去微信小游戏</div>
+            <div class="mobile-cta-desc" data-i18n-html="mobile.ctaDesc">网页版仅供随手试玩；撤销、成就、称号、排行榜等完整玩法<br>都在微信小游戏《极简4096》里</div>
+            <button class="mobile-cta-btn" id="mobile-qr-btn" type="button" data-i18n="mobile.ctaBtn">查看小程序码</button>
+            <div class="mobile-cta-hint" data-i18n="mobile.ctaHint">点击可反复打开并长按保存二维码</div>
         </div>
 
         <aside class="side-panel board-panel">
             <div class="panel-head">
-                <span class="panel-tag">云端排行榜</span>
-                <button class="mini-btn" id="refresh-board" type="button">刷新</button>
+                <span class="panel-tag" data-i18n="rank.title">云端排行榜</span>
+                <button class="mini-btn" id="refresh-board" type="button" data-i18n="rank.refresh">刷新</button>
             </div>
             <div class="rank-head">
                 <span class="rank-no">#</span>
-                <span class="rank-name">玩家</span>
-                <span class="rank-title">称号</span>
-                <span class="rank-score">最高分</span>
-                <span class="rank-time">最近</span>
+                <span class="rank-name" data-i18n="rank.headPlayer">玩家</span>
+                <span class="rank-title" data-i18n="rank.headTitle">称号</span>
+                <span class="rank-score" data-i18n="rank.headScore">最高分</span>
+                <span class="rank-time" data-i18n="rank.headTime">最近</span>
             </div>
-            <ol class="rank-list" id="rank-list"><li class="rank-empty">加载中…</li></ol>
-            <div class="board-foot">与微信小游戏共用 Appwrite 榜单</div>
+            <ol class="rank-list" id="rank-list"><li class="rank-empty" data-i18n="rank.loading">加载中…</li></ol>
+            <div class="board-foot" data-i18n="rank.foot">与微信小游戏共用 Appwrite 榜单</div>
         </aside>
     </div>
 
     <div class="wx-gate" id="wx-gate" hidden>
-        <div class="wx-gate-card" role="dialog" aria-modal="true" aria-label="前往微信小游戏">
-            <button class="wx-gate-close" id="wx-gate-close" type="button" aria-label="关闭">×</button>
-            <img class="wx-gate-qr" src="./2048.jpg" alt="极简4096 微信小程序码" width="200" height="200">
-            <div class="wx-gate-title">去微信玩《极简4096》</div>
-            <div class="wx-gate-desc">扫码体验撤销、成就、排行榜等完整功能<br>更多玩法都在微信小游戏里</div>
-            <div class="wx-gate-tip">长按二维码保存 · 或截图后在微信中识别</div>
+        <div class="wx-gate-card" role="dialog" aria-modal="true" data-i18n-aria="gate.aria" aria-label="前往微信小游戏">
+            <button class="wx-gate-close" id="wx-gate-close" type="button" data-i18n-aria="gate.close" aria-label="关闭">×</button>
+            <img class="wx-gate-qr" src="./2048.jpg" data-i18n-alt="wx.qrAlt" alt="极简4096 微信小程序码" width="200" height="200">
+            <div class="wx-gate-title" data-i18n="gate.title">去微信玩《极简4096》</div>
+            <div class="wx-gate-desc" data-i18n-html="gate.desc">扫码体验撤销、成就、排行榜等完整功能<br>更多玩法都在微信小游戏里</div>
+            <div class="wx-gate-tip" data-i18n="gate.tip">长按二维码保存 · 或截图后在微信中识别</div>
         </div>
     </div>
 
     <div class="qr-lightbox" id="qr-lightbox" hidden>
-        <div class="qr-lightbox-card" role="dialog" aria-modal="true" aria-label="极简4096 小程序码大图">
-            <button class="qr-lightbox-close" id="qr-lightbox-close" type="button" aria-label="关闭">×</button>
-            <img class="qr-lightbox-img" id="qr-lightbox-img" src="./2048.jpg" alt="极简4096 微信小程序码" width="340" height="340">
-            <div class="qr-lightbox-tip">长按保存小程序码 · 在微信中扫码玩《极简4096》完整版</div>
+        <div class="qr-lightbox-card" role="dialog" aria-modal="true" data-i18n-aria="lightbox.aria" aria-label="极简4096 小程序码大图">
+            <button class="qr-lightbox-close" id="qr-lightbox-close" type="button" data-i18n-aria="gate.close" aria-label="关闭">×</button>
+            <img class="qr-lightbox-img" id="qr-lightbox-img" src="./2048.jpg" data-i18n-alt="wx.qrAlt" alt="极简4096 微信小程序码" width="340" height="340">
+            <div class="qr-lightbox-tip" data-i18n="lightbox.tip">长按保存小程序码 · 在微信中扫码玩《极简4096》完整版</div>
         </div>
     </div>
 </body>
 
 <script>window.YF2048IsDesktop = window.matchMedia('(min-width: 960px)').matches;</script>
+<script src="./i18n.js"></script>
+<script src="../rail.js" data-current="2048"></script>
 <script src="./theme.js"></script>
 <script src="./title-system.js"></script>
 <script src="./identity.js"></script>
@@ -1007,6 +1068,8 @@
     })();
 </script>
 <script type="module">
+    const I18n = window.YF2048I18n;
+    const t = (key, vars) => I18n ? I18n.t(key, vars) : key;
     const Maths = {
         sum: (list) => list.reduce((acc, n) => acc + n, 0)
     };
@@ -1025,7 +1088,8 @@
 
     let gameCurScore = 0;
     let gameMaxScore = localStorage.getItem(gameMaxScoreKey) || 0
-    let overText = ''
+    let overKey = '';
+    let overText = '';
 
     gameMaxScoreDom.textContent = gameMaxScore
 
@@ -1138,6 +1202,7 @@
                 grid,
                 score: gameCurScore,
                 over: isGameOver,
+                overKey: overKey,
                 overText: overText,
                 savedAt: Date.now()
             }));
@@ -1154,6 +1219,7 @@
                 grid,
                 score: Math.max(0, Number(s.score) || 0),
                 over: Boolean(s.over),
+                overKey: typeof s.overKey === 'string' ? s.overKey : '',
                 overText: typeof s.overText === 'string' ? s.overText : ''
             };
         } catch (_) {
@@ -1177,7 +1243,7 @@
         }
         if (data.over) {
             isGameOver = true;
-            showGameOver(data.overText || '游戏结束 啊啦啦啦！/(ㄒoㄒ)/~~', true);
+            showGameOver(data.overKey || 'game.over', true, data.overText);
         }
         if (window.YF2048Identity) {
             window.YF2048Identity.onScore({ score: gameCurScore, maxTile: currentMaxTile() });
@@ -1196,6 +1262,7 @@
         });
         const pane = document.querySelector('.game-grid-pane');
         if (pane) pane.remove();
+        overKey = '';
         overText = '';
         isGameOver = false;
         isSlideDirection = false;
@@ -1314,7 +1381,7 @@
         // 合成2048啦
         if (value == 2048) {
             isGameOver = true;
-            showGameOver('👍（。＾▽＾）厉害了 哥们儿')
+            showGameOver('game.win')
         }
 
 
@@ -1364,18 +1431,20 @@
             window.YF2048Identity.onScore({ score: gameCurScore, maxTile: currentMaxTile() });
         }
     }
-    // 游戏胜利 / 结束
-    function showGameOver(conclusion, silent) {
-        overText = conclusion;
+    // 游戏胜利 / 结束（conclusion 为 i18n key，兼容旧存档 legacyText）
+    function showGameOver(conclusion, silent, legacyText) {
+        overKey = conclusion;
+        overText = legacyText || '';
         let gameOverPane = document.querySelector('.game-grid-pane') || document.createElement('div')
         gameOverPane.classList.add('game-grid-pane')
         gameOverPane.innerHTML = ''
         let msg = document.createElement('div')
-        msg.textContent = conclusion
+        msg.className = 'game-over-msg'
+        msg.textContent = overKey ? t(overKey) : overText
         let btn = document.createElement('button')
         btn.type = 'button'
         btn.className = 'game-over-btn'
-        btn.textContent = '新开一局'
+        btn.textContent = t('help.restart')
         btn.addEventListener('click', restartGame)
         gameOverPane.appendChild(msg)
         gameOverPane.appendChild(btn)
@@ -1386,6 +1455,14 @@
             window.YF2048Identity.onGameOver({ score: gameCurScore, maxTile: currentMaxTile() });
         }
     }
+    if (I18n) I18n.onLangChange(() => {
+        const pane = document.querySelector('.game-grid-pane');
+        if (!pane) return;
+        const msg = pane.querySelector('.game-over-msg');
+        if (msg) msg.textContent = overKey ? t(overKey) : overText;
+        const btn = pane.querySelector('.game-over-btn');
+        if (btn) btn.textContent = t('help.restart');
+    });
     // 检查死棋
     function checkGameOver() {
         let itemCount = Object.values(girdMap).filter(item => item).length
@@ -1413,7 +1490,7 @@
             }
 
             isGameOver = true;
-            showGameOver('游戏结束 啊啦啦啦！/(ㄒoㄒ)/~~')
+            showGameOver('game.over')
         }
     }
     if (window.YF2048Identity) window.YF2048Identity.onGameStart();

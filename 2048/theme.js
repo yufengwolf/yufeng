@@ -11,6 +11,7 @@
     }
 
     var STORAGE_KEY = 'yf2048.theme';
+    var I18n = window.YF2048I18n;
 
     function hexToRgba(hex, alpha) {
         var h = String(hex || '').replace('#', '');
@@ -172,14 +173,16 @@
             var dots = t.swatches.map(function (c) {
                 return '<i style="background:' + c + '"></i>';
             }).join('');
+            var shortName = I18n ? I18n.themeShort(t.id) : t.short;
             return '<button class="theme-tab' + (active ? ' is-active' : '') + '" type="button" data-theme="' + t.id + '" aria-pressed="' + active + '">'
-                + '<span class="theme-dots">' + dots + '</span><span class="theme-tab-name">' + t.short + '</span></button>';
+                + '<span class="theme-dots">' + dots + '</span><span class="theme-tab-name">' + shortName + '</span></button>';
         }).join('');
 
         if (modeEl) {
-            modeEl.textContent = state.pinned
-                ? '已固定 · ' + current.name
-                : '每次刷新随机 · 当前 ' + current.name;
+            var name = I18n ? I18n.themeName(current.id) : current.name;
+            modeEl.textContent = I18n
+                ? I18n.t(state.pinned ? 'theme.pinned' : 'theme.randomCurrent', { name: name })
+                : (state.pinned ? '已固定 · ' + name : '每次刷新随机 · 当前 ' + name);
         }
         var randomBtn = document.getElementById('theme-random-btn');
         if (randomBtn) randomBtn.classList.toggle('is-active', !state.pinned);
@@ -230,6 +233,10 @@
             apply(pickRandom(loadState()).id, false);
         });
     }
+
+    if (I18n) I18n.onLangChange(function () {
+        if (current) renderTabs(loadState());
+    });
 
     window.YF2048Theme = {
         themes: THEMES,

@@ -112,10 +112,10 @@
 
   var I18N = {
     zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
-          home: '御风 YUFENG', intro: '把想法做成能用的东西', all: '全部作品',
+          home: 'yufeng', homeAria: '御风 yufeng · 首页', intro: '把想法做成能用的东西', all: '全部作品',
           groupAria: '按分类浏览' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
-          home: 'YUFENG', intro: 'Ideas, made real', all: 'All Works',
+          home: 'yufeng', homeAria: 'yufeng · Home', intro: 'Ideas, made real', all: 'All Works',
           groupAria: 'Browse by category' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
@@ -127,7 +127,10 @@
     return /^en/i.test(document.documentElement.lang || '') ? 'en' : 'zh';
   }
   function theme() {
-    return document.documentElement.getAttribute('data-theme') || 'dark';
+    var mode = document.documentElement.getAttribute('data-theme-mode');
+    return mode === 'dark' || mode === 'light'
+      ? mode
+      : (document.documentElement.getAttribute('data-theme') || 'dark');
   }
   function t(key) {
     return (I18N[lang()] || I18N.zh)[key];
@@ -176,8 +179,8 @@
     rail.id = 'yf-rail';
     rail.className = 'rail';
     rail.innerHTML =
-      '<a class="rail-brand" id="yf-rail-brand" href="' + HOME_URL + '" aria-label="御风 YUFENG">' +
-        '<span class="mark">Y</span><span class="rail-label" id="yf-rail-brand-label"></span>' +
+      '<a class="rail-brand" id="yf-rail-brand" href="' + HOME_URL + '">' +
+        '<span class="mark" aria-hidden="true">Y</span><span class="rail-brand-name" id="yf-rail-brand-label"></span>' +
       '</a>' +
       '<p class="rail-intro" id="yf-rail-intro"></p>' +
       '<nav class="rail-nav" id="yf-rail-nav" aria-label="' + t('groupAria') + '"></nav>' +
@@ -226,16 +229,17 @@
     nav.innerHTML = parts.join('');
     nav.setAttribute('aria-label', t('groupAria'));
 
+    var collapsed = document.body.classList.contains('rail-collapsed');
     var rail = document.getElementById('yf-rail');
     rail.setAttribute('aria-label', t('aria'));
+    rail.setAttribute('data-collapsed', collapsed ? '1' : '0');
     var brandLabel = document.getElementById('yf-rail-brand-label');
     var brand = document.getElementById('yf-rail-brand');
     brandLabel.textContent = t('home');
     brand.href = relayUrl(HOME_URL);
-    brand.setAttribute('aria-label', t('home'));
+    brand.setAttribute('aria-label', t('homeAria'));
     document.getElementById('yf-rail-intro').textContent = t('intro');
 
-    var collapsed = document.body.classList.contains('rail-collapsed');
     var collapseLabel = t(collapsed ? 'expand' : 'collapse');
     var btn = document.getElementById('yf-rail-collapse');
     btn.setAttribute('aria-label', collapseLabel);
@@ -267,6 +271,14 @@
     collapse.addEventListener('click', function () {
       setCollapsed(!document.body.classList.contains('rail-collapsed'));
     });
+    // 折叠态下点击侧栏任意入口/图标都直接展开，不跳转；展开后再点才进入
+    var rail = document.getElementById('yf-rail');
+    rail.addEventListener('click', function (e) {
+      if (!document.body.classList.contains('rail-collapsed')) return;
+      if (e.target.closest('#yf-rail-collapse')) return;
+      if (e.target.closest('a')) e.preventDefault();
+      setCollapsed(false);
+    });
     open.addEventListener('click', openDrawer);
     scrim.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
@@ -285,8 +297,12 @@
   }
 
   function init() {
-    var collapsed = false;
-    try { collapsed = localStorage.getItem(RAIL_KEY) === '1'; } catch (e) {}
+    // 默认折叠；只有用户手动展开过（存 '0'）才保持展开
+    var collapsed = true;
+    try {
+      var saved = localStorage.getItem(RAIL_KEY);
+      if (saved === '0') collapsed = false;
+    } catch (e) {}
     document.body.classList.toggle('rail-collapsed', collapsed);
     render();
     bind();

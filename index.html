@@ -212,12 +212,16 @@
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       background: color-mix(in srgb, var(--bg) 70%, transparent);
     }
-    .wordmark { display: inline-flex; align-items: center; gap: 11px; font-family: var(--font-display); font-weight: 800; letter-spacing: 0.12em; font-size: 0.8rem; }
+    .wordmark { display: inline-flex; align-items: center; }
     .mark {
-      width: 30px; height: 30px; border-radius: 9px 9px 9px 3px;
-      background: var(--grad); color: var(--on-grad); display: grid; place-items: center;
-      font-weight: 900; font-size: 0.95rem; box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 40%, transparent);
+      display: block; width: 82px; height: 48px; background: var(--grad);
+      -webkit-mask-image: url('./yufeng-mark.png'); mask-image: url('./yufeng-mark.png');
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-position: center; mask-position: center;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      transition: opacity .2s ease, transform .2s ease;
     }
+    .wordmark:hover .mark { opacity: .85; transform: translateY(-1px); }
     .nav { display: flex; align-items: center; gap: 24px; }
     .nav-links { display: flex; gap: 20px; }
     .nav-links a { color: var(--text-soft); font-size: 0.82rem; letter-spacing: 0.03em; transition: color 0.2s ease; }
@@ -535,10 +539,12 @@
     .cf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cf-field { display: grid; gap: 5px; }
     .cf-field label { color: var(--muted); font-size: 0.72rem; }
-    .cf-field input[type="text"], .cf-field input[type="url"] {
-      width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px;
+    .cf-field input[type="text"], .cf-field input[type="url"], .cf-field textarea {
+      width: 100%; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px;
       background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.82rem; outline: 0;
     }
+    .cf-field input[type="text"], .cf-field input[type="url"] { height: 36px; }
+    .cf-field textarea { height: 58px; padding: 8px 10px; resize: vertical; line-height: 1.5; }
     .cf-field input:focus { border-color: var(--accent); }
     .cf-field input[type="color"] { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
     .cf-tags { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -628,7 +634,7 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="shell topbar">
-    <a class="wordmark" href="#home" aria-label="御风 首页" data-i18n-aria="brand.aria"><span class="mark">Y</span><span>YUFENG</span></a>
+    <a class="wordmark" href="#home" aria-label="御风 首页" data-i18n-aria="brand.aria"><span class="mark" aria-hidden="true"></span></a>
     <nav class="nav" aria-label="主导航" data-i18n-aria="nav.aria">
       <div class="nav-links">
         <a href="#home" data-i18n="nav.home">首页</a>
@@ -657,7 +663,7 @@
       </div>
       <aside class="hero-aside">
         <p class="aside-label" data-i18n="hero.asideLabel">MOTTO</p>
-        <p class="aside-value" data-i18n-html="hero.asideValue">心之所向，<br>御风往之</p>
+        <p class="aside-value" id="hero-aside-value" data-i18n-html="hero.asideValue">心之所向，<br>御风往之</p>
       </aside>
     </section>
 
@@ -773,6 +779,7 @@
       </div>
       <div class="cf-tabs" role="tablist">
         <button class="cf-tab" id="cf-tab-cards" type="button" role="tab" aria-selected="true" data-tab="cards" data-i18n="custom.tabCards">我的卡片</button>
+        <button class="cf-tab" id="cf-tab-brand" type="button" role="tab" aria-selected="false" data-tab="brand" data-i18n="custom.tabBrand">文案设置</button>
         <button class="cf-tab" id="cf-tab-config" type="button" role="tab" aria-selected="false" data-tab="config" data-i18n="custom.tabConfig">导入 / 导出</button>
       </div>
       <div class="cf-body" id="cf-panel-cards" role="tabpanel">
@@ -801,13 +808,31 @@
           </div>
         </form>
       </div>
+      <div class="cf-body" id="cf-panel-brand" role="tabpanel" hidden>
+        <form class="cf-form" id="cf-brand-form" style="margin-top:0;padding-top:0;border-top:0">
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-hero-zh" data-i18n="custom.titleZh">主标题（中文）</label><input id="cf-hero-zh" type="text" maxlength="80" autocomplete="off"></div>
+            <div class="cf-field"><label for="cf-hero-en" data-i18n="custom.titleEn">主标题（英文）</label><input id="cf-hero-en" type="text" maxlength="80" autocomplete="off"></div>
+          </div>
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-motto-zh" data-i18n="custom.mottoZh">座右铭（中文）</label><textarea id="cf-motto-zh" maxlength="80"></textarea></div>
+            <div class="cf-field"><label for="cf-motto-en" data-i18n="custom.mottoEn">座右铭（英文）</label><textarea id="cf-motto-en" maxlength="80"></textarea></div>
+          </div>
+          <p class="cf-hint" style="margin:0" data-i18n="custom.brandHint">主标题支持 {brand} 占位符，座右铭支持换行；留空恢复默认，也可直接修改导出的 JSON。</p>
+          <div class="cf-form-actions">
+            <button class="cf-mini" id="cf-brand-reset" type="button" data-i18n="custom.brandReset">恢复默认</button>
+            <button class="cf-primary" type="submit" data-i18n="custom.brandSave">保存文案</button>
+          </div>
+          <div class="cf-status" id="cf-brand-status"></div>
+        </form>
+      </div>
       <div class="cf-body" id="cf-panel-config" role="tabpanel" hidden>
         <div class="cf-actions">
           <button class="cf-primary" id="cf-export" type="button" data-i18n="custom.export">导出配置 JSON</button>
           <label class="cf-primary" for="cf-import" style="cursor:pointer"><span data-i18n="custom.import">导入配置 JSON</span><input id="cf-import" type="file" accept=".json,application/json" hidden></label>
           <button class="cf-mini is-danger" id="cf-clear" type="button" data-i18n="custom.reset">清空自定义卡片</button>
         </div>
-        <p class="cf-hint" data-i18n="custom.importHint">导入会覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
+        <p class="cf-hint" data-i18n="custom.importHint">导入会恢复主标题与座右铭、覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
         <div class="cf-status" id="cf-status"></div>
         <div class="cf-cat-add">
           <strong style="font-size:.8rem" data-i18n="custom.addCategory">新增自定义标签</strong>
@@ -896,7 +921,16 @@
         'custom.title': '布置你的空间',
         'custom.modalSub': '内置入口固定保留；身份可一键切换，个人卡片永久留存，也可导出配置带走。',
         'custom.tabCards': '我的卡片',
+        'custom.tabBrand': '文案设置',
         'custom.tabConfig': '导入 / 导出',
+        'custom.titleZh': '主标题（中文）',
+        'custom.titleEn': '主标题（英文）',
+        'custom.mottoZh': '座右铭（中文）',
+        'custom.mottoEn': '座右铭（英文）',
+        'custom.brandHint': '主标题支持 {brand} 占位符，座右铭支持换行；留空恢复默认，也可直接修改导出的 JSON。',
+        'custom.brandReset': '恢复默认',
+        'custom.brandSave': '保存文案',
+        'custom.brandSaved': '文案已保存',
         'custom.personaCards': '当前身份的卡片 · 复制后可自由修改，永久保留',
         'custom.copy': '复制为我的',
         'custom.close': '关闭',
@@ -916,7 +950,7 @@
         'custom.empty': '还没有个人卡片。点「添加卡片」，或复制下方当前身份的卡片。',
         'custom.export': '导出配置 JSON',
         'custom.import': '导入配置 JSON',
-        'custom.importHint': '导入会覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
+        'custom.importHint': '导入会恢复主标题与座右铭、覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
         'custom.reset': '清空个人卡片',
         'custom.addCategory': '新增自定义标签',
         'custom.catZh': '中文标签',
@@ -1008,7 +1042,16 @@
         'custom.title': 'Make It Yours',
         'custom.modalSub': 'Built-in entries and search stay put; switch roles anytime, keep your own cards and take the config with you.',
         'custom.tabCards': 'My Cards',
+        'custom.tabBrand': 'Copy & Motto',
         'custom.tabConfig': 'Import / Export',
+        'custom.titleZh': 'Hero title (Chinese)',
+        'custom.titleEn': 'Hero title (English)',
+        'custom.mottoZh': 'Motto (Chinese)',
+        'custom.mottoEn': 'Motto (English)',
+        'custom.brandHint': 'Use {brand} in the hero title and line breaks in the motto. Leave blank to reset, or edit the exported JSON directly.',
+        'custom.brandReset': 'Reset to default',
+        'custom.brandSave': 'Save copy',
+        'custom.brandSaved': 'Copy saved',
         'custom.personaCards': 'Cards of this role · Copy to edit and keep forever',
         'custom.copy': 'Copy to mine',
         'custom.close': 'Close',
@@ -1028,7 +1071,7 @@
         'custom.empty': 'No personal cards yet. Add one, or copy a card of the current role below.',
         'custom.export': 'Export config JSON',
         'custom.import': 'Import config JSON',
-        'custom.importHint': 'Import replaces your personal cards; built-in sites and search stay untouched. Share the exported file so others can adapt it.',
+        'custom.importHint': 'Import restores hero title and motto and replaces personal cards; built-in sites and search stay untouched. Share the exported file so others can adapt it.',
         'custom.reset': 'Clear my cards',
         'custom.addCategory': 'Add custom tag',
         'custom.catZh': 'Chinese tag',
@@ -1529,8 +1572,11 @@
       const statusEl = document.querySelector('#cf-status');
       const catListEl = document.querySelector('#cf-cat-list');
       const fileInput = document.querySelector('#cf-import');
-      let state = { v: 1, categories: [], cards: [] };
+      let state = { v: 4, heroTitle: {}, motto: {}, categories: [], cards: [] };
       let editingId = null;
+      const BRAND = { zh: '御风', en: 'yufeng' }; // 顶栏行书品牌固定，不可配置
+      const heroTitleEl = document.querySelector('#hero-title');
+      const mottoEl = document.querySelector('#hero-aside-value');
 
       const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
       const validUrl = (u) => /^https?:\/\//i.test(u) && (() => { try { new URL(u); return true; } catch (e) { return false; } })();
@@ -1588,18 +1634,54 @@
         return out;
       }
 
+      // Hero 主标题与座右铭：字符串视为中英同值；{zh,en} 可分别配置，空串表示恢复默认
+      function normText(v) {
+        if (typeof v === 'string') { const s = clean(v, 80); return s ? { zh: s, en: s } : {}; }
+        if (!v || typeof v !== 'object') return {};
+        const zh = clean(v.zh, 80);
+        const en = clean(v.en, 80);
+        const out = {};
+        if (zh) out.zh = zh;
+        if (en) out.en = en;
+        return out;
+      }
+      function titleHTML(k) {
+        const b = BRAND[k];
+        const raw = (state.heroTitle && state.heroTitle[k]) || (k === 'zh' ? '⌈ {brand} ⌋ 的空间' : "⌈ {brand} ⌋'s Space");
+        const eb = escHtml(b);
+        const html = escHtml(raw).replace(/\{brand\}/g, eb);
+        return eb && html.indexOf(eb) !== -1 ? html.replace(eb, '<span class="accent">' + eb + '</span>') : html;
+      }
+      function mottoHTML(k) {
+        const raw = (state.motto && state.motto[k]) || I18N[k]['hero.asideValue'];
+        return escHtml(String(raw).replace(/<br\s*\/?>/gi, '\n')).replace(/\n/g, '<br>');
+      }
+      function applyBrand() {
+        heroTitleEl.innerHTML = titleHTML(lang);
+        mottoEl.innerHTML = mottoHTML(lang);
+      }
+      function fillBrandForm() {
+        document.querySelector('#cf-hero-zh').value = state.heroTitle.zh || '';
+        document.querySelector('#cf-hero-en').value = state.heroTitle.en || '';
+        document.querySelector('#cf-motto-zh').value = state.motto.zh || '';
+        document.querySelector('#cf-motto-en').value = state.motto.en || '';
+      }
+
       function normalize(raw) {
         const obj = Array.isArray(raw) ? { cards: raw } : (raw && typeof raw === 'object' ? raw : {});
         const categories = normCategories(obj.categories);
         const cards = normCards(obj.cards, categories.map((c) => c.id));
-        return { v: 1, categories, cards };
+        return {
+          v: 4, heroTitle: normText(obj.heroTitle), motto: normText(obj.motto),
+          categories, cards
+        };
       }
 
       function load() {
         try {
           const raw = localStorage.getItem(KEY);
-          state = raw ? normalize(JSON.parse(raw)) : { v: 1, categories: [], cards: [] };
-        } catch (e) { state = { v: 1, categories: [], cards: [] }; }
+          state = raw ? normalize(JSON.parse(raw)) : { v: 4, heroTitle: {}, motto: {}, categories: [], cards: [] };
+        } catch (e) { state = { v: 4, heroTitle: {}, motto: {}, categories: [], cards: [] }; }
       }
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
@@ -1662,10 +1744,14 @@
       function setTab(name) {
         document.querySelectorAll('.cf-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
         document.querySelector('#cf-panel-cards').hidden = name !== 'cards';
+        document.querySelector('#cf-panel-brand').hidden = name !== 'brand';
         document.querySelector('#cf-panel-config').hidden = name !== 'config';
-        status('');
+        status(''); brandStatus.textContent = '';
       }
-      function open() { modal.hidden = false; document.body.style.overflow = 'hidden'; renderList(); renderPersonaCardList(); renderCatList(); status(''); }
+      function open() {
+        modal.hidden = false; document.body.style.overflow = 'hidden';
+        renderList(); renderPersonaCardList(); renderCatList(); fillBrandForm(); status('');
+      }
       function close() { modal.hidden = true; document.body.style.overflow = ''; form.hidden = true; }
 
       function escHtml(s) {
@@ -1773,9 +1859,33 @@
         save(); form.hidden = true; renderList(); syncFilters(); render(); status(t().custom.saved);
       });
 
+      // 品牌与文案：写入同一份配置 JSON，支持中英分别配置
+      const brandForm = document.querySelector('#cf-brand-form');
+      const brandStatus = document.querySelector('#cf-brand-status');
+      brandForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.heroTitle = normText({ zh: document.querySelector('#cf-hero-zh').value, en: document.querySelector('#cf-hero-en').value });
+        state.motto = normText({ zh: document.querySelector('#cf-motto-zh').value, en: document.querySelector('#cf-motto-en').value });
+        save(); applyBrand(); fillBrandForm();
+        brandStatus.textContent = t().custom.brandSaved;
+      });
+      document.querySelector('#cf-brand-reset').addEventListener('click', () => {
+        state.heroTitle = {}; state.motto = {};
+        save(); applyBrand(); fillBrandForm();
+        brandStatus.textContent = t().custom.brandSaved;
+      });
+
       document.querySelector('#cf-export').addEventListener('click', () => {
         const payload = {
-          app: 'yufeng-home', v: 3, exportedAt: new Date().toISOString(),
+          app: 'yufeng-home', v: 4, exportedAt: new Date().toISOString(),
+          heroTitle: {
+            zh: (state.heroTitle && state.heroTitle.zh) || '⌈ {brand} ⌋ 的空间',
+            en: (state.heroTitle && state.heroTitle.en) || "⌈ {brand} ⌋'s Space"
+          },
+          motto: {
+            zh: (state.motto && state.motto.zh) || I18N.zh['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n'),
+            en: (state.motto && state.motto.en) || I18N.en['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n')
+          },
           persona: selectedPersona,
           note: lang === 'en'
             ? 'Built-in sites and search are read-only; import restores the role and replaces personal cards/tags.'
@@ -1799,7 +1909,7 @@
           const importedPersona = parsed && (parsed.persona || (Array.isArray(parsed.personas) ? parsed.personas[0] : null));
           if (importedPersona && PERSONA_MAP.has(importedPersona)) selectPersona(importedPersona);
           state = normalize(parsed);
-          save(); ensureActiveFilter(); syncFilters(); renderList(); renderPersonaCardList(); renderCatList(); render();
+          save(); applyBrand(); fillBrandForm(); ensureActiveFilter(); syncFilters(); renderList(); renderPersonaCardList(); renderCatList(); render();
           status(t().custom.imported.replace('{n}', state.cards.length));
         } catch (err) { status(t().custom.errJson, true); }
         fileInput.value = '';
@@ -1838,10 +1948,12 @@
       });
 
       load();
+      applyBrand();
       window.YFHome = {
         projects, tagExists, tagLabel,
         refreshPersonaBox: renderPersonaCardList,
         onLangChange: () => {
+          applyBrand(); fillBrandForm();
           syncFilters(); renderList(); renderPersonaCardList(); renderCatList();
           if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
         }

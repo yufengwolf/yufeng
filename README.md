@@ -34,6 +34,17 @@
 
 个人自用卡片无需改代码：点工具栏「自定义」添加，或导入/导出 `yufeng-home-config.json` 在多设备同步、分享给别人改造。个人卡片在默认态与身份态都会显示，永久保留。
 
+顶栏品牌是固定的行书图 `yufeng-mark.png`（由 `yufeng.png` 抠去背景得到），通过 CSS mask 随主题渐变着色，不参与配置。Hero 主标题与右侧座右铭可在同一份配置 JSON 中改（弹窗「文案设置」页签可直接编辑）：
+
+```json
+{
+  "heroTitle": { "zh": "⌈ {brand} ⌋ 的空间", "en": "⌈ {brand} ⌋'s Space" },
+  "motto": { "zh": "心之所向，\n御风往之", "en": "Where the heart leads,\nYufeng follows." }
+}
+```
+
+`heroTitle` 支持 `{brand}` 占位符（替换固定的「御风」/ `yufeng`），也可写成字符串（中英同值）；`motto` 支持 `\n` 或 `<br>` 换行；留空恢复默认。
+
 ## 身份包（presets.js）
 
 首批主推身份与站点清单位于 `presets.js`，每个身份 = 身份卡信息 + 3 个场景，每个场景带一句「什么时候用」与 5~6 个站点：

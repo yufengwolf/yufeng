@@ -376,13 +376,15 @@
     /* 作品网格 —— 主角 */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 12px; }
     .card {
+      --card-color: var(--accent);
       position: relative; display: flex; flex-direction: column; min-height: 96px;
-      border-radius: var(--radius); background: var(--surface);
-      border: 1px solid var(--border); overflow: hidden;
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--card-color) 14%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--card-color) 18%, var(--border)); overflow: hidden;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
     }
     .card::before { content: ""; position: absolute; inset: 0; background: var(--grad-soft); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
-    .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--surface-hover); box-shadow: var(--shadow); }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--card-color) 36%, var(--border-strong)); background: color-mix(in srgb, var(--card-color) 22%, var(--surface-hover)); box-shadow: var(--shadow); }
     .card:hover::before { opacity: 1; }
     .card > * { position: relative; z-index: 1; }
     .card-link { display: flex; flex-direction: column; flex: 1; min-height: 96px; padding: 15px 44px 15px 16px; color: inherit; }
@@ -719,10 +721,7 @@
           </div>
           <div class="cf-field"><label for="cf-url" data-i18n="custom.url">链接（https://...）</label><input id="cf-url" type="url" maxlength="500" placeholder="https://example.com" autocomplete="off"></div>
           <div class="cf-field"><label data-i18n="custom.tags">标签（可多选）</label><div class="cf-tags" id="cf-tags"></div></div>
-          <div class="cf-grid2">
-            <div class="cf-field"><label for="cf-color" data-i18n="custom.color">图标颜色</label><input id="cf-color" type="color" value="#a78bfa"></div>
-            <div class="cf-field"><label for="cf-icon" data-i18n="custom.icon">自定义图标（SVG path，可选）</label><input id="cf-icon" type="text" maxlength="400" placeholder="M12 2v20M2 12h20" autocomplete="off"></div>
-          </div>
+          <div class="cf-field"><label for="cf-color" data-i18n="custom.color">卡片背景色（半透明）</label><input id="cf-color" type="color" value="#a78bfa"></div>
           <div class="cf-form-actions">
             <button class="cf-mini" id="cf-cancel" type="button" data-i18n="custom.cancel">取消</button>
             <button class="cf-primary" type="submit" data-i18n="custom.save">保存</button>
@@ -829,8 +828,7 @@
         'custom.descEn': '描述（英文）',
         'custom.url': '链接（https://...）',
         'custom.tags': '标签（可多选）',
-        'custom.color': '图标颜色',
-        'custom.icon': '自定义图标（SVG path，可选）',
+        'custom.color': '卡片背景色（半透明）',
         'custom.save': '保存',
         'custom.cancel': '取消',
         'custom.edit': '编辑',
@@ -935,8 +933,7 @@
         'custom.descEn': 'Description (English)',
         'custom.url': 'URL (https://...)',
         'custom.tags': 'Tags (multi-select)',
-        'custom.color': 'Icon color',
-        'custom.icon': 'Custom icon (SVG path, optional)',
+        'custom.color': 'Card background tint',
         'custom.save': 'Save',
         'custom.cancel': 'Cancel',
         'custom.edit': 'Edit',
@@ -1028,7 +1025,8 @@
       const link = p.url
         ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${isExternal ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
         : `<div class="card-link">${inner}</div>`;
-      return `<article class="card reveal${p.custom ? ' is-custom' : ''}" data-id="${esc(p.id)}" data-tags="${esc(JSON.stringify(p.tags || []))}" data-search="${search}">${link}${heart}</article>`;
+      const cardColor = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#a78bfa';
+      return `<article class="card reveal${p.custom ? ' is-custom' : ''}" style="--card-color:${cardColor}" data-id="${esc(p.id)}" data-tags="${esc(JSON.stringify(p.tags || []))}" data-search="${search}">${link}${heart}</article>`;
     }
 
     const grid = document.querySelector('#site-grid');
@@ -1515,7 +1513,6 @@
         document.querySelector('#cf-desc-en').value = card ? card.descEn : '';
         document.querySelector('#cf-url').value = card ? card.url : '';
         document.querySelector('#cf-color').value = card ? card.color : '#a78bfa';
-        document.querySelector('#cf-icon').value = card && card.icon !== DEFAULT_ICON ? card.icon : '';
         renderFormTags(card ? card.tags : []);
         form.hidden = false;
         document.querySelector('#cf-title-zh').focus();
@@ -1583,13 +1580,13 @@
         if (!title && !titleEn) return status(t().custom.errName, true);
         if (!validUrl(url)) return status(t().custom.errUrl, true);
         const checked = [...tagsEl.querySelectorAll('input:checked')].map((i) => i.value);
-        const iconPath = clean(document.querySelector('#cf-icon').value, 400);
+        const pickedColor = document.querySelector('#cf-color').value;
         const card = {
           id: editingId || newId(), title, titleEn, url,
           desc: clean(document.querySelector('#cf-desc-zh').value, 120),
           descEn: clean(document.querySelector('#cf-desc-en').value, 120),
-          color: /^#[0-9a-fA-F]{6}$/.test(document.querySelector('#cf-color').value) ? document.querySelector('#cf-color').value : '#a78bfa',
-          icon: iconPath || DEFAULT_ICON,
+          color: /^#[0-9a-fA-F]{6}$/.test(pickedColor) ? pickedColor : '#a78bfa',
+          icon: DEFAULT_ICON,
           type: 'external', status: 'online',
           tags: checked
         };

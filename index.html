@@ -376,8 +376,8 @@
     /* 作品网格 —— 主角 */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 12px; }
     .card {
-      position: relative; display: flex; flex-direction: column; min-height: 148px;
-      padding: 14px 15px 12px; border-radius: var(--radius); background: var(--surface);
+      position: relative; display: flex; flex-direction: column; min-height: 96px;
+      border-radius: var(--radius); background: var(--surface);
       border: 1px solid var(--border); overflow: hidden;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
     }
@@ -385,35 +385,12 @@
     .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--surface-hover); box-shadow: var(--shadow); }
     .card:hover::before { opacity: 1; }
     .card > * { position: relative; z-index: 1; }
-    .card-link { display: flex; flex-direction: column; flex: 1; min-height: 148px; color: inherit; }
-    .card:has(.card-link) { padding: 0; }
-    .card:has(.card-link) .card-link { padding: 14px 15px 12px; padding-right: 40px; }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .card-flags { display: inline-flex; align-items: center; gap: 5px; }
-    .card-icon { width: 30px; height: 30px; border-radius: 9px 9px 9px 3px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: var(--icon-color, var(--accent)); }
-    .card-icon svg { width: 16px; height: 16px; }
-    .status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
-    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pending); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pending) 22%, transparent); }
-    .status.online { color: var(--online); }
-    .status.online::before { background: var(--online); box-shadow: 0 0 0 2px color-mix(in srgb, var(--online) 22%, transparent); }
-    .card h3 { margin: 11px 0 5px; font-family: var(--font-display); font-size: 0.98rem; letter-spacing: -0.01em; font-weight: 700; line-height: 1.3; }
+    .card-link { display: flex; flex-direction: column; flex: 1; min-height: 96px; padding: 15px 44px 15px 16px; color: inherit; }
+    .card h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 0.98rem; letter-spacing: -0.01em; font-weight: 700; line-height: 1.3; }
     .card p { margin: 0; color: var(--text-soft); font-size: 0.78rem; line-height: 1.55; flex: 1; }
-    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; }
-    .card-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-    .tag-chip {
-      font-size: 0.56rem; letter-spacing: 0.03em; padding: 1px 6px; border-radius: 999px;
-      border: 1px solid var(--border); color: var(--text-soft); background: var(--surface);
-    }
-    .card-tail { display: inline-flex; align-items: center; gap: 8px; }
-    .type-chip { font-size: 0.56rem; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); text-transform: uppercase; }
-    .type-chip.is-internal { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--grad-soft); }
-    .card-go { color: var(--muted); display: inline-flex; transition: transform 0.2s ease, color 0.2s ease; }
-    .card-go svg { width: 16px; height: 16px; }
-    .card:hover .card-go { color: var(--accent); transform: translate(2px, -2px); }
-    .soon { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
     /* 爱心：独立点击区，点亮=常访问，不触发卡片跳转 */
     .heart {
-      position: absolute; top: 11px; right: 11px; z-index: 3;
+      position: absolute; top: 10px; right: 10px; z-index: 3;
       width: 30px; height: 30px; display: grid; place-items: center;
       border: 1px solid transparent; border-radius: 9px; background: transparent;
       color: var(--muted); cursor: pointer; transition: color .2s ease, background .2s ease, transform .2s ease;
@@ -424,7 +401,7 @@
     .heart[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
     .empty { grid-column: 1 / -1; padding: 44px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius); }
 
-    /* 自定义卡片：工具栏入口 + 卡片徽标 */
+    /* 工具栏：搜索 + 布置空间入口 */
     .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .custom-btn {
       display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px;
@@ -434,16 +411,6 @@
     }
     .custom-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
     .custom-btn svg { width: 15px; height: 15px; flex: none; }
-    .custom-badge {
-      font-size: 0.55rem; letter-spacing: .03em; padding: 1px 6px; border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      color: var(--accent); background: var(--grad-soft);
-    }
-    .custom-badge {
-      font-size: 0.55rem; letter-spacing: .03em; padding: 1px 6px; border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      color: var(--accent); background: var(--grad-soft);
-    }
     .filter.is-dynamic { border-style: dashed; }
     .filter.is-fav { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 
@@ -837,10 +804,6 @@
         'heart.off': '标记常访问',
         'search.placeholder': '搜索站点、关键词...',
         'search.aria': '搜索站点',
-        'status.online': '在线',
-        'status.pending': '待上线',
-        'type.internal': '站内',
-        'type.external': '外链',
         'empty': '没有找到匹配的站点。',
         'custom.manage': '布置空间',
         'custom.aria': '管理自定义卡片与配置',
@@ -947,10 +910,6 @@
         'heart.off': 'Mark as favorite',
         'search.placeholder': 'Search sites, keywords...',
         'search.aria': 'Search sites',
-        'status.online': 'Live',
-        'status.pending': 'Pending',
-        'type.internal': 'Internal',
-        'type.external': 'External',
         'empty': 'No matching sites found.',
         'custom.manage': 'Customize',
         'custom.aria': 'Manage custom cards and config',
@@ -1042,7 +1001,6 @@
     const DEFAULTS = window.YF_HOME_DEFAULTS || { tags: [], favorite: '常访问', defaultIcon: '', cards: [] };
     const FAVORITE = DEFAULTS.favorite || '常访问';
     const DEFAULT_ICON = DEFAULTS.defaultIcon || '<circle cx="12" cy="12" r="9"></circle>';
-    const SVG_NS = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
     const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7-4.5-7-9.7a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 5.2-7 9.7-7 9.7z"></path></svg>';
 
     /* 跳转外链时附带 lang/theme，让目标站继承当前语言与主题 */
@@ -1062,25 +1020,10 @@
       const t = I18N[lang];
       const title = esc(lang === 'en' ? (p.en.title || p.title) : p.title);
       const desc = esc(lang === 'en' ? (p.en.desc || p.desc) : p.desc);
-      const online = p.status === 'online';
-      const statusHTML = online ? `<span class="status online">${t['status.online']}</span>` : `<span class="status">${t['status.pending']}</span>`;
-      const typeKey = p.type === 'internal' ? 'internal' : 'external';
-      const typeHTML = p.url ? `<span class="type-chip is-${typeKey}">${t['type.' + typeKey]}</span>` : '';
-      const tail = p.url
-        ? '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>'
-        : '<span class="soon">Soon</span>';
-      const tagChips = (p.tags || []).map((tag) => `<span class="tag-chip">${esc(tag)}</span>`).join('');
-      const search = esc([p.title, p.tags.join(' '), p.desc, p.en.title, p.en.desc].join(' ').toLowerCase());
+      const search = esc([p.title, (p.tags || []).join(' '), p.desc, p.en.title, p.en.desc].join(' ').toLowerCase());
       const isFav = (p.tags || []).indexOf(FAVORITE) !== -1;
       const heart = `<button class="heart" type="button" data-heart="${esc(p.id)}" aria-pressed="${isFav}" title="${esc(t[isFav ? 'heart.on' : 'heart.off'])}" aria-label="${esc(t[isFav ? 'heart.on' : 'heart.off'])}">${HEART_SVG}</button>`;
-      const inner = `
-        <div class="card-top">
-          <span class="card-icon" style="--icon-color:${esc(p.color)}"><svg ${SVG_NS}>${p.icon || DEFAULT_ICON}</svg></span>
-          <span class="card-flags">${statusHTML}</span>
-        </div>
-        <h3>${title}</h3>
-        <p>${desc}</p>
-        <div class="card-bottom"><span class="card-tags">${tagChips}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
+      const inner = `<h3>${title}</h3><p>${desc}</p>`;
       const link = p.url
         ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${p.custom || p.type === 'external' ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
         : `<div class="card-link">${inner}</div>`;
@@ -1597,8 +1540,6 @@
           const label = I18N[lang][on ? 'heart.on' : 'heart.off'];
           heart.title = label;
           heart.setAttribute('aria-label', label);
-          const chips = el.querySelector('.card-tags');
-          if (chips) chips.innerHTML = c.tags.map((name) => `<span class="tag-chip">${escHtml(name)}</span>`).join('');
         }
         if (activeFilter === FAV || activeFilter === 'all') updateCards();
       }

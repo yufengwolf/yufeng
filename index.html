@@ -240,6 +240,11 @@
     .theme-toggle:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-1px); }
     .theme-toggle svg { width: 17px; height: 17px; }
     .lang-toggle { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; }
+    .custom-btn.is-primary {
+      border-color: transparent; background: var(--grad); color: var(--on-grad);
+      font-weight: 700; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .custom-btn.is-primary:hover { color: var(--on-grad); filter: brightness(1.06); background: var(--grad); }
     .theme-picker { position: relative; }
     .theme-menu {
       position: absolute; top: calc(100% + 10px); right: 0; z-index: 35;
@@ -385,6 +390,9 @@
     .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--surface-hover); box-shadow: var(--shadow); }
     .card:hover::before { opacity: 1; }
     .card > * { position: relative; z-index: 1; }
+    .card-link { display: flex; flex-direction: column; flex: 1; min-height: 148px; color: inherit; }
+    .card:has(.card-link) { padding: 0; }
+    .card:has(.card-link) .card-link { padding: 14px 15px 12px; padding-right: 40px; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .card-flags { display: inline-flex; align-items: center; gap: 5px; }
     .card-icon { width: 30px; height: 30px; border-radius: 9px 9px 9px 3px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: var(--icon-color, var(--accent)); }
@@ -408,6 +416,17 @@
     .card-go svg { width: 16px; height: 16px; }
     .card:hover .card-go { color: var(--accent); transform: translate(2px, -2px); }
     .soon { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    /* 爱心：独立点击区，点亮=常访问，不触发卡片跳转 */
+    .heart {
+      position: absolute; top: 11px; right: 11px; z-index: 3;
+      width: 30px; height: 30px; display: grid; place-items: center;
+      border: 1px solid transparent; border-radius: 9px; background: transparent;
+      color: var(--muted); cursor: pointer; transition: color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .heart:hover { color: var(--accent); background: var(--surface-hover); transform: scale(1.08); }
+    .heart svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .heart[aria-pressed="true"] { color: var(--accent); }
+    .heart[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
     .empty { grid-column: 1 / -1; padding: 44px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius); }
 
     /* 自定义卡片：工具栏入口 + 卡片徽标 */
@@ -425,67 +444,13 @@
       border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
       color: var(--accent); background: var(--grad-soft);
     }
-    .persona-badge {
+    .custom-badge {
       font-size: 0.55rem; letter-spacing: .03em; padding: 1px 6px; border-radius: 999px;
-      border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      color: var(--accent); background: var(--grad-soft);
     }
     .filter.is-dynamic { border-style: dashed; }
-
-    /* 身份入口：Hero 之后，默认态 3 张大卡，点选进入身份清单 */
-    .persona-section { padding: 4px 0 44px; }
-    .persona-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .persona-cards.is-compact { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .persona-card {
-      position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 9px;
-      padding: 18px 18px 16px; border-radius: var(--radius); border: 1px solid var(--border);
-      background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer;
-      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
-    }
-    .persona-card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--surface-hover); box-shadow: var(--shadow); }
-    .persona-card .pc-icon { font-size: 1.45rem; line-height: 1; }
-    .persona-card .pc-name { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; }
-    .persona-card .pc-tagline { color: var(--text-soft); font-size: 0.8rem; line-height: 1.6; }
-    .persona-card .pc-scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-    .persona-card .pc-meta {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
-      margin-top: auto; padding-top: 6px; color: var(--muted);
-      font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: .04em;
-    }
-    .persona-card .pc-go { color: var(--accent); font-size: 0.9rem; }
-    .persona-back {
-      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
-      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text-soft); font-family: inherit; font-size: 0.76rem; cursor: pointer;
-      transition: color .2s ease, border-color .2s ease;
-    }
-    .persona-back:hover { color: var(--text); border-color: var(--border-strong); }
-    .role-chip {
-      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px;
-      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text-soft); font-family: inherit; font-size: 0.78rem; cursor: pointer;
-      transition: color .2s ease, border-color .2s ease, background .2s ease;
-    }
-    .role-chip:hover { color: var(--text); border-color: var(--border-strong); }
-    .role-chip.is-active {
-      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-      background: var(--grad-soft); color: var(--text); font-weight: 600;
-    }
-    .persona-more { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .persona-more[hidden] { display: none; }
-    .persona-more-label {
-      color: var(--muted); font-family: var(--font-mono); font-size: 0.66rem;
-      letter-spacing: .12em; text-transform: uppercase;
-    }
-
-    /* 身份态：场景分组 */
-    .scenes[hidden] { display: none; }
-    .scene { margin-bottom: 26px; }
-    .scene:last-child { margin-bottom: 0; }
-    .scene-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 12px; }
-    .scene-head h3 { margin: 0; font-family: var(--font-display); font-size: 0.98rem; font-weight: 700; letter-spacing: -.01em; }
-    .scene-head p { margin: 0; color: var(--muted); font-size: 0.76rem; }
-    .works-head-sub { margin: 0 0 12px; color: var(--text-soft); font-size: 0.82rem; }
-    .filters[hidden] { display: none; }
+    .filter.is-fav { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 
     /* 自定义主页管理弹窗 */
     .cf-modal {
@@ -523,9 +488,6 @@
     .cf-item-main strong { display: block; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cf-item-main small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cf-item-actions { display: flex; gap: 6px; flex: none; }
-    .cf-persona-box { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
-    .cf-persona-head { display: block; margin-bottom: 10px; font-size: 0.78rem; color: var(--text-soft); }
-    .cf-persona-list { display: grid; gap: 6px; max-height: 220px; overflow-y: auto; }
     .cf-mini {
       padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
       color: var(--text-soft); font-family: inherit; font-size: 0.72rem; cursor: pointer;
@@ -565,6 +527,17 @@
     .cf-cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; color: var(--text-soft); }
     .cf-cat-chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0 2px; }
     .cf-cat-chip button:hover { color: #ff7b7b; }
+    .cf-tag-manage { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .cf-tag-manage h3 { margin: 0 0 4px; font-size: 0.84rem; }
+    .cf-tag-manage .cf-hint { margin: 0 0 10px; }
+    .cf-tag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .cf-tag-row input { height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.78rem; outline: 0; }
+    .cf-tag-row input:focus { border-color: var(--accent); }
+    .cf-tag-list { display: grid; gap: 6px; margin-top: 10px; max-height: 190px; overflow-y: auto; }
+    .cf-tag-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-hover); }
+    .cf-tag-item input[type="text"] { flex: 1; min-width: 0; height: 30px; }
+    .cf-tag-item .cf-mini { padding: 4px 8px; }
+    .cf-tag-item .cf-order { color: var(--muted); font-family: var(--font-mono); font-size: .7rem; width: 18px; text-align: center; }
 
     /* 关于 + 联系 */
     .about { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 34px; align-items: center; }
@@ -599,7 +572,6 @@
       .hero-aside { padding: 0; border-left: 0; }
       .clock-date { display: none; }
       .clock { padding-right: 12px; }
-      .persona-cards { grid-template-columns: 1fr; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .about { grid-template-columns: 1fr; }
     }
@@ -619,7 +591,6 @@
       .web-engine-trigger { height: 36px; padding: 0 8px; font-size: .78rem; gap: 6px; }
       .web-picker { padding-right: 8px; }
       .web-search-go { padding: 0 12px; }
-      .persona-section { padding-bottom: 32px; }
       footer { flex-direction: column; align-items: flex-start; gap: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -642,6 +613,10 @@
         <a href="#about" data-i18n="nav.about">关于</a>
       </div>
       <span class="clock" id="clock" aria-label="当前时间" data-i18n-aria="clock.aria"></span>
+      <button class="custom-btn is-primary" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <span data-i18n="custom.manage">布置空间</span>
+      </button>
       <button class="theme-toggle lang-toggle" id="lang-toggle" type="button" aria-label="切换到英文">EN</button>
       <div class="theme-picker" id="theme-picker">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="选择配色主题" aria-haspopup="menu" aria-expanded="false" data-i18n-aria="theme.aria">
@@ -665,16 +640,6 @@
         <p class="aside-label" data-i18n="hero.asideLabel">MOTTO</p>
         <p class="aside-value" id="hero-aside-value" data-i18n-html="hero.asideValue">心之所向，<br>御风往之</p>
       </aside>
-    </section>
-
-    <!-- 身份入口：默认 3 张身份大卡，点选进入该身份的场景清单 -->
-    <section class="persona-section" id="personas" aria-labelledby="personas-title">
-      <div class="section-head reveal">
-        <h2 id="personas-title" data-i18n="personas.title">按身份进入</h2>
-        <span class="count" id="persona-count" role="status" aria-live="polite"></span>
-      </div>
-      <div class="persona-cards" id="persona-cards"></div>
-      <div class="persona-more" id="persona-more" hidden></div>
     </section>
 
     <!-- 搜索引擎聚合：顶部留给品牌，中部提供统一搜索入口 -->
@@ -701,31 +666,17 @@
         <h2 id="works-title" data-i18n="works.title">站点与工具</h2>
         <span class="count" id="site-count" role="status" aria-live="polite">00 SITES</span>
       </div>
-      <p class="works-head-sub" id="works-sub" hidden></p>
-
       <div class="toolbar reveal">
-        <nav class="filters" id="filters" aria-label="按标签筛选" data-i18n-aria="filter.aria">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true" data-i18n="filter.all">全部</button>
-          <button class="filter" type="button" data-filter="frequent" aria-pressed="false" data-i18n="filter.frequent">常用网站</button>
-          <button class="filter" type="button" data-filter="tool" aria-pressed="false" data-i18n="filter.tool">工具</button>
-          <button class="filter" type="button" data-filter="demo" aria-pressed="false" data-i18n="filter.demo">演示</button>
-          <button class="filter" type="button" data-filter="notes" aria-pressed="false" data-i18n="filter.notes">笔记</button>
-          <button class="filter" type="button" data-filter="service" aria-pressed="false" data-i18n="filter.service">定制服务</button>
-        </nav>
+        <nav class="filters" id="filters" aria-label="按标签筛选" data-i18n-aria="filter.aria"><!-- 由脚本按标签顺序渲染 --></nav>
         <div class="toolbar-right">
           <label class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
-            <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索作品" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
+            <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索站点" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
           </label>
-          <button class="custom-btn" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            <span data-i18n="custom.manage">自定义</span>
-          </button>
         </div>
       </div>
 
-      <div class="scenes" id="scene-list" hidden><!-- 身份场景清单：脚本渲染 --></div>
-      <div class="grid" id="site-grid"><!-- 默认态：内置站点 + 个人卡片，脚本渲染 --></div>
+      <div class="grid" id="site-grid"><!-- 卡片由脚本渲染 --></div>
     </section>
 
     <!-- ABOUT -->
@@ -740,7 +691,7 @@
           <p data-i18n="about.p2">纯静态部署，个人配置留在浏览器本地；主题与语言会在站内站点间接力，方便长期维护与二次改造。</p>
           <div class="pills" aria-label="空间标签" data-i18n-aria="about.pillsAria">
             <span data-i18n="about.pill1">数字生活</span><span data-i18n="about.pill2">常用工具</span><span data-i18n="about.pill3">互动演示</span>
-            <span data-i18n="about.pill4">人设预设</span><span data-i18n="about.pill5">自由定制</span><span data-i18n="about.pill6">多配色</span><span data-i18n="about.pill7">静态部署</span>
+            <span data-i18n="about.pill4">多标签筛选</span><span data-i18n="about.pill5">自由定制</span><span data-i18n="about.pill6">多配色</span><span data-i18n="about.pill7">静态部署</span>
           </div>
         </div>
         <div class="contact-card">
@@ -773,7 +724,7 @@
       <div class="cf-head">
         <div>
           <h2 id="cf-title" data-i18n="custom.title">布置你的空间</h2>
-          <p data-i18n="custom.modalSub">内置入口固定保留；身份可一键切换，个人卡片永久留存，也可导出配置带走。</p>
+          <p data-i18n="custom.modalSub">所有卡片与用途标签都存本地，点爱心可标记常访问；导出 JSON 即可分享或备份。</p>
         </div>
         <button class="cf-close" id="cf-close" type="button" aria-label="关闭" data-i18n-aria="custom.close">×</button>
       </div>
@@ -783,12 +734,17 @@
         <button class="cf-tab" id="cf-tab-config" type="button" role="tab" aria-selected="false" data-tab="config" data-i18n="custom.tabConfig">导入 / 导出</button>
       </div>
       <div class="cf-body" id="cf-panel-cards" role="tabpanel">
-        <button class="cf-primary" id="cf-add" type="button" data-i18n="custom.add">+ 添加卡片</button>
-        <div class="cf-list" id="cf-list"></div>
-        <div class="cf-persona-box" id="cf-persona-box" hidden>
-          <strong class="cf-persona-head" data-i18n="custom.personaCards">当前身份的卡片 · 复制后可自由修改，永久保留</strong>
-          <div class="cf-persona-list" id="cf-persona-list"></div>
+        <div class="cf-tag-manage">
+          <h3 data-i18n="custom.tagManage">用途标签</h3>
+          <p class="cf-hint" data-i18n="custom.tagManageHint">可新增、改名、调整顺序或删除；改动即时反映到标签栏与卡片。</p>
+          <div class="cf-tag-row">
+            <input id="cf-cat-zh" type="text" maxlength="16" placeholder="新标签名称" data-i18n-placeholder="custom.catZh">
+            <button class="cf-mini" id="cf-cat-add" type="button" data-i18n="custom.addTag">添加标签</button>
+          </div>
+          <div class="cf-tag-list" id="cf-cat-list"></div>
         </div>
+        <button class="cf-primary" id="cf-add" type="button" data-i18n="custom.add" style="margin-top:16px">+ 添加卡片</button>
+        <div class="cf-list" id="cf-list"></div>
         <form class="cf-form" id="cf-form" hidden>
           <h3 id="cf-form-title" data-i18n="custom.formTitle">卡片信息</h3>
           <div class="cf-grid2">
@@ -801,7 +757,10 @@
           </div>
           <div class="cf-field"><label for="cf-url" data-i18n="custom.url">链接（https://...）</label><input id="cf-url" type="url" maxlength="500" placeholder="https://example.com" autocomplete="off"></div>
           <div class="cf-field"><label data-i18n="custom.tags">标签（可多选）</label><div class="cf-tags" id="cf-tags"></div></div>
-          <div class="cf-field"><label for="cf-color" data-i18n="custom.color">图标颜色</label><input id="cf-color" type="color" value="#a78bfa"></div>
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-color" data-i18n="custom.color">图标颜色</label><input id="cf-color" type="color" value="#a78bfa"></div>
+            <div class="cf-field"><label for="cf-icon" data-i18n="custom.icon">自定义图标（SVG path，可选）</label><input id="cf-icon" type="text" maxlength="400" placeholder="M12 2v20M2 12h20" autocomplete="off"></div>
+          </div>
           <div class="cf-form-actions">
             <button class="cf-mini" id="cf-cancel" type="button" data-i18n="custom.cancel">取消</button>
             <button class="cf-primary" type="submit" data-i18n="custom.save">保存</button>
@@ -834,31 +793,18 @@
         </div>
         <p class="cf-hint" data-i18n="custom.importHint">导入会恢复主标题与座右铭、覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
         <div class="cf-status" id="cf-status"></div>
-        <div class="cf-cat-add">
-          <strong style="font-size:.8rem" data-i18n="custom.addCategory">新增自定义标签</strong>
-          <input id="cf-cat-zh" type="text" maxlength="16" placeholder="中文标签" data-i18n-placeholder="custom.catZh">
-          <input id="cf-cat-en" type="text" maxlength="20" placeholder="English tag" data-i18n-placeholder="custom.catEn">
-          <button class="cf-mini" id="cf-cat-add" type="button" data-i18n="custom.add">添加</button>
-        </div>
-        <div class="cf-cat-list" id="cf-cat-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- 单一数据源：与共享侧栏 rail.js 共用同一份 CATEGORIES + SITES（只取数据，不渲染侧栏） -->
+  <!-- 单一数据源：rail.js 提供 SITES，defaults.js 生成预置卡片与用途标签 -->
   <script src="./rail.js" data-data-only></script>
-  <script src="./presets.js"></script>
+  <script src="./defaults.js"></script>
   <script>
     /* =========================================================
-       站点数据来自 rail.js（window.YF_RAIL_DATA），为内置只读部分，无法在页面里删除。
-       想新增一个内置站点 → 改 rail.js 里的 SITES 即可，侧栏与主页同时生效。
-       个人自用卡片 → 点工具栏「自定义」添加，或导入/导出 yufeng-home-config.json 同步。
-       字段：title 标题 | category 分类(工具/作品/关于)
-            status 'online' 在线 / 'pending' 待上线
-            type   'internal' 站内页面(直接放进本仓库) / 'external' 独立部署的外链
-            url 链接(留空则不跳转) | desc 简介
-            tags 搜索关键词 | icon 图标SVG | color 图标颜色
-            en 英文文案 { title, desc, tags }
+       卡片池与用途标签：defaults.js 预置，全部存 localStorage（yf-home-config），
+       页面内可增删改、打多标签、点爱心标记「常访问」，也可导出/导入 JSON。
+       想新增预置站点 → 改 rail.js 的 SITES 或 defaults.js 的 external 数组。
        ========================================================= */
     /* 界面文案（中 / 英），卡片文案则写在每个作品的 en 字段里 */
     const I18N = {
@@ -888,39 +834,24 @@
         'websearch.inputAria': '输入关键词进行全网搜索',
         'websearch.submit': '搜索',
         'websearch.submitAria': '使用当前搜索引擎搜索',
-        'personas.title': '按身份进入',
-        'personas.roles': '种身份',
-        'personas.more': '更多身份',
-        'personas.all': '← 全部身份',
-        'personas.sceneCount': '{n} 个场景',
-        'personas.siteCount': '{m} 个站点',
-        'personas.links': '常用入口',
-        'personas.mine': '我的卡片',
         'works.title': '站点与工具',
         'filter.aria': '按标签筛选',
         'filter.all': '全部',
-        'filter.frequent': '常用网站',
-        'filter.tool': '工具',
-        'filter.demo': '演示',
-        'filter.notes': '笔记',
-        'filter.service': '定制服务',
+        'filter.frequent': '常访问',
+        'heart.on': '取消常访问',
+        'heart.off': '标记常访问',
         'search.placeholder': '搜索站点、关键词...',
         'search.aria': '搜索站点',
         'status.online': '在线',
         'status.pending': '待上线',
-        'cat.frequent': '常用网站',
-        'cat.tool': '工具',
-        'cat.demo': '演示',
-        'cat.notes': '笔记',
-        'cat.service': '定制服务',
         'type.internal': '站内',
         'type.external': '外链',
         'empty': '没有找到匹配的站点。',
-        'custom.manage': '自定义',
+        'custom.manage': '布置空间',
         'custom.aria': '管理自定义卡片与配置',
         'custom.title': '布置你的空间',
-        'custom.modalSub': '内置入口固定保留；身份可一键切换，个人卡片永久留存，也可导出配置带走。',
-        'custom.tabCards': '我的卡片',
+        'custom.modalSub': '所有卡片与用途标签都存本地，点爱心可标记常访问；导出 JSON 即可分享或备份。',
+        'custom.tabCards': '卡片与标签',
         'custom.tabBrand': '文案设置',
         'custom.tabConfig': '导入 / 导出',
         'custom.titleZh': '主标题（中文）',
@@ -931,10 +862,8 @@
         'custom.brandReset': '恢复默认',
         'custom.brandSave': '保存文案',
         'custom.brandSaved': '文案已保存',
-        'custom.personaCards': '当前身份的卡片 · 复制后可自由修改，永久保留',
-        'custom.copy': '复制为我的',
         'custom.close': '关闭',
-        'custom.add': '添加卡片',
+        'custom.add': '+ 添加卡片',
         'custom.formTitle': '卡片信息',
         'custom.nameZh': '名称（中文）',
         'custom.nameEn': '名称（英文）',
@@ -943,29 +872,35 @@
         'custom.url': '链接（https://...）',
         'custom.tags': '标签（可多选）',
         'custom.color': '图标颜色',
+        'custom.icon': '自定义图标（SVG path，可选）',
         'custom.save': '保存',
         'custom.cancel': '取消',
         'custom.edit': '编辑',
         'custom.delete': '删除',
-        'custom.empty': '还没有个人卡片。点「添加卡片」，或复制下方当前身份的卡片。',
+        'custom.empty': '还没有卡片。点「添加卡片」新建一张。',
+        'custom.tagManage': '用途标签',
+        'custom.tagManageHint': '可新增、改名、调整顺序或删除；改动即时反映到标签栏与卡片。',
+        'custom.addTag': '添加标签',
+        'custom.tagRename': '改名',
+        'custom.tagUp': '上移',
+        'custom.tagDown': '下移',
+        'custom.tagDelete': '删除标签',
+        'custom.confirmTagDelete': '确定删除标签「{name}」？卡片上的该标签也会一并移除。',
         'custom.export': '导出配置 JSON',
         'custom.import': '导入配置 JSON',
-        'custom.importHint': '导入会恢复主标题与座右铭、覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。',
-        'custom.reset': '清空个人卡片',
-        'custom.addCategory': '新增自定义标签',
-        'custom.catZh': '中文标签',
-        'custom.catEn': 'English tag',
+        'custom.importHint': '导入会恢复主标题、座右铭、用途标签、标签顺序与全部卡片（含常访问标记）。导出文件可直接发给别人改造自己的主页。',
+        'custom.reset': '清空全部卡片',
+        'custom.catZh': '新标签名称',
         'custom.saved': '已保存',
         'custom.exported': '配置已下载',
         'custom.imported': '导入成功，共 {n} 张卡片',
-        'custom.cleared': '已清空个人卡片',
+        'custom.cleared': '已清空卡片',
         'custom.catAdded': '标签已添加',
-        'custom.copied': '已复制到我的卡片',
         'custom.errName': '请至少填写中文或英文名称',
         'custom.errUrl': '请填写有效的 http(s) 链接',
         'custom.errJson': '配置文件格式不正确',
         'custom.confirmDelete': '确定删除这张卡片？',
-        'custom.confirmClear': '确定清空所有个人卡片？内置站点不受影响。',
+        'custom.confirmClear': '确定清空所有卡片？搜索入口与主题设置不受影响。',
         'about.title': '关于',
         'about.heading': '把日常要用的东西，慢慢收拢成一处顺手的空间。',
         'about.p1': '这里放着我常用的工具、喜欢的演示与零散记录，也从日常的小需求里慢慢长出新的页面。可以按自己的习惯挑选、增删，让它越用越顺手。',
@@ -974,7 +909,7 @@
         'about.pill1': '数字生活',
         'about.pill2': '常用工具',
         'about.pill3': '互动演示',
-        'about.pill4': '人设预设',
+        'about.pill4': '多标签筛选',
         'about.pill5': '自由定制',
         'about.pill6': '多配色',
         'about.pill7': '静态部署',
@@ -1009,39 +944,24 @@
         'websearch.inputAria': 'Enter keywords to search the web',
         'websearch.submit': 'Search',
         'websearch.submitAria': 'Search with the selected engine',
-        'personas.title': 'Start by role',
-        'personas.roles': 'ROLES',
-        'personas.more': 'More roles',
-        'personas.all': '← All roles',
-        'personas.sceneCount': '{n} scenes',
-        'personas.siteCount': '{m} links',
-        'personas.links': 'Everyday links',
-        'personas.mine': 'My cards',
         'works.title': 'Sites & Tools',
         'filter.aria': 'Filter by tag',
         'filter.all': 'All',
         'filter.frequent': 'Favorites',
-        'filter.tool': 'Tools',
-        'filter.demo': 'Demos',
-        'filter.notes': 'Notes',
-        'filter.service': 'Services',
+        'heart.on': 'Remove from favorites',
+        'heart.off': 'Mark as favorite',
         'search.placeholder': 'Search sites, keywords...',
         'search.aria': 'Search sites',
         'status.online': 'Live',
         'status.pending': 'Pending',
-        'cat.frequent': 'Favorites',
-        'cat.tool': 'Tool',
-        'cat.demo': 'Demo',
-        'cat.notes': 'Notes',
-        'cat.service': 'Service',
         'type.internal': 'Internal',
         'type.external': 'External',
         'empty': 'No matching sites found.',
         'custom.manage': 'Customize',
         'custom.aria': 'Manage custom cards and config',
         'custom.title': 'Make It Yours',
-        'custom.modalSub': 'Built-in entries and search stay put; switch roles anytime, keep your own cards and take the config with you.',
-        'custom.tabCards': 'My Cards',
+        'custom.modalSub': 'All cards and tags live in your browser. Tap the heart to mark favorites, or export JSON to share.',
+        'custom.tabCards': 'Cards & Tags',
         'custom.tabBrand': 'Copy & Motto',
         'custom.tabConfig': 'Import / Export',
         'custom.titleZh': 'Hero title (Chinese)',
@@ -1052,8 +972,6 @@
         'custom.brandReset': 'Reset to default',
         'custom.brandSave': 'Save copy',
         'custom.brandSaved': 'Copy saved',
-        'custom.personaCards': 'Cards of this role · Copy to edit and keep forever',
-        'custom.copy': 'Copy to mine',
         'custom.close': 'Close',
         'custom.add': '+ Add Card',
         'custom.formTitle': 'Card details',
@@ -1064,29 +982,35 @@
         'custom.url': 'URL (https://...)',
         'custom.tags': 'Tags (multi-select)',
         'custom.color': 'Icon color',
+        'custom.icon': 'Custom icon (SVG path, optional)',
         'custom.save': 'Save',
         'custom.cancel': 'Cancel',
         'custom.edit': 'Edit',
         'custom.delete': 'Delete',
-        'custom.empty': 'No personal cards yet. Add one, or copy a card of the current role below.',
+        'custom.empty': 'No cards yet. Click "Add Card" to create one.',
+        'custom.tagManage': 'Usage tags',
+        'custom.tagManageHint': 'Add, rename, reorder or delete tags — changes apply instantly to the tag bar and cards.',
+        'custom.addTag': 'Add tag',
+        'custom.tagRename': 'Rename',
+        'custom.tagUp': 'Move up',
+        'custom.tagDown': 'Move down',
+        'custom.tagDelete': 'Delete tag',
+        'custom.confirmTagDelete': 'Delete tag "{name}"? It will also be removed from all cards.',
         'custom.export': 'Export config JSON',
         'custom.import': 'Import config JSON',
-        'custom.importHint': 'Import restores hero title and motto and replaces personal cards; built-in sites and search stay untouched. Share the exported file so others can adapt it.',
-        'custom.reset': 'Clear my cards',
-        'custom.addCategory': 'Add custom tag',
-        'custom.catZh': 'Chinese tag',
-        'custom.catEn': 'English tag',
+        'custom.importHint': 'Import restores hero title, motto, tag order and all cards (including favorite marks). Share the exported file so others can adapt it.',
+        'custom.reset': 'Clear all cards',
+        'custom.catZh': 'New tag name',
         'custom.saved': 'Saved',
         'custom.exported': 'Config downloaded',
         'custom.imported': 'Imported {n} cards',
-        'custom.cleared': 'Personal cards cleared',
+        'custom.cleared': 'Cards cleared',
         'custom.catAdded': 'Tag added',
-        'custom.copied': 'Copied to your cards',
         'custom.errName': 'Enter at least a Chinese or English name',
         'custom.errUrl': 'Enter a valid http(s) URL',
         'custom.errJson': 'Invalid config file',
         'custom.confirmDelete': 'Delete this card?',
-        'custom.confirmClear': 'Clear all personal cards? Built-in sites stay.',
+        'custom.confirmClear': 'Clear all cards? Search and theme settings stay.',
         'about.title': 'About',
         'about.heading': 'The things I reach for every day, gathered into one familiar space.',
         'about.p1': 'Tools, interactive pieces and scattered notes live here — new pages grow slowly out of small everyday needs. Pick what fits, add your own, and let it become more useful over time.',
@@ -1095,7 +1019,7 @@
         'about.pill1': 'Digital Life',
         'about.pill2': 'Everyday Tools',
         'about.pill3': 'Interactive Demos',
-        'about.pill4': 'Persona Presets',
+        'about.pill4': 'Multi-tag Filter',
         'about.pill5': 'Make It Yours',
         'about.pill6': 'Color Themes',
         'about.pill7': 'Static Hosting',
@@ -1119,33 +1043,15 @@
       try { localStorage.setItem('yf-lang', lang); } catch (e) { /* 隐私模式下忽略 */ }
     }
 
-    /* 数据源：rail.js 暴露的 window.YF_RAIL_DATA（与共享侧栏单一来源） */
-    const RAIL_DATA = window.YF_RAIL_DATA || { categories: [], sites: [] };
-    const PROJECTS = RAIL_DATA.sites
-      .filter((s) => !s.home)                       // "全部站点"入口不作为卡片
-      .map((s) => ({
-        id: s.id, title: s.zh, en: { title: s.en, desc: s.descEn, tags: (s.tags || []).join(' ') },
-        category: s.tags || [], type: s.type, status: s.status || 'online',
-        url: s.url, desc: s.descZh || '', tags: (s.tags || []).join(' '),
-        color: s.color || '#a78bfa', icon: s.icon,
-      }));
-
-    /* ---------- 身份包（presets.js）：默认展示身份大卡，?persona= 进入对应清单 ---------- */
-    const PRESET_DATA = window.YF_HOME_PRESETS || { categories: [], personas: [] };
-    const PERSONA_LIST = Array.isArray(PRESET_DATA.personas) ? PRESET_DATA.personas : [];
-    const PERSONA_MAP = new Map(PERSONA_LIST.map((p) => [p.id, p]));
-    const FEATURED_PERSONAS = PERSONA_LIST.filter((p) => p.featured);
-    const SECONDARY_PERSONAS = PERSONA_LIST.filter((p) => !p.featured);
-    const PERSONA_DEFAULT_ICON = '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>';
-    const urlPersona = urlParams.get('persona');
-    let selectedPersona = urlPersona && PERSONA_MAP.has(urlPersona) ? urlPersona : null;
-    const personaLoc = (p) => (lang === 'en' ? (p.nameEn || p.name) : p.name);
-
+    /* 默认卡片与用途标签来自 defaults.js；用户修改后整体存 localStorage */
+    const DEFAULTS = window.YF_HOME_DEFAULTS || { tags: [], favorite: '常访问', defaultIcon: '', cards: [] };
+    const FAVORITE = DEFAULTS.favorite || '常访问';
+    const DEFAULT_ICON = DEFAULTS.defaultIcon || '<circle cx="12" cy="12" r="9"></circle>';
     const SVG_NS = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+    const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7-4.5-7-9.7a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 5.2-7 9.7-7 9.7z"></path></svg>';
 
     /* 跳转外链时附带 lang/theme，让目标站继承当前语言与主题 */
     function relayUrl(url) {
-      // 外链只接明暗基调，避免第三方站点收到不认识的配色名；共享 rail.js 同样读 data-theme-mode
       const theme = document.documentElement.getAttribute('data-theme-mode') || 'dark';
       const [base, ...hashParts] = String(url).split('#');
       const hash = hashParts.length ? '#' + hashParts.join('#') : '';
@@ -1161,225 +1067,77 @@
       const t = I18N[lang];
       const title = esc(lang === 'en' ? (p.en.title || p.title) : p.title);
       const desc = esc(lang === 'en' ? (p.en.desc || p.desc) : p.desc);
-      const online = p.status === "online";
+      const online = p.status === 'online';
       const statusHTML = online ? `<span class="status online">${t['status.online']}</span>` : `<span class="status">${t['status.pending']}</span>`;
-      const customHTML = p.custom ? `<span class="custom-badge" data-i18n="custom.manage">${t['custom.manage']}</span>` : '';
-      const personaHTML = p.persona && !p.hidePersona ? `<span class="persona-badge">${esc(p.personaLabel)}</span>` : '';
-      const typeKey = p.type === "internal" ? "internal" : "external";
+      const typeKey = p.type === 'internal' ? 'internal' : 'external';
       const typeHTML = p.url ? `<span class="type-chip is-${typeKey}">${t['type.' + typeKey]}</span>` : '';
       const tail = p.url
         ? '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>'
         : '<span class="soon">Soon</span>';
-      // 多标签 chip（内置分类 + 自定义标签）
-      const tagChips = p.category.map((tag) => {
-        const label = t['cat.' + tag] || (window.YFHome ? window.YFHome.tagLabel(tag) : '') || tag;
-        return `<span class="tag-chip">${esc(label)}</span>`;
-      }).join('');
-      // 中英文都进搜索索引，任何语言下都能搜到
-      const search = esc([p.title, p.tags, p.desc, p.en.title, p.en.tags, p.en.desc, p.personaLabel || ''].join(' ').toLowerCase());
+      const tagChips = (p.tags || []).map((tag) => `<span class="tag-chip">${esc(tag)}</span>`).join('');
+      const search = esc([p.title, p.tags.join(' '), p.desc, p.en.title, p.en.desc].join(' ').toLowerCase());
+      const isFav = (p.tags || []).indexOf(FAVORITE) !== -1;
+      const heart = `<button class="heart" type="button" data-heart="${esc(p.id)}" aria-pressed="${isFav}" title="${esc(t[isFav ? 'heart.on' : 'heart.off'])}" aria-label="${esc(t[isFav ? 'heart.on' : 'heart.off'])}">${HEART_SVG}</button>`;
       const inner = `
         <div class="card-top">
-          <span class="card-icon" style="--icon-color:${esc(p.color)}"><svg ${SVG_NS}>${p.icon}</svg></span>
-          <span class="card-flags">${statusHTML}${personaHTML}${customHTML}</span>
+          <span class="card-icon" style="--icon-color:${esc(p.color)}"><svg ${SVG_NS}>${p.icon || DEFAULT_ICON}</svg></span>
+          <span class="card-flags">${statusHTML}</span>
         </div>
         <h3>${title}</h3>
         <p>${desc}</p>
         <div class="card-bottom"><span class="card-tags">${tagChips}</span><span class="card-tail">${typeHTML}${tail}</span></div>`;
-      // 有链接时整张卡片可点击；无链接则为普通卡片
-      const external = p.custom || p.persona;
-      if (p.url) {
-        return `<a class="card reveal${p.custom ? ' is-custom' : ''}" href="${esc(p.url)}" data-url="${esc(p.url)}"${external ? ' data-external="1"' : ''}${p.custom ? ' data-custom="1"' : ''}${p.persona ? ` data-persona-id="${esc(p.persona)}"` : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</a>`;
-      }
-      return `<article class="card reveal" data-tags="${esc(p.tags)}" data-search="${search}">${inner}</article>`;
+      const link = p.url
+        ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${p.custom || p.type === 'external' ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
+        : `<div class="card-link">${inner}</div>`;
+      return `<article class="card reveal${p.custom ? ' is-custom' : ''}" data-id="${esc(p.id)}" data-tags="${esc((p.tags || []).join(' '))}" data-search="${search}">${link}${heart}</article>`;
     }
 
     const grid = document.querySelector('#site-grid');
-    const sceneList = document.querySelector('#scene-list');
-    const personaCardsBox = document.querySelector('#persona-cards');
-    const personaMoreBox = document.querySelector('#persona-more');
-    const personaCountEl = document.querySelector('#persona-count');
-    const worksTitle = document.querySelector('#works-title');
-    const worksSub = document.querySelector('#works-sub');
     const filtersBox = document.querySelector('#filters');
     const searchInput = document.querySelector('#search-input');
     const countEl = document.querySelector('#site-count');
     const getFilters = () => [...filtersBox.querySelectorAll('.filter')];
-    // URL ?tag= 深链（侧栏分类链接进入时直接过滤）；只接受已知标签
-    const BASE_TAG_IDS = ['all', 'frequent', 'tool', 'demo', 'notes', 'service'];
-    const isValidTag = (tag) => BASE_TAG_IDS.indexOf(tag) !== -1 || Boolean(window.YFHome && window.YFHome.tagExists(tag));
     const urlTag = urlParams.get('tag');
-    let activeFilter = isValidTag(urlTag) ? urlTag : 'all';
+    let activeFilter = urlTag || 'all';
 
-    /* 卡片文案：身份项目化（卡片上不再重复身份徽标，整个视图就是该身份） */
-    function personaToProject(c, persona) {
-      const tagStr = (c.tags || []).join(' ');
-      return {
-        id: c.id, persona: persona.id, personaLabel: personaLoc(persona), hidePersona: true,
-        type: 'external', status: 'online',
-        title: c.title, desc: c.desc,
-        en: { title: c.titleEn || c.title, desc: c.descEn || c.desc, tags: tagStr },
-        category: c.tags || [], tags: tagStr, url: c.url, color: c.color, icon: PERSONA_DEFAULT_ICON
-      };
+    function syncFilterPressed() {
+      getFilters().forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter)));
     }
-    function personaCardsOf(p) {
-      const out = [];
-      (p.scenes || []).forEach((sc) => (sc.cards || []).forEach((c) => out.push(c)));
-      return out;
-    }
-    function personaCardHTML(p, compact) {
-      const t = I18N[lang];
-      const name = esc(personaLoc(p));
-      const icon = `<span aria-hidden="true">${esc(p.icon || '')}</span>`;
-      if (compact) {
-        const active = selectedPersona === p.id;
-        return `<button class="role-chip${active ? ' is-active' : ''}" type="button" data-persona="${esc(p.id)}" aria-pressed="${active}">${icon}${name}</button>`;
-      }
-      const tagline = esc(lang === 'en' ? (p.taglineEn || p.tagline || '') : (p.tagline || ''));
-      const scenes = (p.scenes || []).map((sc) => `<span class="tag-chip">${esc(lang === 'en' ? (sc.nameEn || sc.name) : sc.name)}</span>`).join('');
-      const total = personaCardsOf(p).length;
-      const meta = `${t['personas.sceneCount'].replace('{n}', (p.scenes || []).length)} · ${t['personas.siteCount'].replace('{m}', total)}`;
-      return `<button class="persona-card" type="button" data-persona="${esc(p.id)}" aria-label="${name}">` +
-        `<span class="pc-icon" aria-hidden="true">${esc(p.icon || '')}</span>` +
-        `<strong class="pc-name">${name}</strong>` +
-        `<span class="pc-tagline">${tagline}</span>` +
-        `<span class="pc-scenes">${scenes}</span>` +
-        `<span class="pc-meta"><span>${esc(meta)}</span><span class="pc-go" aria-hidden="true">→</span></span>` +
-        `</button>`;
-    }
-    function renderPersonaSection() {
-      const t = I18N[lang];
-      if (selectedPersona) {
-        personaCardsBox.className = 'persona-cards is-compact';
-        personaCardsBox.innerHTML = `<button class="persona-back" type="button" data-persona-back>${esc(t['personas.all'])}</button>` +
-          PERSONA_LIST.map((p) => personaCardHTML(p, true)).join('');
-        personaMoreBox.hidden = true;
-        personaMoreBox.innerHTML = '';
-      } else {
-        personaCardsBox.className = 'persona-cards';
-        personaCardsBox.innerHTML = FEATURED_PERSONAS.map((p) => personaCardHTML(p, false)).join('');
-        if (SECONDARY_PERSONAS.length) {
-          personaMoreBox.hidden = false;
-          personaMoreBox.innerHTML = `<span class="persona-more-label">${esc(t['personas.more'])}</span>` +
-            SECONDARY_PERSONAS.map((p) => personaCardHTML(p, true)).join('');
-        } else {
-          personaMoreBox.hidden = true;
-          personaMoreBox.innerHTML = '';
-        }
-      }
-      personaCountEl.textContent = `${String(PERSONA_LIST.length).padStart(2, '0')} ${t['personas.roles']}`;
-      bindReveal(personaCardsBox.querySelectorAll('.persona-card'));
-    }
-    function selectPersona(id) {
-      selectedPersona = id && PERSONA_MAP.has(id) ? id : null;
-      try {
-        const u = new URL(location.href);
-        if (selectedPersona) { u.searchParams.set('persona', selectedPersona); u.searchParams.delete('tag'); }
-        else u.searchParams.delete('persona');
-        history.replaceState(null, '', u.pathname + u.search + u.hash);
-      } catch (e) { /* 忽略 */ }
-      if (selectedPersona) { activeFilter = 'all'; syncFilterPressed(); }
-      searchInput.value = '';
-      render();
-      if (selectedPersona) {
-        const worksEl = document.querySelector('#works');
-        if (worksEl && worksEl.scrollIntoView) worksEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-    personaCardsBox.addEventListener('click', (e) => {
-      if (e.target.closest('[data-persona-back]')) { selectPersona(null); return; }
-      const btn = e.target.closest('[data-persona]');
-      if (btn) selectPersona(btn.dataset.persona);
-    });
-    personaMoreBox.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-persona]');
-      if (btn) selectPersona(btn.dataset.persona);
-    });
-
-    // 点击外链卡片时按当前语言/主题拼接跳转参数（自定义第三方链接保持原样）
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a.card');
-      if (a && a.dataset.url && !a.dataset.external) a.href = relayUrl(a.dataset.url);
-    });
 
     function render() {
-      renderPersonaSection();
-      const custom = window.YFHome ? window.YFHome.projects() : [];
-      const persona = selectedPersona ? PERSONA_MAP.get(selectedPersona) : null;
-      if (persona) {
-        worksTitle.textContent = personaLoc(persona);
-        worksTitle.removeAttribute('data-i18n');
-        const sub = (lang === 'en' ? persona.taglineEn : persona.tagline) || '';
-        worksSub.textContent = sub;
-        worksSub.hidden = !sub;
-        filtersBox.hidden = true;
-        sceneList.hidden = false;
-        grid.hidden = true;
-        grid.innerHTML = '';
-        const groups = (persona.scenes || []).map((sc) => {
-          const name = esc(lang === 'en' ? (sc.nameEn || sc.name) : sc.name);
-          const when = esc(lang === 'en' ? (sc.whenEn || sc.when || '') : (sc.when || ''));
-          const cards = (sc.cards || []).map((c) => cardHTML(personaToProject(c, persona))).join('');
-          return `<section class="scene" data-scene="${esc(sc.id || '')}"><div class="scene-head"><h3>${name}</h3>${when ? `<p>${when}</p>` : ''}</div><div class="grid">${cards}</div></section>`;
-        }).join('');
-        const mine = custom.length
-          ? `<section class="scene" data-scene="mine"><div class="scene-head"><h3>${esc(I18N[lang]['personas.mine'])}</h3></div><div class="grid">${custom.map(cardHTML).join('')}</div></section>`
-          : '';
-        sceneList.innerHTML = groups + mine;
-        bindReveal(sceneList.querySelectorAll('.card'));
-      } else {
-        worksTitle.textContent = I18N[lang]['works.title'];
-        worksTitle.setAttribute('data-i18n', 'works.title');
-        worksSub.hidden = true;
-        worksSub.textContent = '';
-        filtersBox.hidden = false;
-        sceneList.hidden = true;
-        sceneList.innerHTML = '';
-        grid.hidden = false;
-        grid.innerHTML = PROJECTS.concat(custom).map(cardHTML).join('');
-        bindReveal(grid.querySelectorAll('.card'));
-      }
+      const cards = window.YFHome ? window.YFHome.projects() : [];
+      grid.innerHTML = cards.map(cardHTML).join('');
+      bindReveal(grid.querySelectorAll('.card'));
       updateCards();
     }
 
     function updateCards() {
       const query = (searchInput.value || '').trim().toLowerCase();
-      const inPersona = Boolean(selectedPersona);
-      const cards = [...document.querySelectorAll('#site-grid .card, #scene-list .card')];
+      const cards = [...grid.querySelectorAll('.card')];
       let visible = 0;
       cards.forEach((card) => {
         const cardTags = (card.dataset.tags || '').split(' ').filter(Boolean);
-        const matchCat = inPersona || activeFilter === 'all' || cardTags.indexOf(activeFilter) !== -1;
+        const matchTag = activeFilter === 'all' || cardTags.indexOf(activeFilter) !== -1;
         const matchSearch = !query || card.dataset.search.includes(query);
-        const show = matchCat && matchSearch;
+        const show = matchTag && matchSearch;
         card.style.display = show ? '' : 'none';
         if (show) visible++;
       });
-      document.querySelectorAll('#scene-list .scene').forEach((sec) => {
-        const any = [...sec.querySelectorAll('.card')].some((c) => c.style.display !== 'none');
-        sec.style.display = any ? '' : 'none';
-      });
       countEl.textContent = `${String(visible).padStart(2, '0')} SITES`;
-      const host = inPersona ? sceneList : grid;
-      let empty = host.querySelector('.empty');
+      let empty = grid.querySelector('.empty');
       if (visible === 0 && !empty) {
         empty = document.createElement('div');
         empty.className = 'empty';
         empty.textContent = I18N[lang].empty;
-        host.append(empty);
+        grid.append(empty);
       } else if (visible > 0 && empty) { empty.remove(); }
     }
-
-    function syncFilterPressed() {
-      getFilters().forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter)));
-    }
-    syncFilterPressed();
 
     filtersBox.addEventListener('click', (e) => {
       const btn = e.target.closest('.filter');
       if (!btn) return;
       activeFilter = btn.dataset.filter;
       syncFilterPressed();
-      // 同步到地址栏，方便分享/刷新保留筛选（保留 lang/theme）
       try {
         const u = new URL(location.href);
         if (activeFilter === 'all') u.searchParams.delete('tag');
@@ -1389,6 +1147,21 @@
       updateCards();
     });
     searchInput.addEventListener('input', updateCards);
+
+    /* 爱心：独立点击区，切换「常访问」标签，不跳转链接 */
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-heart]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.YFHome) window.YFHome.toggleFavorite(btn.dataset.heart);
+    });
+
+    // 点击外链卡片时按当前语言/主题拼接跳转参数（第三方链接保持原样）
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a.card-link');
+      if (a && a.dataset.url && !a.dataset.external) a.href = relayUrl(a.dataset.url);
+    });
 
     /* 中英文切换 */
     const langToggle = document.querySelector('#lang-toggle');
@@ -1550,21 +1323,17 @@
     })();
 
     /* =========================================================
-       自定义主页：内置站点（rail.js SITES）与搜索入口固定保留、
-       无法删除；自定义卡片与自定义标签存 localStorage，
-       支持 JSON 导出/导入，在多设备同步或分享给别人改造。
+       卡片 + 多标签 + 手动爱心：
+       - 「全部」是视图入口，不进卡片 tags；「常访问」是内置标签，存进 tags，由爱心切换
+       - 用途标签可增删、改名、调整顺序，卡片可绑定多个标签
+       - 全部数据（卡片列表、标签顺序、文案）存 localStorage，导入导出 JSON 完整携带
        ========================================================= */
     (function () {
       const KEY = 'yf-home-config';
-      const MAX_CARDS = 200;
-      const MAX_CATS = 20;
-      const PRESET_CATS = PRESET_DATA.categories || [];
-      const PERSONA_CATS = new Map(PRESET_CATS.map((c) => [c.id, c]));
-      const RESERVED_IDS = new Set(BASE_TAG_IDS.concat(['home']));
-      const BUILTIN_IDS = new Set(PROJECTS.map((p) => p.id).filter(Boolean));
-      const DEFAULT_ICON = PERSONA_DEFAULT_ICON;
-      const personaBox = document.querySelector('#cf-persona-box');
-      const personaList = document.querySelector('#cf-persona-list');
+      const MAX_CARDS = 400;
+      const MAX_TAGS = 20;
+      const FAV = FAVORITE;
+      const RESERVED = new Set(['全部', FAV]);
       const modal = document.querySelector('#cf-modal');
       const listEl = document.querySelector('#cf-list');
       const form = document.querySelector('#cf-form');
@@ -1572,12 +1341,21 @@
       const statusEl = document.querySelector('#cf-status');
       const catListEl = document.querySelector('#cf-cat-list');
       const fileInput = document.querySelector('#cf-import');
-      let state = { v: 4, heroTitle: {}, motto: {}, categories: [], cards: [] };
-      let editingId = null;
-      const BRAND = { zh: '御风', en: 'yufeng' }; // 顶栏行书品牌固定，不可配置
+      const brandForm = document.querySelector('#cf-brand-form');
+      const brandStatus = document.querySelector('#cf-brand-status');
       const heroTitleEl = document.querySelector('#hero-title');
       const mottoEl = document.querySelector('#hero-aside-value');
+      const BRAND = { zh: '御风', en: 'yufeng' }; // 顶栏行书品牌固定，不可配置
+      let state = blankState();
+      let editingId = null;
 
+      function blankState() {
+        return {
+          v: 5, heroTitle: {}, motto: {},
+          tags: (DEFAULTS.tags || []).slice(),
+          cards: (DEFAULTS.cards || []).map((c) => Object.assign({}, c, { tags: (c.tags || []).slice() }))
+        };
+      }
       const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
       const validUrl = (u) => /^https?:\/\//i.test(u) && (() => { try { new URL(u); return true; } catch (e) { return false; } })();
       const newId = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1587,59 +1365,99 @@
         Object.keys(d).forEach((k) => { if (k.indexOf('custom.') === 0) custom[k.slice(7)] = d[k]; });
         return { custom };
       };
-
       function status(msg, isErr) {
         statusEl.textContent = msg || '';
         statusEl.classList.toggle('is-err', Boolean(isErr));
       }
-
-      function normCategories(arr) {
+      function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function normTags(arr, known) {
         const out = [];
         const seen = new Set();
-        (Array.isArray(arr) ? arr : []).slice(0, MAX_CATS).forEach((c) => {
-          if (!c || typeof c !== 'object') return;
-          const id = clean(c.id, 24).toLowerCase();
-          if (!/^[a-z][a-z0-9_-]{0,23}$/.test(id) || RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || PERSONA_CATS.has(id) || seen.has(id)) return;
-          const zh = clean(c.zh, 20);
-          const en = clean(c.en, 24);
-          if (!zh && !en) return;
-          seen.add(id);
-          out.push({ id, zh, en });
+        (Array.isArray(arr) ? arr : []).forEach((x) => {
+          const name = clean(x, 16);
+          if (!name || name === '全部' || seen.has(name)) return;
+          seen.add(name);
+          out.push(name);
+          if (known && known.indexOf(name) === -1 && !RESERVED.has(name)) known.push(name);
         });
         return out;
       }
-
-      function normCards(arr, catIds) {
-        const allowed = new Set(BASE_TAG_IDS.concat(catIds));
+      function normCards(arr) {
         const out = [];
         const seen = new Set();
         (Array.isArray(arr) ? arr : []).slice(0, MAX_CARDS).forEach((c) => {
           if (!c || typeof c !== 'object') return;
           const title = clean(c.title, 40);
           const titleEn = clean(c.titleEn, 40);
-          const url = clean(c.url, 500);
           if (!title && !titleEn) return;
-          if (!validUrl(url)) return;
           let id = clean(c.id, 48);
-          if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || BUILTIN_IDS.has(id) || seen.has(id)) id = newId();
+          if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id) || seen.has(id)) id = newId();
           seen.add(id);
-          const tags = (Array.isArray(c.tags) ? c.tags : []).map((x) => clean(x, 24)).filter((x) => allowed.has(x));
+          const url = clean(c.url, 500);
           const color = /^#[0-9a-fA-F]{6}$/.test(clean(c.color, 7)) ? clean(c.color, 7) : '#a78bfa';
           out.push({
-            id, title, titleEn, url,
+            id, title, titleEn,
             desc: clean(c.desc, 120), descEn: clean(c.descEn, 120),
-            tags: tags.length ? tags : ['frequent'], color
+            url: url && validUrl(url) ? url : '',
+            type: c.type === 'internal' ? 'internal' : 'external',
+            status: c.status === 'pending' ? 'pending' : 'online',
+            color, icon: clean(c.icon, 400) || DEFAULT_ICON,
+            tags: normTags(c.tags, null)
           });
         });
         return out;
       }
-
-      // Hero 主标题与座右铭：字符串视为中英同值；{zh,en} 可分别配置，空串表示恢复默认
+      // 旧版 v4 配置迁移：categories 转用途标签，frequent 转「常访问」
+      function migrateLegacy(obj) {
+        const map = { frequent: FAV, tool: '开发', demo: '娱乐', notes: '学习', service: '办公' };
+        const tags = (DEFAULTS.tags || []).slice();
+        (Array.isArray(obj.categories) ? obj.categories : []).forEach((c) => {
+          const name = clean(c && (c.zh || c.en), 16);
+          if (name && !RESERVED.has(name) && tags.indexOf(name) === -1) tags.push(name);
+        });
+        const catMap = new Map((obj.categories || []).map((c) => [c.id, clean(c.zh || c.en, 16)]));
+        const cards = (Array.isArray(obj.cards) ? obj.cards : []).map((c) => {
+          const oldTags = (c && Array.isArray(c.tags)) ? c.tags : [];
+          const mapped = oldTags.map((x) => map[x] || catMap.get(x) || x);
+          return Object.assign({}, c, { tags: mapped });
+        });
+        return { tags: tags.slice(0, MAX_TAGS), cards };
+      }
+      function normalize(raw) {
+        const obj = Array.isArray(raw) ? { cards: raw } : (raw && typeof raw === 'object' ? raw : {});
+        let tags = [];
+        if (Array.isArray(obj.tags)) normTags(obj.tags, tags);
+        else if (obj.categories || obj.v && obj.v < 5) tags = migrateLegacy(obj).tags;
+        else tags = (DEFAULTS.tags || []).slice();
+        tags = tags.filter((x) => !RESERVED.has(x)).slice(0, MAX_TAGS);
+        let rawCards = obj.cards;
+        if (!Array.isArray(rawCards) && obj.v && obj.v < 5) rawCards = migrateLegacy(obj).cards;
+        const cards = normCards(rawCards);
+        // 卡片上出现但标签栏没有的标签补进标签栏，避免孤儿标签
+        cards.forEach((c) => c.tags.forEach((name) => {
+          if (!RESERVED.has(name) && tags.indexOf(name) === -1 && tags.length < MAX_TAGS) tags.push(name);
+        }));
+        return {
+          v: 5, heroTitle: normText(obj.heroTitle), motto: normText(obj.motto),
+          tags, cards
+        };
+      }
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          state = raw ? normalize(JSON.parse(raw)) : blankState();
+        } catch (e) { state = blankState(); }
+      }
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+        catch (e) { status(lang === 'en' ? 'Storage unavailable' : '本地存储不可用', true); return false; }
+      }
       function normText(v) {
         if (typeof v === 'string') { const s = clean(v, 80); return s ? { zh: s, en: s } : {}; }
         if (!v || typeof v !== 'object') return {};
-        const zh = clean(v.zh, 80);
-        const en = clean(v.en, 80);
+        const zh = clean(v.zh, 80), en = clean(v.en, 80);
         const out = {};
         if (zh) out.zh = zh;
         if (en) out.en = en;
@@ -1666,96 +1484,43 @@
         document.querySelector('#cf-motto-zh').value = state.motto.zh || '';
         document.querySelector('#cf-motto-en').value = state.motto.en || '';
       }
-
-      function normalize(raw) {
-        const obj = Array.isArray(raw) ? { cards: raw } : (raw && typeof raw === 'object' ? raw : {});
-        const categories = normCategories(obj.categories);
-        const cards = normCards(obj.cards, categories.map((c) => c.id));
-        return {
-          v: 4, heroTitle: normText(obj.heroTitle), motto: normText(obj.motto),
-          categories, cards
-        };
-      }
-
-      function load() {
-        try {
-          const raw = localStorage.getItem(KEY);
-          state = raw ? normalize(JSON.parse(raw)) : { v: 4, heroTitle: {}, motto: {}, categories: [], cards: [] };
-        } catch (e) { state = { v: 4, heroTitle: {}, motto: {}, categories: [], cards: [] }; }
-      }
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-        catch (e) { status(lang === 'en' ? 'Storage unavailable' : '本地存储不可用', true); return false; }
-      }
-      // 当前身份的卡片：仅用于弹窗内「复制为我的」，个人自有卡片优先，同链接不重复
-      function currentPersonaCards() {
-        const p = selectedPersona ? PERSONA_MAP.get(selectedPersona) : null;
-        if (!p) return [];
-        const owned = new Set(state.cards.map((c) => c.url.replace(/\/+$/, '')));
-        return personaCardsOf(p).filter((c) => !owned.has((c.url || '').replace(/\/+$/, '')));
-      }
-      function renderPersonaCardList() {
-        const cards = currentPersonaCards();
-        personaBox.hidden = !cards.length;
-        personaList.innerHTML = cards.map((c) => {
-          const title = lang === 'en' ? (c.titleEn || c.title) : c.title;
-          return `<div class="cf-item" data-pid="${escHtml(c.id)}">
-            <div class="cf-item-main"><strong>${escHtml(title)}</strong><small>${escHtml(c.url)}</small></div>
-            <div class="cf-item-actions"><button class="cf-mini" type="button" data-copy="${escHtml(c.id)}">${escHtml(t().custom.copy)}</button></div>
-          </div>`;
-        }).join('');
-      }
-      function tagExists(id) { return PERSONA_CATS.has(id) || state.categories.some((c) => c.id === id); }
-      function tagLabel(id) {
-        const c = PERSONA_CATS.get(id) || state.categories.find((x) => x.id === id);
-        return c ? (lang === 'en' ? (c.en || c.zh) : (c.zh || c.en)) : '';
-      }
       function projects() {
-        return state.cards.map((c) => {
-          const tagStr = c.tags.join(' ');
-          return {
-            id: c.id, custom: true, type: 'external', status: 'online',
-            title: c.title || c.titleEn, desc: c.desc || c.descEn,
-            en: { title: c.titleEn || c.title, desc: c.descEn || c.desc, tags: tagStr },
-            category: c.tags, tags: tagStr, url: c.url, color: c.color, icon: DEFAULT_ICON
-          };
-        });
+        return state.cards.map((c) => ({
+          id: c.id, custom: true, type: c.type, status: c.status,
+          title: c.title || c.titleEn, desc: c.desc || c.descEn,
+          en: { title: c.titleEn || c.title, desc: c.descEn || c.desc },
+          tags: c.tags, url: c.url, color: c.color, icon: c.icon
+        }));
       }
 
-      // 把自定义标签同步成主页筛选按钮
+      /* 标签栏固定顺序：全部 → 常访问 → 用途标签（state.tags 顺序） */
       function syncFilters() {
-        filtersBox.querySelectorAll('.filter.is-dynamic').forEach((el) => el.remove());
-        state.categories.forEach((c) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'filter is-dynamic';
-          btn.dataset.filter = c.id;
-          btn.dataset.dynamicLabel = c.id;
-          btn.textContent = tagLabel(c.id);
-          btn.setAttribute('aria-pressed', String(activeFilter === c.id));
-          filtersBox.append(btn);
-        });
+        const items = [['all', I18N[lang]['filter.all'], '']]
+          .concat([[FAV, I18N[lang]['filter.frequent'], ' is-fav']])
+          .concat(state.tags.map((name) => [name, name, ' is-dynamic']));
+        filtersBox.innerHTML = items.map(([id, label, cls]) =>
+          `<button class="filter${cls}" type="button" data-filter="${escHtml(id)}" aria-pressed="${activeFilter === id}">${escHtml(label)}</button>`
+        ).join('');
+        if (activeFilter !== 'all' && !items.some(([id]) => id === activeFilter)) activeFilter = 'all';
         syncFilterPressed();
       }
-      function ensureActiveFilter() {
-        if (!isValidTag(activeFilter)) { activeFilter = 'all'; syncFilterPressed(); }
+      function renderCatList() {
+        catListEl.innerHTML = state.tags.map((name, i) =>
+          `<div class="cf-tag-item" data-tag="${escHtml(name)}">` +
+            `<span class="cf-order">${i + 1}</span>` +
+            `<input type="text" value="${escHtml(name)}" maxlength="16" data-act="rename" aria-label="${escHtml(t().custom.tagRename)}">` +
+            `<button class="cf-mini" type="button" data-act="up" title="${escHtml(t().custom.tagUp)}" aria-label="${escHtml(t().custom.tagUp)}">↑</button>` +
+            `<button class="cf-mini" type="button" data-act="down" title="${escHtml(t().custom.tagDown)}" aria-label="${escHtml(t().custom.tagDown)}">↓</button>` +
+            `<button class="cf-mini is-danger" type="button" data-act="remove" title="${escHtml(t().custom.tagDelete)}" aria-label="${escHtml(t().custom.tagDelete)}">×</button>` +
+          `</div>`
+        ).join('');
       }
-
-      function setTab(name) {
-        document.querySelectorAll('.cf-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-        document.querySelector('#cf-panel-cards').hidden = name !== 'cards';
-        document.querySelector('#cf-panel-brand').hidden = name !== 'brand';
-        document.querySelector('#cf-panel-config').hidden = name !== 'config';
-        status(''); brandStatus.textContent = '';
-      }
-      function open() {
-        modal.hidden = false; document.body.style.overflow = 'hidden';
-        renderList(); renderPersonaCardList(); renderCatList(); fillBrandForm(); status('');
-      }
-      function close() { modal.hidden = true; document.body.style.overflow = ''; form.hidden = true; }
-
-      function escHtml(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function renderFormTags(selected) {
+        const sel = new Set(selected || []);
+        const all = [FAV].concat(state.tags);
+        tagsEl.innerHTML = all.map((name) =>
+          `<label class="cf-tag-check"><input type="checkbox" value="${escHtml(name)}"${sel.has(name) ? ' checked' : ''}><span>${escHtml(name)}</span></label>`
+        ).join('');
       }
       function renderList() {
         if (!state.cards.length) {
@@ -1766,27 +1531,13 @@
           const title = lang === 'en' ? (c.titleEn || c.title) : c.title;
           const desc = lang === 'en' ? (c.descEn || c.desc) : c.desc;
           return `<div class="cf-item" data-id="${escHtml(c.id)}">
-            <div class="cf-item-main"><strong>${escHtml(title)}</strong><small>${escHtml(desc || c.url)}</small></div>
+            <div class="cf-item-main"><strong>${escHtml(title)}</strong><small>${escHtml(desc || c.url || (c.tags || []).join(' · '))}</small></div>
             <div class="cf-item-actions">
               <button class="cf-mini" type="button" data-act="edit">${escHtml(t().custom.edit)}</button>
               <button class="cf-mini is-danger" type="button" data-act="delete">${escHtml(t().custom.delete)}</button>
             </div>
           </div>`;
         }).join('');
-      }
-      function renderCatList() {
-        catListEl.innerHTML = state.categories.map((c) =>
-          `<span class="cf-cat-chip">${escHtml(tagLabel(c.id))}<button type="button" data-cat="${escHtml(c.id)}" aria-label="×">×</button></span>`
-        ).join('');
-      }
-      function renderFormTags(selected) {
-        const sel = new Set(selected || ['frequent']);
-        const all = BASE_TAG_IDS.slice(1).map((id) => ({ id, label: t()['cat.' + id] || id }))
-          .concat(PRESET_CATS.map((c) => ({ id: c.id, label: tagLabel(c.id) })))
-          .concat(state.categories.map((c) => ({ id: c.id, label: tagLabel(c.id) })));
-        tagsEl.innerHTML = all.map((o) =>
-          `<label class="cf-tag-check"><input type="checkbox" value="${escHtml(o.id)}"${sel.has(o.id) ? ' checked' : ''}><span>${escHtml(o.label)}</span></label>`
-        ).join('');
       }
       function openForm(card) {
         editingId = card ? card.id : null;
@@ -1797,26 +1548,47 @@
         document.querySelector('#cf-desc-en').value = card ? card.descEn : '';
         document.querySelector('#cf-url').value = card ? card.url : '';
         document.querySelector('#cf-color').value = card ? card.color : '#a78bfa';
-        renderFormTags(card ? card.tags : ['frequent']);
+        document.querySelector('#cf-icon').value = card && card.icon !== DEFAULT_ICON ? card.icon : '';
+        renderFormTags(card ? card.tags : []);
         form.hidden = false;
         document.querySelector('#cf-title-zh').focus();
       }
+      function setTab(name) {
+        document.querySelectorAll('.cf-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+        document.querySelector('#cf-panel-cards').hidden = name !== 'cards';
+        document.querySelector('#cf-panel-brand').hidden = name !== 'brand';
+        document.querySelector('#cf-panel-config').hidden = name !== 'config';
+        status(''); brandStatus.textContent = '';
+      }
+      function open() {
+        modal.hidden = false; document.body.style.overflow = 'hidden';
+        renderList(); renderCatList(); fillBrandForm(); status('');
+      }
+      function close() { modal.hidden = true; document.body.style.overflow = ''; form.hidden = true; }
+
+      /* 爱心切换「常访问」：只更新对应卡片，不重建网格、不跳转 */
+      function toggleFavorite(id) {
+        const c = state.cards.find((x) => x.id === id);
+        if (!c) return;
+        const idx = c.tags.indexOf(FAV);
+        if (idx === -1) c.tags.push(FAV); else c.tags.splice(idx, 1);
+        save();
+        const el = grid.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+        if (el) {
+          el.dataset.tags = c.tags.join(' ');
+          const heart = el.querySelector('.heart');
+          const on = idx === -1;
+          heart.setAttribute('aria-pressed', String(on));
+          const label = I18N[lang][on ? 'heart.on' : 'heart.off'];
+          heart.title = label;
+          heart.setAttribute('aria-label', label);
+          const chips = el.querySelector('.card-tags');
+          if (chips) chips.innerHTML = c.tags.map((name) => `<span class="tag-chip">${escHtml(name)}</span>`).join('');
+        }
+        if (activeFilter === FAV || activeFilter === 'all') updateCards();
+      }
 
       // 事件绑定
-      personaList.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-copy]');
-        if (!btn) return;
-        const card = currentPersonaCards().find((c) => c.id === btn.dataset.copy);
-        if (!card) return;
-        if (state.cards.length >= MAX_CARDS) return status(lang === 'en' ? 'Card limit reached' : '卡片数量已达上限', true);
-        state.cards.push({
-          id: newId(), title: card.title, titleEn: card.titleEn,
-          desc: card.desc, descEn: card.descEn, url: card.url,
-          color: card.color, tags: card.tags.slice()
-        });
-        save(); renderList(); renderPersonaCardList(); render();
-        status(t().custom.copied);
-      });
       document.querySelector('#custom-open').addEventListener('click', open);
       document.querySelector('#cf-close').addEventListener('click', close);
       modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
@@ -1834,7 +1606,7 @@
         if (btn.dataset.act === 'edit') openForm(card);
         else if (btn.dataset.act === 'delete' && confirm(t().custom.confirmDelete)) {
           state.cards = state.cards.filter((c) => c.id !== id);
-          save(); ensureActiveFilter(); renderList(); syncFilters(); render();
+          save(); renderList(); render(); status(t().custom.cleared);
         }
       });
 
@@ -1846,22 +1618,79 @@
         if (!title && !titleEn) return status(t().custom.errName, true);
         if (!validUrl(url)) return status(t().custom.errUrl, true);
         const checked = [...tagsEl.querySelectorAll('input:checked')].map((i) => i.value);
+        const iconPath = clean(document.querySelector('#cf-icon').value, 400);
         const card = {
           id: editingId || newId(), title, titleEn, url,
           desc: clean(document.querySelector('#cf-desc-zh').value, 120),
           descEn: clean(document.querySelector('#cf-desc-en').value, 120),
           color: /^#[0-9a-fA-F]{6}$/.test(document.querySelector('#cf-color').value) ? document.querySelector('#cf-color').value : '#a78bfa',
-          tags: checked.length ? checked : ['frequent']
+          icon: iconPath || DEFAULT_ICON,
+          type: 'external', status: 'online',
+          tags: checked
         };
         if (state.cards.length >= MAX_CARDS && !editingId) return status(lang === 'en' ? 'Card limit reached' : '卡片数量已达上限', true);
         const idx = state.cards.findIndex((c) => c.id === card.id);
         if (idx === -1) state.cards.push(card); else state.cards[idx] = card;
-        save(); form.hidden = true; renderList(); syncFilters(); render(); status(t().custom.saved);
+        save(); form.hidden = true; renderList(); render(); status(t().custom.saved);
       });
 
-      // 品牌与文案：写入同一份配置 JSON，支持中英分别配置
-      const brandForm = document.querySelector('#cf-brand-form');
-      const brandStatus = document.querySelector('#cf-brand-status');
+      // 用途标签：新增 / 改名 / 排序 / 删除
+      function renameTag(oldName, raw) {
+        const next = clean(raw, 16);
+        if (!next || next === oldName || RESERVED.has(next) || state.tags.indexOf(next) !== -1) {
+          return renderCatList();
+        }
+        const idx = state.tags.indexOf(oldName);
+        if (idx === -1) return;
+        state.tags[idx] = next;
+        state.cards.forEach((c) => { c.tags = c.tags.map((x) => x === oldName ? next : x); });
+        if (activeFilter === oldName) {
+          activeFilter = next;
+          try { const u = new URL(location.href); u.searchParams.set('tag', next); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+        }
+        save(); syncFilters(); renderCatList(); renderList(); render();
+      }
+      document.querySelector('#cf-cat-add').addEventListener('click', () => {
+        const input = document.querySelector('#cf-cat-zh');
+        const name = clean(input.value, 16);
+        if (!name) return status(t().custom.errName, true);
+        if (RESERVED.has(name) || state.tags.indexOf(name) !== -1) return status(lang === 'en' ? 'Tag already exists' : '标签已存在', true);
+        if (state.tags.length >= MAX_TAGS) return status(lang === 'en' ? 'Tag limit reached' : '用途标签已达上限', true);
+        state.tags.push(name);
+        input.value = '';
+        save(); syncFilters(); renderCatList();
+        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+        status(t().custom.catAdded);
+      });
+      document.querySelector('#cf-cat-zh').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.querySelector('#cf-cat-add').click(); }
+      });
+      catListEl.addEventListener('change', (e) => {
+        const inp = e.target.closest('input[data-act="rename"]');
+        if (!inp) return;
+        renameTag(inp.closest('.cf-tag-item').dataset.tag, inp.value);
+      });
+      catListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const item = btn.closest('.cf-tag-item');
+        const name = item.dataset.tag;
+        const idx = state.tags.indexOf(name);
+        if (idx === -1) return;
+        const act = btn.dataset.act;
+        if (act === 'up' && idx > 0) { [state.tags[idx - 1], state.tags[idx]] = [state.tags[idx], state.tags[idx - 1]]; }
+        else if (act === 'down' && idx < state.tags.length - 1) { [state.tags[idx + 1], state.tags[idx]] = [state.tags[idx], state.tags[idx + 1]]; }
+        else if (act === 'remove') {
+          if (!confirm(t().custom.confirmTagDelete.replace('{name}', name))) return;
+          state.tags.splice(idx, 1);
+          state.cards.forEach((c) => { c.tags = c.tags.filter((x) => x !== name); });
+          if (activeFilter === name) activeFilter = 'all';
+        } else return;
+        save(); syncFilters(); renderCatList(); renderList(); render();
+        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+      });
+
+      // 文案设置
       brandForm.addEventListener('submit', (e) => {
         e.preventDefault();
         state.heroTitle = normText({ zh: document.querySelector('#cf-hero-zh').value, en: document.querySelector('#cf-hero-en').value });
@@ -1875,9 +1704,10 @@
         brandStatus.textContent = t().custom.brandSaved;
       });
 
+      // 导出 / 导入：完整携带 tags 顺序与每张卡片的 tags
       document.querySelector('#cf-export').addEventListener('click', () => {
         const payload = {
-          app: 'yufeng-home', v: 4, exportedAt: new Date().toISOString(),
+          app: 'yufeng-home', v: 5, exportedAt: new Date().toISOString(),
           heroTitle: {
             zh: (state.heroTitle && state.heroTitle.zh) || '⌈ {brand} ⌋ 的空间',
             en: (state.heroTitle && state.heroTitle.en) || "⌈ {brand} ⌋'s Space"
@@ -1886,11 +1716,12 @@
             zh: (state.motto && state.motto.zh) || I18N.zh['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n'),
             en: (state.motto && state.motto.en) || I18N.en['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n')
           },
-          persona: selectedPersona,
+          favorite: FAV,
+          tags: state.tags,
           note: lang === 'en'
-            ? 'Built-in sites and search are read-only; import restores the role and replaces personal cards/tags.'
-            : '内置站点与搜索入口为只读，导入会恢复身份选择并覆盖个人卡片与自定义标签。',
-          categories: state.categories, cards: state.cards
+            ? 'Cards and tag order are editable; tap the heart to toggle favorites.'
+            : '卡片与用途标签可自由编辑；点爱心切换「常访问」。',
+          cards: state.cards
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1905,11 +1736,8 @@
         const file = fileInput.files && fileInput.files[0];
         if (!file) return;
         try {
-          const parsed = JSON.parse(await file.text());
-          const importedPersona = parsed && (parsed.persona || (Array.isArray(parsed.personas) ? parsed.personas[0] : null));
-          if (importedPersona && PERSONA_MAP.has(importedPersona)) selectPersona(importedPersona);
-          state = normalize(parsed);
-          save(); applyBrand(); fillBrandForm(); ensureActiveFilter(); syncFilters(); renderList(); renderPersonaCardList(); renderCatList(); render();
+          state = normalize(JSON.parse(await file.text()));
+          save(); applyBrand(); fillBrandForm(); syncFilters(); renderList(); renderCatList(); render();
           status(t().custom.imported.replace('{n}', state.cards.length));
         } catch (err) { status(t().custom.errJson, true); }
         fileInput.value = '';
@@ -1918,43 +1746,16 @@
       document.querySelector('#cf-clear').addEventListener('click', () => {
         if (!confirm(t().custom.confirmClear)) return;
         state.cards = [];
-        save(); ensureActiveFilter(); renderList(); render(); status(t().custom.cleared);
-      });
-
-      document.querySelector('#cf-cat-add').addEventListener('click', () => {
-        if (state.categories.length >= MAX_CATS) return status(lang === 'en' ? 'Tag limit reached' : '自定义标签已达上限', true);
-        const zh = clean(document.querySelector('#cf-cat-zh').value, 20);
-        const en = clean(document.querySelector('#cf-cat-en').value, 24);
-        if (!zh && !en) return status(t().custom.errName, true);
-        let id = (en || zh).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20);
-        if (!id || !/^[a-z]/.test(id)) id = 'cat_' + Date.now().toString(36).slice(-5);
-        if (RESERVED_IDS.has(id) || BUILTIN_IDS.has(id) || PERSONA_CATS.has(id) || tagExists(id)) return status(lang === 'en' ? 'Tag already exists' : '标签已存在', true);
-        state.categories.push({ id, zh, en });
-        document.querySelector('#cf-cat-zh').value = '';
-        document.querySelector('#cf-cat-en').value = '';
-        save(); syncFilters(); renderCatList();
-        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
-        status(t().custom.catAdded);
-      });
-
-      catListEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-cat]');
-        if (!btn) return;
-        const id = btn.dataset.cat;
-        state.categories = state.categories.filter((c) => c.id !== id);
-        state.cards.forEach((c) => { c.tags = c.tags.filter((x) => x !== id); if (!c.tags.length) c.tags = ['frequent']; });
-        save(); ensureActiveFilter(); syncFilters(); renderCatList(); renderList(); render();
-        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+        save(); renderList(); render(); status(t().custom.cleared);
       });
 
       load();
       applyBrand();
       window.YFHome = {
-        projects, tagExists, tagLabel,
-        refreshPersonaBox: renderPersonaCardList,
+        projects, toggleFavorite,
         onLangChange: () => {
           applyBrand(); fillBrandForm();
-          syncFilters(); renderList(); renderPersonaCardList(); renderCatList();
+          syncFilters(); renderList(); renderCatList();
           if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
         }
       };

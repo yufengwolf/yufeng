@@ -5,7 +5,7 @@ import socket
 import sys
 import os
 
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 6600
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 6601
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 

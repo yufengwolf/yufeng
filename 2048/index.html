@@ -507,40 +507,61 @@
         }
         /* 手机端底部引流区（仅 <960px 显示，桌面端不出现） */
         .mobile-cta { display: none; }
-        /* <960px：仅保留原始棋盘 + 引流入口；主题与背景沿用当前配色，不提供主题切换 UI */
+        /* <960px：整页锁定不滚动，棋盘居中，底部引流按钮常驻可见 */
         @media (max-width: 959px) {
+            html, body { height: 100%; overflow: hidden; }
             body {
-                display: block;
-                padding-left: 0;
-                padding-top: clamp(56px, 13vh, 116px);
-                padding-bottom: 28px;
+                display: flex;
+                flex-direction: column;
+                height: 100dvh;
+                min-height: 0;
+                padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+                overflow: hidden;
             }
             .stage {
-                display: block;
+                display: flex;
+                flex-direction: column;
+                flex: 1 1 auto;
+                min-height: 0;
                 width: 100%;
                 max-width: none;
                 padding: 0;
             }
             .side-panel, .left-col, .help-card { display: none; }
             .center-col {
-                display: block;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                flex: 1 1 auto;
+                min-height: 0;
                 width: 100%;
                 max-width: 400px;
                 margin: 0 auto;
+                padding-bottom: 48px; /* 抵消棋盘标题占用，让方格本身在可用空间内垂直居中 */
+                box-sizing: border-box;
             }
             body .game-container {
+                width: 100%;
+                max-width: min(400px, calc(100dvh - 160px));
                 border-radius: 0;
                 box-shadow: none;
                 backdrop-filter: none;
             }
             body .game-grid {
+                margin-top: 14px;
                 backdrop-filter: none;
             }
             .mobile-cta {
-                display: block;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                flex: 0 0 auto;
+                width: 100%;
                 max-width: 400px;
-                margin: 24px auto 0;
-                padding: 22px 20px;
+                margin: 0 auto;
+                padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
                 box-sizing: border-box;
                 text-align: center;
                 font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -548,20 +569,19 @@
                 border-top: 1px solid var(--panel-border);
             }
             .mobile-cta-title {
-                font-size: 15px;
+                font-size: 14px;
                 font-weight: 700;
                 color: var(--panel-strong);
-                margin-bottom: 8px;
             }
             .mobile-cta-desc {
-                font-size: 12px;
-                line-height: 1.8;
+                font-size: 11px;
+                line-height: 1.5;
                 color: var(--panel-muted);
-                margin-bottom: 18px;
             }
             .mobile-cta-btn {
                 display: inline-block;
-                padding: 10px 26px;
+                margin-top: 4px;
+                padding: 9px 26px;
                 border: none;
                 border-radius: 999px;
                 background: var(--accent);
@@ -573,11 +593,7 @@
                 box-shadow: 0 6px 16px var(--shadow);
             }
             .mobile-cta-btn:active { filter: brightness(.9); }
-            .mobile-cta-hint {
-                margin-top: 10px;
-                font-size: 11px;
-                color: var(--panel-muted);
-            }
+            .mobile-cta-hint { display: none; }
         }
         /* 首次操作后引导跳转微信小游戏 */
         .wx-gate[hidden] { display: none; }
@@ -966,7 +982,7 @@
 
         <div class="mobile-cta">
             <div class="mobile-cta-title" data-i18n="mobile.ctaTitle">想玩完整版？去微信小游戏</div>
-            <div class="mobile-cta-desc" data-i18n-html="mobile.ctaDesc">网页版仅供随手试玩；撤销、成就、称号、排行榜等完整玩法<br>都在微信小游戏《极简4096》里</div>
+            <div class="mobile-cta-desc" data-i18n="mobile.ctaDesc">撤销 · 成就 · 称号 · 排行榜</div>
             <button class="mobile-cta-btn" id="mobile-qr-btn" type="button" data-i18n="mobile.ctaBtn">查看小程序码</button>
             <div class="mobile-cta-hint" data-i18n="mobile.ctaHint">点击可反复打开并长按保存二维码</div>
         </div>

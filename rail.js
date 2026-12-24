@@ -113,15 +113,16 @@
   var I18N = {
     zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
           home: 'yufeng', homeAria: '御风 yufeng · 数字生活工作台', intro: '探索数字生活', all: '全部站点',
-          groupAria: '按分类浏览' },
+          roles: '按身份找工具', groupAria: '按分类浏览' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
           home: 'yufeng', homeAria: 'yufeng · Digital Workbench', intro: 'Exploring digital life', all: 'All Sites',
-          groupAria: 'Browse by category' }
+          roles: 'Browse by role', groupAria: 'Browse by category' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
   var COLLAPSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l-6 6 6 6"></path><path d="M19 6l-6 6 6 6"></path></svg>';
   var MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>';
   var ALL_ICON = '<path d="M4 6.5h16M4 12h16M4 17.5h16"></path>';
+  var ROLE_ICON = '<circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 19.5c.8-3.2 3.3-5 6.5-5s5.7 1.8 6.5 5"></path>';
 
   function lang() {
     return /^en/i.test(document.documentElement.lang || '') ? 'en' : 'zh';
@@ -208,8 +209,13 @@
     var L = lang();
     var parts = [];
 
-    // 默认视图：全部站点（进主页，不带 tag）
-    parts.push('<a class="rail-all" data-base="' + HOME_URL + '" href="' + relayUrl(HOME_URL) + '" title="' + t('all') + '">' +
+    // 按身份找工具：进主页默认态（3 张身份大卡）
+    parts.push('<a class="rail-all rail-role" data-base="' + HOME_URL + '" href="' + relayUrl(HOME_URL) + '" title="' + t('roles') + '">' +
+      '<span class="rail-cat-icon">' + iconSvg(ROLE_ICON) + '</span>' +
+      '<span class="rail-label">' + t('roles') + '</span></a>');
+
+    // 全部站点：进主页默认态并展示内置全部站点（不带 persona）
+    parts.push('<a class="rail-all" data-base="' + HOME_URL + '?tag=all" href="' + relayUrl(HOME_URL + '?tag=all') + '" title="' + t('all') + '">' +
       '<span class="rail-cat-icon">' + iconSvg(ALL_ICON) + '</span>' +
       '<span class="rail-label">' + t('all') + '</span></a>');
 

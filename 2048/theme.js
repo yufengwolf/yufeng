@@ -5,11 +5,6 @@
 (function () {
     'use strict';
 
-    if (!window.YF2048IsDesktop) {
-        window.YF2048Theme = { apply: function () {}, getCurrent: function () { return null; } };
-        return;
-    }
-
     var STORAGE_KEY = 'yf2048.theme';
     var I18n = window.YF2048I18n;
 

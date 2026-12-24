@@ -507,11 +507,10 @@
         }
         /* 手机端底部引流区（仅 <960px 显示，桌面端不出现） */
         .mobile-cta { display: none; }
-        /* <960px：仅保留原始棋盘 + 引流入口，玩家档案 / 排行榜 / 后续桌面功能一律不显示 */
+        /* <960px：仅保留原始棋盘 + 引流入口；主题与背景沿用当前配色，不提供主题切换 UI */
         @media (max-width: 959px) {
             body {
                 display: block;
-                background: rgb(252, 244, 233) !important;
                 padding-left: 0;
                 padding-top: clamp(56px, 13vh, 116px);
                 padding-bottom: 28px;
@@ -532,11 +531,9 @@
             body .game-container {
                 border-radius: 0;
                 box-shadow: none;
-                background-color: #fcf4e9;
                 backdrop-filter: none;
             }
             body .game-grid {
-                background-color: #bbada0;
                 backdrop-filter: none;
             }
             .mobile-cta {
@@ -547,19 +544,19 @@
                 box-sizing: border-box;
                 text-align: center;
                 font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-                color: #8a6c44;
-                border-top: 1px solid rgba(168, 141, 102, .22);
+                color: var(--panel-muted);
+                border-top: 1px solid var(--panel-border);
             }
             .mobile-cta-title {
                 font-size: 15px;
                 font-weight: 700;
-                color: #634c2f;
+                color: var(--panel-strong);
                 margin-bottom: 8px;
             }
             .mobile-cta-desc {
                 font-size: 12px;
                 line-height: 1.8;
-                color: #9a8362;
+                color: var(--panel-muted);
                 margin-bottom: 18px;
             }
             .mobile-cta-btn {
@@ -567,19 +564,19 @@
                 padding: 10px 26px;
                 border: none;
                 border-radius: 999px;
-                background: #b99263;
-                color: #fffaf0;
+                background: var(--accent);
+                color: var(--score-text);
                 font-size: 14px;
                 font-weight: 600;
                 letter-spacing: .03em;
                 cursor: pointer;
-                box-shadow: 0 6px 16px rgba(120, 88, 48, .18);
+                box-shadow: 0 6px 16px var(--shadow);
             }
-            .mobile-cta-btn:active { background: #a88052; }
+            .mobile-cta-btn:active { filter: brightness(.9); }
             .mobile-cta-hint {
                 margin-top: 10px;
                 font-size: 11px;
-                color: #b09a7a;
+                color: var(--panel-muted);
             }
         }
         /* 首次操作后引导跳转微信小游戏 */

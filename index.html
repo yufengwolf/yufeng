@@ -1024,8 +1024,9 @@
       const isFav = (p.tags || []).indexOf(FAVORITE) !== -1;
       const heart = `<button class="heart" type="button" data-heart="${esc(p.id)}" aria-pressed="${isFav}" title="${esc(t[isFav ? 'heart.on' : 'heart.off'])}" aria-label="${esc(t[isFav ? 'heart.on' : 'heart.off'])}">${HEART_SVG}</button>`;
       const inner = `<h3>${title}</h3><p>${desc}</p>`;
+      const isExternal = p.type === 'external' || /^(https?:)?\/\//i.test(p.url);
       const link = p.url
-        ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${p.custom || p.type === 'external' ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
+        ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${isExternal ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
         : `<div class="card-link">${inner}</div>`;
       return `<article class="card reveal${p.custom ? ' is-custom' : ''}" data-id="${esc(p.id)}" data-tags="${esc(JSON.stringify(p.tags || []))}" data-search="${search}">${link}${heart}</article>`;
     }
@@ -1298,7 +1299,10 @@
         };
       }
       const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
-      const validUrl = (u) => /^https?:\/\//i.test(u) && (() => { try { new URL(u); return true; } catch (e) { return false; } })();
+      // 允许 https 外链与站内相对路径（./、../、/），拒绝 javascript: 与协议相对 //
+      const validUrl = (u) => /^(https?:\/\/|\.?\.?\/)/i.test(u) && !/^\/\//.test(u) && (() => {
+        try { new URL(u, location.origin); return true; } catch (e) { return false; }
+      })();
       const newId = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const t = () => {
         const d = I18N[lang];
@@ -1393,6 +1397,11 @@
           // 修复 v5 初次迁移丢失内置卡片：有自定义卡片但一个内置卡片都没有时补回默认池
           if (obj.v === 5 && cards.length && !cards.some((c) => /^own_/.test(c.id))) cards = withDefaults(cards);
         }
+        // 修复旧版把站内相对路径清空的内置卡片（如 own_2048 的 ./2048/index.html）
+        const defaultById = new Map((DEFAULTS.cards || []).map((c) => [c.id, c]));
+        cards.forEach((c) => {
+          if (!c.url && defaultById.has(c.id)) c.url = defaultById.get(c.id).url || '';
+        });
         // 卡片上出现但标签栏没有的标签补进标签栏，避免孤儿标签
         cards.forEach((c) => c.tags.forEach((name) => {
           if (!RESERVED.has(name) && tags.indexOf(name) === -1 && tags.length < MAX_TAGS) tags.push(name);

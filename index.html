@@ -240,11 +240,6 @@
     .theme-toggle:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-1px); }
     .theme-toggle svg { width: 17px; height: 17px; }
     .lang-toggle { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; }
-    .custom-btn.is-primary {
-      border-color: transparent; background: var(--grad); color: var(--on-grad);
-      font-weight: 700; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 32%, transparent);
-    }
-    .custom-btn.is-primary:hover { color: var(--on-grad); filter: brightness(1.06); background: var(--grad); }
     .theme-picker { position: relative; }
     .theme-menu {
       position: absolute; top: calc(100% + 10px); right: 0; z-index: 35;
@@ -613,10 +608,6 @@
         <a href="#about" data-i18n="nav.about">关于</a>
       </div>
       <span class="clock" id="clock" aria-label="当前时间" data-i18n-aria="clock.aria"></span>
-      <button class="custom-btn is-primary" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-        <span data-i18n="custom.manage">布置空间</span>
-      </button>
       <button class="theme-toggle lang-toggle" id="lang-toggle" type="button" aria-label="切换到英文">EN</button>
       <div class="theme-picker" id="theme-picker">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="选择配色主题" aria-haspopup="menu" aria-expanded="false" data-i18n-aria="theme.aria">
@@ -673,6 +664,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
             <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索站点" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
           </label>
+          <button class="custom-btn" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            <span data-i18n="custom.manage">布置空间</span>
+          </button>
         </div>
       </div>
 
@@ -1089,7 +1084,7 @@
       const link = p.url
         ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${p.custom || p.type === 'external' ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
         : `<div class="card-link">${inner}</div>`;
-      return `<article class="card reveal${p.custom ? ' is-custom' : ''}" data-id="${esc(p.id)}" data-tags="${esc((p.tags || []).join(' '))}" data-search="${search}">${link}${heart}</article>`;
+      return `<article class="card reveal${p.custom ? ' is-custom' : ''}" data-id="${esc(p.id)}" data-tags="${esc(JSON.stringify(p.tags || []))}" data-search="${search}">${link}${heart}</article>`;
     }
 
     const grid = document.querySelector('#site-grid');
@@ -1116,7 +1111,10 @@
       const cards = [...grid.querySelectorAll('.card')];
       let visible = 0;
       cards.forEach((card) => {
-        const cardTags = (card.dataset.tags || '').split(' ').filter(Boolean);
+        let cardTags = [];
+        try { cardTags = JSON.parse(card.dataset.tags || '[]'); }
+        catch (e) { cardTags = (card.dataset.tags || '').split(' ').filter(Boolean); }
+        // 「全部」永远显示所有卡片，不论标签是否存在；「常访问」即爱心筛选
         const matchTag = activeFilter === 'all' || cardTags.indexOf(activeFilter) !== -1;
         const matchSearch = !query || card.dataset.search.includes(query);
         const show = matchTag && matchSearch;
@@ -1351,7 +1349,7 @@
 
       function blankState() {
         return {
-          v: 5, heroTitle: {}, motto: {},
+          v: 6, heroTitle: {}, motto: {},
           tags: (DEFAULTS.tags || []).slice(),
           cards: (DEFAULTS.cards || []).map((c) => Object.assign({}, c, { tags: (c.tags || []).slice() }))
         };
@@ -1425,22 +1423,39 @@
         });
         return { tags: tags.slice(0, MAX_TAGS), cards };
       }
+      function withDefaults(custom) {
+        const base = (DEFAULTS.cards || []).map((c) => Object.assign({}, c, { tags: (c.tags || []).slice() }));
+        const seenIds = new Set(base.map((c) => c.id));
+        return base.concat(custom.filter((c) => {
+          if (seenIds.has(c.id)) return false;
+          seenIds.add(c.id);
+          return true;
+        }));
+      }
       function normalize(raw) {
         const obj = Array.isArray(raw) ? { cards: raw } : (raw && typeof raw === 'object' ? raw : {});
+        // 旧版配置只存自定义卡片，内置站点是固定渲染的；迁移时必须并回默认卡片池
+        const legacy = !Array.isArray(obj.tags) && Boolean(obj.categories || (obj.v && obj.v < 5));
+        const migrated = legacy ? migrateLegacy(obj) : null;
         let tags = [];
         if (Array.isArray(obj.tags)) normTags(obj.tags, tags);
-        else if (obj.categories || obj.v && obj.v < 5) tags = migrateLegacy(obj).tags;
+        else if (migrated) tags = migrated.tags;
         else tags = (DEFAULTS.tags || []).slice();
         tags = tags.filter((x) => !RESERVED.has(x)).slice(0, MAX_TAGS);
-        let rawCards = obj.cards;
-        if (!Array.isArray(rawCards) && obj.v && obj.v < 5) rawCards = migrateLegacy(obj).cards;
-        const cards = normCards(rawCards);
+        let cards;
+        if (legacy) {
+          cards = withDefaults(normCards(migrated.cards));
+        } else {
+          cards = normCards(obj.cards);
+          // 修复 v5 初次迁移丢失内置卡片：有自定义卡片但一个内置卡片都没有时补回默认池
+          if (obj.v === 5 && cards.length && !cards.some((c) => /^own_/.test(c.id))) cards = withDefaults(cards);
+        }
         // 卡片上出现但标签栏没有的标签补进标签栏，避免孤儿标签
         cards.forEach((c) => c.tags.forEach((name) => {
           if (!RESERVED.has(name) && tags.indexOf(name) === -1 && tags.length < MAX_TAGS) tags.push(name);
         }));
         return {
-          v: 5, heroTitle: normText(obj.heroTitle), motto: normText(obj.motto),
+          v: 6, heroTitle: normText(obj.heroTitle), motto: normText(obj.motto),
           tags, cards
         };
       }
@@ -1575,7 +1590,7 @@
         save();
         const el = grid.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
         if (el) {
-          el.dataset.tags = c.tags.join(' ');
+          el.dataset.tags = JSON.stringify(c.tags);
           const heart = el.querySelector('.heart');
           const on = idx === -1;
           heart.setAttribute('aria-pressed', String(on));
@@ -1707,7 +1722,7 @@
       // 导出 / 导入：完整携带 tags 顺序与每张卡片的 tags
       document.querySelector('#cf-export').addEventListener('click', () => {
         const payload = {
-          app: 'yufeng-home', v: 5, exportedAt: new Date().toISOString(),
+          app: 'yufeng-home', v: 6, exportedAt: new Date().toISOString(),
           heroTitle: {
             zh: (state.heroTitle && state.heroTitle.zh) || '⌈ {brand} ⌋ 的空间',
             en: (state.heroTitle && state.heroTitle.en) || "⌈ {brand} ⌋'s Space"

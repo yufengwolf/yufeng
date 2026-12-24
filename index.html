@@ -1400,6 +1400,11 @@
         cards.forEach((c) => {
           if (!c.url && defaultById.has(c.id)) c.url = defaultById.get(c.id).url || '';
         });
+        // 新增自研站点（如 own_certificate）自动补进已有配置，避免老用户看不到新入口
+        if (!cards.some((c) => c.id === 'own_certificate') && defaultById.has('own_certificate') && cards.length < MAX_CARDS) {
+          const d = defaultById.get('own_certificate');
+          cards.push(Object.assign({}, d, { tags: (d.tags || []).slice() }));
+        }
         // 卡片上出现但标签栏没有的标签补进标签栏，避免孤儿标签
         cards.forEach((c) => c.tags.forEach((name) => {
           if (!RESERVED.has(name) && tags.indexOf(name) === -1 && tags.length < MAX_TAGS) tags.push(name);

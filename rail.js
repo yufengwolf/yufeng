@@ -75,6 +75,11 @@
       descZh: '经典数字合成小游戏，滑动合并方块，挑战 2048', descEn: 'Classic tile-merging puzzle — slide, combine and reach 2048',
       icon: '<rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect>' },
 
+    { id: 'certificate', zh: '荣誉证书生成器', en: 'Certificate Maker', url: './certificate/index.html',
+      type: 'internal', status: 'online', tags: ['办公'], color: '#8FB4DC',
+      descZh: '输入文字实时生成荣誉证书，支持 PNG / PDF 导出与一键打印', descEn: 'Type your text to make a certificate — PNG / PDF export and one-click print',
+      icon: '<rect x="4" y="3.5" width="16" height="17" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
+
     { id: 'companion-survey', zh: '情侣关系健康度测评', en: 'Relationship Check', url: 'https://romantic-survey.pages.dev/',
       type: 'external', status: 'online', tags: ['娱乐'], color: '#F29EBE',
       descZh: '25 道题、5 个维度，各自作答后看看你们的默契差在哪', descEn: '25 questions, 5 dimensions — answer separately and see where you two differ',

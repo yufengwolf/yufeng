@@ -1531,20 +1531,24 @@
     })
 
     // 兼容触摸屏：仅接管游戏卡片手势，避免页面滚动 / 下拉刷新被触发
+    // 结算浮层内的按钮不拦截事件，否则 preventDefault 会吞掉「新开一局」的 click
     const stageEl = document.querySelector('.game-container');
+    const inGameOverPane = (ev) => !!(ev.target && ev.target.closest && ev.target.closest('.game-grid-pane'));
     let touchStartX = null
     let touchStartY = null
     stageEl.addEventListener("touchstart", (ev) => {
-        if (ev.touches.length !== 1) return;
+        if (ev.touches.length !== 1 || inGameOverPane(ev)) return;
         ev.preventDefault();
         let { clientX, clientY } = ev.changedTouches[0]
         touchStartX = clientX;
         touchStartY = clientY;
     }, { passive: false })
     stageEl.addEventListener("touchmove", (ev) => {
+        if (inGameOverPane(ev)) return;
         ev.preventDefault();
     }, { passive: false })
     stageEl.addEventListener("touchend", (ev) => {
+        if (inGameOverPane(ev)) return;
         ev.preventDefault();
         if (touchStartX === null || touchStartY === null) return;
         let { clientX, clientY } = ev.changedTouches[0]

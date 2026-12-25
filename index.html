@@ -402,6 +402,36 @@
     .heart[aria-pressed="true"] { color: var(--accent); }
     .heart[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
     .empty { grid-column: 1 / -1; padding: 44px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius); }
+    /* 卡片操作卡与卡片管理模式 */
+    .card.is-action { justify-content: center; align-items: flex-start; border-style: dashed; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); cursor: pointer; }
+    .card.is-action:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface-hover)); }
+    .card.is-action .card-link { padding: 15px 16px; min-height: 96px; }
+    .card.is-action h3 { color: var(--accent); font-size: 1rem; }
+    .card.is-action p { color: var(--muted); }
+    .card.is-editable { cursor: pointer; }
+    .card.is-editable .card-link { pointer-events: none; }
+    .card.is-editable .heart { display: none; }
+    .card.is-editable:hover { transform: none; border-color: var(--accent); }
+    .card.is-editable.is-dragging { opacity: .4; }
+    .card.is-editable.is-drag-over { outline: 2px dashed var(--accent); outline-offset: -3px; }
+    .card-edit-hint {
+      position: absolute; top: 10px; right: 10px; z-index: 4;
+      padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+      border-radius: 7px; background: var(--surface-hover); color: var(--accent);
+      font-size: .7rem; font-weight: 600; cursor: pointer;
+    }
+    .card.is-builtin .card-edit-hint { color: var(--muted); border-color: var(--border); }
+    .cf-form-actions { justify-content: space-between; }
+    .cf-form-actions .cf-right { display: flex; gap: 8px; margin-left: auto; }
+    .home-toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 95; max-width: 340px;
+      padding: 10px 16px; border: 1px solid var(--border-strong); border-radius: 10px;
+      background: var(--surface-hover); color: var(--accent); box-shadow: var(--shadow);
+      font-size: .8rem; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    }
+    .home-toast.is-show { opacity: 1; transform: none; }
+    .home-toast.is-err { color: #ff7b7b; }
+    .filter-tag-input { height: 35px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--text); font-family: inherit; font-size: .8rem; outline: 0; }
 
     /* 工具栏：搜索 + 布置空间入口 */
     .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -415,6 +445,13 @@
     .custom-btn svg { width: 15px; height: 15px; flex: none; }
     .filter.is-dynamic { border-style: dashed; }
     .filter.is-fav { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+    .filter.is-action { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent); }
+    .filter.is-action[aria-pressed="true"] { border-color: transparent; }
+    .filter.is-draggable { cursor: grab; }
+    .filter.is-draggable:active { cursor: grabbing; }
+    .filter.is-dragging { opacity: .4; }
+    .filter .tag-del { margin-left: 6px; padding: 0 3px; border: 0; background: transparent; color: var(--muted); font-size: .9rem; line-height: 1; cursor: pointer; }
+    .filter .tag-del:hover { color: #ff7b7b; }
 
     /* 自定义主页管理弹窗 */
     .cf-modal {
@@ -635,7 +672,7 @@
           </label>
           <button class="custom-btn" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            <span data-i18n="custom.manage">布置空间</span>
+            <span data-i18n="custom.manage">管理标签</span>
           </button>
         </div>
       </div>
@@ -693,7 +730,7 @@
         <button class="cf-close" id="cf-close" type="button" aria-label="关闭" data-i18n-aria="custom.close">×</button>
       </div>
       <div class="cf-tabs" role="tablist">
-        <button class="cf-tab" id="cf-tab-cards" type="button" role="tab" aria-selected="true" data-tab="cards" data-i18n="custom.tabCards">我的卡片</button>
+        <button class="cf-tab" id="cf-tab-cards" type="button" role="tab" aria-selected="true" data-tab="cards" data-i18n="custom.tabCards">标签管理</button>
         <button class="cf-tab" id="cf-tab-brand" type="button" role="tab" aria-selected="false" data-tab="brand" data-i18n="custom.tabBrand">文案设置</button>
         <button class="cf-tab" id="cf-tab-config" type="button" role="tab" aria-selected="false" data-tab="config" data-i18n="custom.tabConfig">导入 / 导出</button>
       </div>
@@ -707,26 +744,6 @@
           </div>
           <div class="cf-tag-list" id="cf-cat-list"></div>
         </div>
-        <button class="cf-primary" id="cf-add" type="button" data-i18n="custom.add" style="margin-top:16px">+ 添加卡片</button>
-        <div class="cf-list" id="cf-list"></div>
-        <form class="cf-form" id="cf-form" hidden>
-          <h3 id="cf-form-title" data-i18n="custom.formTitle">卡片信息</h3>
-          <div class="cf-grid2">
-            <div class="cf-field"><label for="cf-title-zh" data-i18n="custom.nameZh">名称（中文）</label><input id="cf-title-zh" type="text" maxlength="40" autocomplete="off"></div>
-            <div class="cf-field"><label for="cf-title-en" data-i18n="custom.nameEn">名称（英文）</label><input id="cf-title-en" type="text" maxlength="40" autocomplete="off"></div>
-          </div>
-          <div class="cf-grid2">
-            <div class="cf-field"><label for="cf-desc-zh" data-i18n="custom.descZh">描述（中文）</label><input id="cf-desc-zh" type="text" maxlength="120" autocomplete="off"></div>
-            <div class="cf-field"><label for="cf-desc-en" data-i18n="custom.descEn">描述（英文）</label><input id="cf-desc-en" type="text" maxlength="120" autocomplete="off"></div>
-          </div>
-          <div class="cf-field"><label for="cf-url" data-i18n="custom.url">链接（https://...）</label><input id="cf-url" type="url" maxlength="500" placeholder="https://example.com" autocomplete="off"></div>
-          <div class="cf-field"><label data-i18n="custom.tags">标签（可多选）</label><div class="cf-tags" id="cf-tags"></div></div>
-          <div class="cf-field"><label for="cf-color" data-i18n="custom.color">卡片背景色（半透明）</label><input id="cf-color" type="color" value="#a78bfa"></div>
-          <div class="cf-form-actions">
-            <button class="cf-mini" id="cf-cancel" type="button" data-i18n="custom.cancel">取消</button>
-            <button class="cf-primary" type="submit" data-i18n="custom.save">保存</button>
-          </div>
-        </form>
       </div>
       <div class="cf-body" id="cf-panel-brand" role="tabpanel" hidden>
         <form class="cf-form" id="cf-brand-form" style="margin-top:0;padding-top:0;border-top:0">
@@ -754,6 +771,42 @@
         </div>
         <p class="cf-hint" data-i18n="custom.importHint">导入会恢复主标题与座右铭、覆盖当前个人卡片；内置站点与搜索入口不受影响。导出文件可直接发给别人改造自己的主页。</p>
         <div class="cf-status" id="cf-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片新增 / 编辑独立弹窗 -->
+  <div class="cf-modal" id="card-modal" hidden>
+    <div class="cf-dialog" role="dialog" aria-modal="true" aria-labelledby="cf-form-title">
+      <div class="cf-head">
+        <div>
+          <h2 id="cf-form-title" data-i18n="custom.formTitle">卡片信息</h2>
+          <p data-i18n="custom.formSub">填写后保存即刻生效；内置卡片只读。</p>
+        </div>
+        <button class="cf-close" id="card-close" type="button" aria-label="关闭" data-i18n-aria="custom.close">×</button>
+      </div>
+      <div class="cf-body">
+        <form class="cf-form" id="cf-form" style="margin-top:0;padding-top:0;border-top:0">
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-title-zh" data-i18n="custom.nameZh">名称（中文）</label><input id="cf-title-zh" type="text" maxlength="40" autocomplete="off"></div>
+            <div class="cf-field"><label for="cf-title-en" data-i18n="custom.nameEn">名称（英文）</label><input id="cf-title-en" type="text" maxlength="40" autocomplete="off"></div>
+          </div>
+          <div class="cf-grid2">
+            <div class="cf-field"><label for="cf-desc-zh" data-i18n="custom.descZh">描述（中文）</label><input id="cf-desc-zh" type="text" maxlength="120" autocomplete="off"></div>
+            <div class="cf-field"><label for="cf-desc-en" data-i18n="custom.descEn">描述（英文）</label><input id="cf-desc-en" type="text" maxlength="120" autocomplete="off"></div>
+          </div>
+          <div class="cf-field"><label for="cf-url" data-i18n="custom.url">链接（https://...）</label><input id="cf-url" type="url" maxlength="500" placeholder="https://example.com" autocomplete="off"></div>
+          <div class="cf-field"><label data-i18n="custom.tags">标签（可多选）</label><div class="cf-tags" id="cf-tags"></div></div>
+          <div class="cf-field"><label for="cf-color" data-i18n="custom.color">卡片背景色（半透明）</label><input id="cf-color" type="color" value="#a78bfa"></div>
+          <div class="cf-form-actions">
+            <button class="cf-mini is-danger" id="cf-delete" type="button" hidden data-i18n="custom.delete">删除</button>
+            <div class="cf-right">
+              <button class="cf-mini" id="cf-cancel" type="button" data-i18n="custom.cancel">取消</button>
+              <button class="cf-primary" type="submit" data-i18n="custom.save">保存</button>
+            </div>
+          </div>
+          <div class="cf-status" id="card-status"></div>
+        </form>
       </div>
     </div>
   </div>
@@ -804,11 +857,11 @@
         'search.placeholder': '搜索站点、关键词...',
         'search.aria': '搜索站点',
         'empty': '没有找到匹配的站点。',
-        'custom.manage': '布置空间',
-        'custom.aria': '管理自定义卡片与配置',
-        'custom.title': '布置你的空间',
-        'custom.modalSub': '所有卡片与用途标签都存本地，点爱心可标记常访问；导出 JSON 即可分享或备份。',
-        'custom.tabCards': '卡片与标签',
+        'custom.manage': '管理标签',
+        'custom.aria': '管理标签与主页配置',
+        'custom.title': '管理标签',
+        'custom.modalSub': '用途标签可增删改排序；卡片增删在页面卡片末尾完成；导出 JSON 即可备份或分享。',
+        'custom.tabCards': '标签管理',
         'custom.tabBrand': '文案设置',
         'custom.tabConfig': '导入 / 导出',
         'custom.titleZh': '主标题（中文）',
@@ -820,8 +873,19 @@
         'custom.brandSave': '保存文案',
         'custom.brandSaved': '文案已保存',
         'custom.close': '关闭',
-        'custom.add': '+ 添加卡片',
+        'custom.add': '+自定义',
+        'custom.addSub': '新建一张卡片，自动带上当前标签',
+        'custom.cardManage': '+管理卡片',
+        'custom.cardManageSub': '编辑、删除或拖动排序',
+        'custom.cardManageDone': '完成管理',
+        'custom.tagAddInline': '+标签',
+        'custom.tagManageInline': '+管理',
+        'custom.tagManageDone': '完成',
+        'custom.tagArchived': '标签已删除，{n} 张卡片已归档到「其他」',
+        'custom.builtinReadonly': '内置卡片不可修改或删除',
         'custom.formTitle': '卡片信息',
+        'custom.formAdd': '新增卡片',
+        'custom.formSub': '填写后保存即刻生效；内置卡片只读。',
         'custom.nameZh': '名称（中文）',
         'custom.nameEn': '名称（英文）',
         'custom.descZh': '描述（中文）',
@@ -841,11 +905,11 @@
         'custom.tagUp': '上移',
         'custom.tagDown': '下移',
         'custom.tagDelete': '删除标签',
-        'custom.confirmTagDelete': '确定删除标签「{name}」？卡片上的该标签也会一并移除。',
+        'custom.confirmTagDelete': '确定删除标签「{name}」？卡片将自动归档到「其他」。',
         'custom.export': '导出配置 JSON',
         'custom.import': '导入配置 JSON',
         'custom.importHint': '导入会恢复主标题、座右铭、用途标签、标签顺序与全部卡片（含常访问标记）。导出文件可直接发给别人改造自己的主页。',
-        'custom.reset': '清空全部卡片',
+        'custom.reset': '清空自定义卡片',
         'custom.catZh': '新标签名称',
         'custom.saved': '已保存',
         'custom.exported': '配置已下载',
@@ -856,7 +920,7 @@
         'custom.errUrl': '请填写有效的 http(s) 链接',
         'custom.errJson': '配置文件格式不正确',
         'custom.confirmDelete': '确定删除这张卡片？',
-        'custom.confirmClear': '确定清空所有卡片？搜索入口与主题设置不受影响。',
+        'custom.confirmClear': '确定清空所有自定义卡片？内置卡片保留。',
         'about.title': '关于',
         'about.heading': '把日常要用的东西，慢慢收拢成一处顺手的空间。',
         'about.p1': '这里放着我常用的工具、喜欢的演示与零散记录，也从日常的小需求里慢慢长出新的页面。可以按自己的习惯挑选、增删，让它越用越顺手。',
@@ -909,11 +973,11 @@
         'search.placeholder': 'Search sites, keywords...',
         'search.aria': 'Search sites',
         'empty': 'No matching sites found.',
-        'custom.manage': 'Customize',
-        'custom.aria': 'Manage custom cards and config',
-        'custom.title': 'Make It Yours',
-        'custom.modalSub': 'All cards and tags live in your browser. Tap the heart to mark favorites, or export JSON to share.',
-        'custom.tabCards': 'Cards & Tags',
+        'custom.manage': 'Manage Tags',
+        'custom.aria': 'Manage tags and home config',
+        'custom.title': 'Manage Tags',
+        'custom.modalSub': 'Manage tags here; add and edit cards at the end of the grid. Export JSON to back up or share.',
+        'custom.tabCards': 'Tags',
         'custom.tabBrand': 'Copy & Motto',
         'custom.tabConfig': 'Import / Export',
         'custom.titleZh': 'Hero title (Chinese)',
@@ -925,8 +989,19 @@
         'custom.brandSave': 'Save copy',
         'custom.brandSaved': 'Copy saved',
         'custom.close': 'Close',
-        'custom.add': '+ Add Card',
+        'custom.add': '+ Custom',
+        'custom.addSub': 'Create a card in the current tag',
+        'custom.cardManage': '+ Manage Cards',
+        'custom.cardManageSub': 'Edit, delete or drag to reorder',
+        'custom.cardManageDone': 'Done',
+        'custom.tagAddInline': '+ Tag',
+        'custom.tagManageInline': '+ Manage',
+        'custom.tagManageDone': 'Done',
+        'custom.tagArchived': 'Tag deleted; {n} cards archived to "Other"',
+        'custom.builtinReadonly': 'Built-in cards cannot be edited or deleted',
         'custom.formTitle': 'Card details',
+        'custom.formAdd': 'New card',
+        'custom.formSub': 'Changes apply on save. Built-in cards are read-only.',
         'custom.nameZh': 'Name (Chinese)',
         'custom.nameEn': 'Name (English)',
         'custom.descZh': 'Description (Chinese)',
@@ -946,11 +1021,11 @@
         'custom.tagUp': 'Move up',
         'custom.tagDown': 'Move down',
         'custom.tagDelete': 'Delete tag',
-        'custom.confirmTagDelete': 'Delete tag "{name}"? It will also be removed from all cards.',
+        'custom.confirmTagDelete': 'Delete tag "{name}"? Cards will be archived to "Other".',
         'custom.export': 'Export config JSON',
         'custom.import': 'Import config JSON',
         'custom.importHint': 'Import restores hero title, motto, tag order and all cards (including favorite marks). Share the exported file so others can adapt it.',
-        'custom.reset': 'Clear all cards',
+        'custom.reset': 'Clear custom cards',
         'custom.catZh': 'New tag name',
         'custom.saved': 'Saved',
         'custom.exported': 'Config downloaded',
@@ -1013,7 +1088,7 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function cardHTML(p) {
+    function cardHTML(p, manage) {
       const t = I18N[lang];
       const title = esc(lang === 'en' ? (p.en.title || p.title) : p.title);
       const desc = esc(lang === 'en' ? (p.en.desc || p.desc) : p.desc);
@@ -1026,7 +1101,12 @@
         ? `<a class="card-link" href="${esc(p.url)}" data-url="${esc(p.url)}"${isExternal ? ' data-external="1"' : ''} target="_blank" rel="noopener noreferrer" aria-label="${title}">${inner}</a>`
         : `<div class="card-link">${inner}</div>`;
       const cardColor = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#a78bfa';
-      return `<article class="card reveal${p.custom ? ' is-custom' : ''}" style="--card-color:${cardColor}" data-id="${esc(p.id)}" data-tags="${esc(JSON.stringify(p.tags || []))}" data-search="${search}">${link}${heart}</article>`;
+      const cls = ['card', 'reveal', !p.builtin ? 'is-custom' : 'is-builtin', manage ? 'is-editable' : ''].filter(Boolean).join(' ');
+      const hint = manage ? `<span class="card-edit-hint">${esc(t['custom.edit'])}</span>` : '';
+      return `<article class="${cls}" style="--card-color:${cardColor}" data-id="${esc(p.id)}" data-tags="${esc(JSON.stringify(p.tags || []))}" data-search="${search}"${manage ? ' draggable="true"' : ''}>${link}${heart}${hint}</article>`;
+    }
+    function actionCardHTML(key, title, sub) {
+      return `<article class="card is-action" data-action="${key}"><div class="card-link"><h3>${esc(title)}</h3><p>${esc(sub)}</p></div></article>`;
     }
 
     const grid = document.querySelector('#site-grid');
@@ -1038,12 +1118,19 @@
     let activeFilter = urlTag || 'all';
 
     function syncFilterPressed() {
-      getFilters().forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter)));
+      getFilters().forEach((f) => {
+        if (f.dataset.filter && f.dataset.filter.indexOf('__') === 0) { f.setAttribute('aria-pressed', 'false'); return; }
+        f.setAttribute('aria-pressed', String(f.dataset.filter === activeFilter));
+      });
     }
 
     function render() {
       const cards = window.YFHome ? window.YFHome.projects() : [];
-      grid.innerHTML = cards.map(cardHTML).join('');
+      const manage = window.YFHome ? window.YFHome.isCardManageMode() : false;
+      const t = I18N[lang];
+      grid.innerHTML = cards.map((c) => cardHTML(c, manage)).join('')
+        + actionCardHTML('__add_card', t['custom.add'], t['custom.addSub'])
+        + actionCardHTML('__manage_cards', manage ? t['custom.cardManageDone'] : t['custom.cardManage'], manage ? '' : t['custom.cardManageSub']);
       bindReveal(grid.querySelectorAll('.card'));
       updateCards();
     }
@@ -1053,6 +1140,10 @@
       const cards = [...grid.querySelectorAll('.card')];
       let visible = 0;
       cards.forEach((card) => {
+        if (card.classList.contains('is-action')) {
+          card.style.display = query ? 'none' : '';
+          return;
+        }
         let cardTags = [];
         try { cardTags = JSON.parse(card.dataset.tags || '[]'); }
         catch (e) { cardTags = (card.dataset.tags || '').split(' ').filter(Boolean); }
@@ -1074,8 +1165,22 @@
     }
 
     filtersBox.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-tag-del]');
+      if (del) {
+        e.stopPropagation();
+        if (window.YFHome) window.YFHome.onTagDelete(del.dataset.tagDel);
+        return;
+      }
       const btn = e.target.closest('.filter');
       if (!btn) return;
+      if (btn.dataset.filter === '__add_tag') {
+        if (window.YFHome) window.YFHome.onAddTag();
+        return;
+      }
+      if (btn.dataset.filter === '__manage_tags') {
+        if (window.YFHome) window.YFHome.onToggleTagManage();
+        return;
+      }
       activeFilter = btn.dataset.filter;
       syncFilterPressed();
       try {
@@ -1097,10 +1202,28 @@
       if (window.YFHome) window.YFHome.toggleFavorite(btn.dataset.heart);
     });
 
+    /* 操作卡 + 卡片管理模式：拦截跳转，转交编辑弹窗 */
+    grid.addEventListener('click', (e) => {
+      const action = e.target.closest('.card.is-action');
+      if (action) {
+        e.preventDefault();
+        if (!window.YFHome) return;
+        if (action.dataset.action === '__add_card') window.YFHome.onAddCard();
+        else if (action.dataset.action === '__manage_cards') window.YFHome.onToggleCardManage();
+        return;
+      }
+      const card = e.target.closest('.card.is-editable');
+      if (card) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.YFHome) window.YFHome.onEditCard(card.dataset.id);
+      }
+    });
+
     // 点击外链卡片时按当前语言/主题拼接跳转参数（第三方链接保持原样）
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a.card-link');
-      if (a && a.dataset.url && !a.dataset.external) a.href = relayUrl(a.dataset.url);
+      if (a && a.dataset.url && !a.dataset.external && !a.closest('.card.is-editable')) a.href = relayUrl(a.dataset.url);
     });
 
     /* 中英文切换 */
@@ -1273,12 +1396,17 @@
       const MAX_CARDS = 400;
       const MAX_TAGS = 20;
       const FAV = FAVORITE;
+      const OTHER = '其他';
       const RESERVED = new Set(['全部', FAV]);
+      const BUILTIN_TAGS = new Set(DEFAULTS.tags || []);
+      const BUILTIN_CARD_IDS = new Set((DEFAULTS.cards || []).map((c) => c.id));
       const modal = document.querySelector('#cf-modal');
-      const listEl = document.querySelector('#cf-list');
+      const cardModal = document.querySelector('#card-modal');
       const form = document.querySelector('#cf-form');
       const tagsEl = document.querySelector('#cf-tags');
       const statusEl = document.querySelector('#cf-status');
+      const cardStatusEl = document.querySelector('#card-status');
+      const deleteBtn = document.querySelector('#cf-delete');
       const catListEl = document.querySelector('#cf-cat-list');
       const fileInput = document.querySelector('#cf-import');
       const brandForm = document.querySelector('#cf-brand-form');
@@ -1288,6 +1416,9 @@
       const BRAND = { zh: '御风', en: 'yufeng' }; // 顶栏行书品牌固定，不可配置
       let state = blankState();
       let editingId = null;
+      let tagManageMode = false;
+      let cardManageMode = false;
+      const isBuiltinCard = (c) => BUILTIN_CARD_IDS.has(c.id);
 
       function blankState() {
         return {
@@ -1311,6 +1442,24 @@
       function status(msg, isErr) {
         statusEl.textContent = msg || '';
         statusEl.classList.toggle('is-err', Boolean(isErr));
+      }
+      function cardStatus(msg, isErr) {
+        cardStatusEl.textContent = msg || '';
+        cardStatusEl.classList.toggle('is-err', Boolean(isErr));
+      }
+      function notify(msg, isErr) {
+        if (!msg) return;
+        let el = document.querySelector('#home-toast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'home-toast'; el.className = 'home-toast';
+          document.body.append(el);
+        }
+        el.textContent = msg;
+        el.classList.toggle('is-err', Boolean(isErr));
+        el.classList.add('is-show');
+        clearTimeout(notify._timer);
+        notify._timer = setTimeout(() => el.classList.remove('is-show'), 2800);
       }
       function escHtml(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1455,35 +1604,46 @@
         document.querySelector('#cf-motto-en').value = state.motto.en || '';
       }
       function projects() {
-        return state.cards.map((c) => ({
-          id: c.id, custom: true, type: c.type, status: c.status,
-          title: c.title || c.titleEn, desc: c.desc || c.descEn,
-          en: { title: c.titleEn || c.title, desc: c.descEn || c.desc },
-          tags: c.tags, url: c.url, color: c.color, icon: c.icon
-        }));
+        return state.cards.map((c) => {
+          const builtin = isBuiltinCard(c);
+          return {
+            id: c.id, custom: !builtin, builtin, type: c.type, status: c.status,
+            title: c.title || c.titleEn, desc: c.desc || c.descEn,
+            en: { title: c.titleEn || c.title, desc: c.descEn || c.desc },
+            tags: c.tags, url: c.url, color: c.color, icon: c.icon
+          };
+        });
       }
 
-      /* 标签栏固定顺序：全部 → 常访问 → 用途标签（state.tags 顺序） */
+      /* 标签栏顺序：全部 → 常访问 → 用途标签（state.tags）→ +标签 → +管理 */
       function syncFilters() {
-        const items = [['all', I18N[lang]['filter.all'], '']]
-          .concat([[FAV, I18N[lang]['filter.frequent'], ' is-fav']])
-          .concat(state.tags.map((name) => [name, name, ' is-dynamic']));
+        const ct = t().custom;
+        const items = [['all', escHtml(I18N[lang]['filter.all']), '']]
+          .concat([[FAV, escHtml(I18N[lang]['filter.frequent']), ' is-fav']])
+          .concat(state.tags.map((name) => {
+            const del = (!BUILTIN_TAGS.has(name) && tagManageMode)
+              ? `<span class="tag-del" role="button" tabindex="0" data-tag-del="${escHtml(name)}" aria-label="${escHtml(ct.tagDelete)}">×</span>` : '';
+            return [name, escHtml(name) + del, ' is-dynamic' + (tagManageMode ? ' is-draggable' : '')];
+          }))
+          .concat([['__add_tag', escHtml(ct.tagAddInline), ' is-action'], ['__manage_tags', escHtml(tagManageMode ? ct.tagManageDone : ct.tagManageInline), ' is-action']]);
         filtersBox.innerHTML = items.map(([id, label, cls]) =>
-          `<button class="filter${cls}" type="button" data-filter="${escHtml(id)}" aria-pressed="${activeFilter === id}">${escHtml(label)}</button>`
+          `<button class="filter${cls}" type="button" data-filter="${escHtml(id)}" aria-pressed="${activeFilter === id}"${id.indexOf('__') === 0 ? ' data-action="1"' : ''}>${label}</button>`
         ).join('');
-        if (activeFilter !== 'all' && !items.some(([id]) => id === activeFilter)) activeFilter = 'all';
+        if (activeFilter !== 'all' && !items.some(([id]) => id.indexOf('__') !== 0 && id === activeFilter)) activeFilter = 'all';
         syncFilterPressed();
       }
       function renderCatList() {
-        catListEl.innerHTML = state.tags.map((name, i) =>
-          `<div class="cf-tag-item" data-tag="${escHtml(name)}">` +
+        catListEl.innerHTML = state.tags.map((name, i) => {
+          const del = BUILTIN_TAGS.has(name)
+            ? `<span class="cf-mini" title="${escHtml(t().custom.builtinReadonly)}" aria-label="${escHtml(t().custom.builtinReadonly)}" style="opacity:.35;cursor:not-allowed">内置</span>`
+            : `<button class="cf-mini is-danger" type="button" data-act="remove" title="${escHtml(t().custom.tagDelete)}" aria-label="${escHtml(t().custom.tagDelete)}">×</button>`;
+          return `<div class="cf-tag-item" data-tag="${escHtml(name)}">` +
             `<span class="cf-order">${i + 1}</span>` +
-            `<input type="text" value="${escHtml(name)}" maxlength="16" data-act="rename" aria-label="${escHtml(t().custom.tagRename)}">` +
+            `<input type="text" value="${escHtml(name)}" maxlength="16" data-act="rename" aria-label="${escHtml(t().custom.tagRename)}"${BUILTIN_TAGS.has(name) ? ' readonly' : ''}>` +
             `<button class="cf-mini" type="button" data-act="up" title="${escHtml(t().custom.tagUp)}" aria-label="${escHtml(t().custom.tagUp)}">↑</button>` +
             `<button class="cf-mini" type="button" data-act="down" title="${escHtml(t().custom.tagDown)}" aria-label="${escHtml(t().custom.tagDown)}">↓</button>` +
-            `<button class="cf-mini is-danger" type="button" data-act="remove" title="${escHtml(t().custom.tagDelete)}" aria-label="${escHtml(t().custom.tagDelete)}">×</button>` +
-          `</div>`
-        ).join('');
+            del + `</div>`;
+        }).join('');
       }
       function renderFormTags(selected) {
         const sel = new Set(selected || []);
@@ -1492,35 +1652,31 @@
           `<label class="cf-tag-check"><input type="checkbox" value="${escHtml(name)}"${sel.has(name) ? ' checked' : ''}><span>${escHtml(name)}</span></label>`
         ).join('');
       }
-      function renderList() {
-        if (!state.cards.length) {
-          listEl.innerHTML = `<div class="cf-empty">${escHtml(t().custom.empty)}</div>`;
-          return;
-        }
-        listEl.innerHTML = state.cards.map((c) => {
-          const title = lang === 'en' ? (c.titleEn || c.title) : c.title;
-          const desc = lang === 'en' ? (c.descEn || c.desc) : c.desc;
-          return `<div class="cf-item" data-id="${escHtml(c.id)}">
-            <div class="cf-item-main"><strong>${escHtml(title)}</strong><small>${escHtml(desc || c.url || (c.tags || []).join(' · '))}</small></div>
-            <div class="cf-item-actions">
-              <button class="cf-mini" type="button" data-act="edit">${escHtml(t().custom.edit)}</button>
-              <button class="cf-mini is-danger" type="button" data-act="delete">${escHtml(t().custom.delete)}</button>
-            </div>
-          </div>`;
-        }).join('');
+      function refreshAll() {
+        save(); syncFilters(); renderCatList(); render();
       }
-      function openForm(card) {
+      function openForm(card, defaultTags) {
+        const builtin = card ? isBuiltinCard(card) : false;
         editingId = card ? card.id : null;
-        document.querySelector('#cf-form-title').textContent = card ? t().custom.edit : t().custom.add;
+        document.querySelector('#cf-form-title').textContent = card ? t().custom.edit : t().custom.formAdd;
         document.querySelector('#cf-title-zh').value = card ? card.title : '';
         document.querySelector('#cf-title-en').value = card ? card.titleEn : '';
         document.querySelector('#cf-desc-zh').value = card ? card.desc : '';
         document.querySelector('#cf-desc-en').value = card ? card.descEn : '';
         document.querySelector('#cf-url').value = card ? card.url : '';
         document.querySelector('#cf-color').value = card ? card.color : '#a78bfa';
-        renderFormTags(card ? card.tags : []);
-        form.hidden = false;
-        document.querySelector('#cf-title-zh').focus();
+        renderFormTags(card ? card.tags : (defaultTags || []));
+        deleteBtn.hidden = !card || builtin;
+        form.querySelectorAll('input, button[type="submit"]').forEach((el) => { el.disabled = builtin; });
+        cardStatus(builtin ? t().custom.builtinReadonly : '');
+        cardModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (!builtin) document.querySelector('#cf-title-zh').focus();
+      }
+      function closeCardForm() {
+        cardModal.hidden = true;
+        if (modal.hidden) document.body.style.overflow = '';
+        cardStatus('');
       }
       function setTab(name) {
         document.querySelectorAll('.cf-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
@@ -1531,9 +1687,9 @@
       }
       function open() {
         modal.hidden = false; document.body.style.overflow = 'hidden';
-        renderList(); renderCatList(); fillBrandForm(); status('');
+        renderCatList(); fillBrandForm(); status('');
       }
-      function close() { modal.hidden = true; document.body.style.overflow = ''; form.hidden = true; }
+      function close() { modal.hidden = true; document.body.style.overflow = ''; }
 
       /* 爱心切换「常访问」：只更新对应卡片，不重建网格、不跳转 */
       function toggleFavorite(id) {
@@ -1559,31 +1715,115 @@
       document.querySelector('#custom-open').addEventListener('click', open);
       document.querySelector('#cf-close').addEventListener('click', close);
       modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+      document.querySelector('#card-close').addEventListener('click', closeCardForm);
+      cardModal.addEventListener('click', (e) => { if (e.target === cardModal) closeCardForm(); });
+      document.querySelector('#cf-cancel').addEventListener('click', closeCardForm);
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!cardModal.hidden) closeCardForm();
+        else if (!modal.hidden) close();
+      });
       document.querySelectorAll('.cf-tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-      document.querySelector('#cf-add').addEventListener('click', () => openForm(null));
-      document.querySelector('#cf-cancel').addEventListener('click', () => { form.hidden = true; });
 
-      listEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-act]');
+      // 操作卡 / 管理模式入口
+      function onToggleTagManage() {
+        tagManageMode = !tagManageMode;
+        if (tagManageMode && cardManageMode) { cardManageMode = false; render(); }
+        syncFilters();
+      }
+      function onToggleCardManage() {
+        cardManageMode = !cardManageMode;
+        if (cardManageMode && tagManageMode) { tagManageMode = false; syncFilters(); }
+        render();
+      }
+      function onAddCard() {
+        const defaults = activeFilter === 'all' ? [] : [activeFilter];
+        openForm(null, defaults);
+      }
+      function onEditCard(id) {
+        const card = state.cards.find((x) => x.id === id);
+        if (card) openForm(card);
+      }
+      function addTag(raw) {
+        const name = clean(raw, 16);
+        if (!name) { notify(t().custom.errName, true); return false; }
+        if (RESERVED.has(name) || state.tags.indexOf(name) !== -1) { notify(lang === 'en' ? 'Tag already exists' : '标签已存在', true); return false; }
+        if (state.tags.length >= MAX_TAGS) { notify(lang === 'en' ? 'Tag limit reached' : '用途标签已达上限', true); return false; }
+        state.tags.push(name);
+        refreshAll();
+        notify(t().custom.catAdded);
+        return true;
+      }
+      function inlineAddTag() {
+        const btn = filtersBox.querySelector('[data-filter="__add_tag"]');
         if (!btn) return;
-        const id = btn.closest('.cf-item').dataset.id;
-        const card = state.cards.find((c) => c.id === id);
-        if (!card) return;
-        if (btn.dataset.act === 'edit') openForm(card);
-        else if (btn.dataset.act === 'delete' && confirm(t().custom.confirmDelete)) {
-          state.cards = state.cards.filter((c) => c.id !== id);
-          save(); renderList(); render(); status(t().custom.cleared);
+        const input = document.createElement('input');
+        input.className = 'filter-tag-input';
+        input.type = 'text';
+        input.maxLength = 16;
+        input.placeholder = lang === 'en' ? 'Tag name' : '新标签名称';
+        btn.replaceWith(input);
+        input.focus();
+        let done = false;
+        function finish(commit) {
+          if (done) return;
+          done = true;
+          const name = clean(input.value, 16);
+          if (commit && name) addTag(name);
+          else syncFilters();
         }
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', () => finish(false));
+      }
+      function deleteTag(name, skipConfirm) {
+        if (RESERVED.has(name) || BUILTIN_TAGS.has(name)) return;
+        const idx = state.tags.indexOf(name);
+        if (idx === -1) return;
+        if (!skipConfirm && !confirm(t().custom.confirmTagDelete.replace('{name}', name))) return;
+        state.tags.splice(idx, 1);
+        let archived = 0;
+        state.cards.forEach((c) => {
+          const i = c.tags.indexOf(name);
+          if (i === -1) return;
+          c.tags.splice(i, 1);
+          // 兜底标签「其他」：被删标签替换为「其他」，卡片本身不删
+          if (c.tags.indexOf(OTHER) === -1) c.tags.push(OTHER);
+          archived++;
+        });
+        if (activeFilter === name) {
+          activeFilter = 'all';
+          try {
+            const u = new URL(location.href);
+            u.searchParams.delete('tag');
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+          } catch (e) {}
+        }
+        refreshAll();
+        notify(t().custom.tagArchived.replace('{n}', archived));
+      }
+
+      deleteBtn.addEventListener('click', () => {
+        if (!editingId || !confirm(t().custom.confirmDelete)) return;
+        const card = state.cards.find((c) => c.id === editingId);
+        if (!card || isBuiltinCard(card)) return;
+        state.cards = state.cards.filter((c) => c.id !== editingId);
+        closeCardForm();
+        refreshAll();
+        notify(t().custom.cleared);
       });
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const old = editingId ? state.cards.find((c) => c.id === editingId) : null;
+        if (old && isBuiltinCard(old)) return cardStatus(t().custom.builtinReadonly, true);
         const title = clean(document.querySelector('#cf-title-zh').value, 40);
         const titleEn = clean(document.querySelector('#cf-title-en').value, 40);
         const url = clean(document.querySelector('#cf-url').value, 500);
-        if (!title && !titleEn) return status(t().custom.errName, true);
-        if (!validUrl(url)) return status(t().custom.errUrl, true);
+        if (!title && !titleEn) return cardStatus(t().custom.errName, true);
+        if (!validUrl(url)) return cardStatus(t().custom.errUrl, true);
         const checked = [...tagsEl.querySelectorAll('input:checked')].map((i) => i.value);
         const pickedColor = document.querySelector('#cf-color').value;
         const card = {
@@ -1595,14 +1835,91 @@
           type: 'external', status: 'online',
           tags: checked
         };
-        if (state.cards.length >= MAX_CARDS && !editingId) return status(lang === 'en' ? 'Card limit reached' : '卡片数量已达上限', true);
+        if (state.cards.length >= MAX_CARDS && !editingId) return cardStatus(lang === 'en' ? 'Card limit reached' : '卡片数量已达上限', true);
         const idx = state.cards.findIndex((c) => c.id === card.id);
         if (idx === -1) state.cards.push(card); else state.cards[idx] = card;
-        save(); form.hidden = true; renderList(); render(); status(t().custom.saved);
+        closeCardForm();
+        refreshAll();
+        notify(t().custom.saved);
       });
+
+      // 标签栏内联拖拽排序（仅「+管理」模式下生效）
+      let dragTag = null;
+      filtersBox.addEventListener('dragstart', (e) => {
+        if (!tagManageMode) return;
+        const b = e.target.closest('.filter.is-draggable');
+        if (!b) return;
+        dragTag = b.dataset.filter;
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', dragTag); } catch (err) {}
+        b.classList.add('is-dragging');
+      });
+      filtersBox.addEventListener('dragover', (e) => {
+        if (!tagManageMode || !dragTag) return;
+        if (e.target.closest('.filter.is-draggable')) e.preventDefault();
+      });
+      filtersBox.addEventListener('drop', (e) => {
+        const b = e.target.closest('.filter.is-draggable');
+        if (!tagManageMode || !dragTag || !b || b.dataset.filter === dragTag) return;
+        e.preventDefault();
+        const target = b.dataset.filter;
+        const from = state.tags.indexOf(dragTag);
+        const to = state.tags.indexOf(target);
+        dragTag = null;
+        if (from === -1 || to === -1 || from === to) return;
+        const [item] = state.tags.splice(from, 1);
+        state.tags.splice(to, 0, item);
+        refreshAll();
+      });
+      filtersBox.addEventListener('dragend', () => {
+        dragTag = null;
+        filtersBox.querySelectorAll('.is-dragging').forEach((x) => x.classList.remove('is-dragging'));
+      });
+
+      // 卡片网格拖拽排序（仅「+管理卡片」模式下生效）
+      let dragCardId = null;
+      function clearDragMarks() {
+        grid.querySelectorAll('.is-dragging,.is-drag-over').forEach((x) => x.classList.remove('is-dragging', 'is-drag-over'));
+      }
+      grid.addEventListener('dragstart', (e) => {
+        if (!cardManageMode) return;
+        const c = e.target.closest('.card.is-editable');
+        if (!c) return;
+        dragCardId = c.dataset.id;
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', dragCardId); } catch (err) {}
+        c.classList.add('is-dragging');
+      });
+      grid.addEventListener('dragover', (e) => {
+        if (!cardManageMode || !dragCardId) return;
+        const c = e.target.closest('.card.is-editable');
+        if (c) { e.preventDefault(); c.classList.add('is-drag-over'); }
+      });
+      grid.addEventListener('dragleave', (e) => {
+        const c = e.target.closest('.card.is-editable');
+        if (c) c.classList.remove('is-drag-over');
+      });
+      grid.addEventListener('drop', (e) => {
+        if (!cardManageMode || !dragCardId) return;
+        const c = e.target.closest('.card.is-editable');
+        if (!c) return;
+        e.preventDefault();
+        const fromId = dragCardId, toId = c.dataset.id;
+        dragCardId = null;
+        clearDragMarks();
+        if (fromId === toId) return;
+        const from = state.cards.findIndex((x) => x.id === fromId);
+        const to = state.cards.findIndex((x) => x.id === toId);
+        if (from === -1 || to === -1 || from === to) return;
+        const [item] = state.cards.splice(from, 1);
+        state.cards.splice(to, 0, item);
+        refreshAll();
+      });
+      grid.addEventListener('dragend', () => { dragCardId = null; clearDragMarks(); });
 
       // 用途标签：新增 / 改名 / 排序 / 删除
       function renameTag(oldName, raw) {
+        if (BUILTIN_TAGS.has(oldName)) return renderCatList();
         const next = clean(raw, 16);
         if (!next || next === oldName || RESERVED.has(next) || state.tags.indexOf(next) !== -1) {
           return renderCatList();
@@ -1615,18 +1932,11 @@
           activeFilter = next;
           try { const u = new URL(location.href); u.searchParams.set('tag', next); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
         }
-        save(); syncFilters(); renderCatList(); renderList(); render();
+        refreshAll();
       }
       document.querySelector('#cf-cat-add').addEventListener('click', () => {
         const input = document.querySelector('#cf-cat-zh');
-        const name = clean(input.value, 16);
-        if (!name) return status(t().custom.errName, true);
-        if (RESERVED.has(name) || state.tags.indexOf(name) !== -1) return status(lang === 'en' ? 'Tag already exists' : '标签已存在', true);
-        if (state.tags.length >= MAX_TAGS) return status(lang === 'en' ? 'Tag limit reached' : '用途标签已达上限', true);
-        state.tags.push(name);
-        input.value = '';
-        save(); syncFilters(); renderCatList();
-        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+        if (addTag(input.value)) input.value = '';
         status(t().custom.catAdded);
       });
       document.querySelector('#cf-cat-zh').addEventListener('keydown', (e) => {
@@ -1640,21 +1950,15 @@
       catListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-act]');
         if (!btn) return;
-        const item = btn.closest('.cf-tag-item');
-        const name = item.dataset.tag;
+        const name = btn.closest('.cf-tag-item').dataset.tag;
         const idx = state.tags.indexOf(name);
         if (idx === -1) return;
         const act = btn.dataset.act;
         if (act === 'up' && idx > 0) { [state.tags[idx - 1], state.tags[idx]] = [state.tags[idx], state.tags[idx - 1]]; }
         else if (act === 'down' && idx < state.tags.length - 1) { [state.tags[idx + 1], state.tags[idx]] = [state.tags[idx], state.tags[idx + 1]]; }
-        else if (act === 'remove') {
-          if (!confirm(t().custom.confirmTagDelete.replace('{name}', name))) return;
-          state.tags.splice(idx, 1);
-          state.cards.forEach((c) => { c.tags = c.tags.filter((x) => x !== name); });
-          if (activeFilter === name) activeFilter = 'all';
-        } else return;
-        save(); syncFilters(); renderCatList(); renderList(); render();
-        if (!form.hidden) renderFormTags([...tagsEl.querySelectorAll('input:checked')].map((i) => i.value));
+        else if (act === 'remove') return deleteTag(name);
+        else return;
+        refreshAll();
       });
 
       // 文案设置
@@ -1704,7 +2008,7 @@
         if (!file) return;
         try {
           state = normalize(JSON.parse(await file.text()));
-          save(); applyBrand(); fillBrandForm(); syncFilters(); renderList(); renderCatList(); render();
+          save(); applyBrand(); fillBrandForm(); syncFilters(); renderCatList(); render();
           status(t().custom.imported.replace('{n}', state.cards.length));
         } catch (err) { status(t().custom.errJson, true); }
         fileInput.value = '';
@@ -1712,18 +2016,21 @@
 
       document.querySelector('#cf-clear').addEventListener('click', () => {
         if (!confirm(t().custom.confirmClear)) return;
-        state.cards = [];
-        save(); renderList(); render(); status(t().custom.cleared);
+        state.cards = state.cards.filter(isBuiltinCard);
+        refreshAll();
+        status(t().custom.cleared);
       });
 
       load();
       applyBrand();
       window.YFHome = {
         projects, toggleFavorite,
+        isCardManageMode: () => cardManageMode,
+        onAddCard, onEditCard, onToggleCardManage, onToggleTagManage, onAddTag: inlineAddTag, onTagDelete: deleteTag,
         onLangChange: () => {
           applyBrand(); fillBrandForm();
-          syncFilters(); renderList(); renderCatList();
-          if (!form.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
+          syncFilters(); renderCatList(); render();
+          if (!cardModal.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
         }
       };
     })();

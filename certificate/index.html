@@ -64,12 +64,13 @@
     }
     .field { margin-bottom: 15px; }
     .field label { display: block; margin-bottom: 6px; font-size: .78rem; font-weight: 600; color: var(--text-soft); }
-    .field input[type="text"], .field textarea {
+    .field input[type="text"], .field textarea, .field select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--bg); color: var(--text); font-family: inherit; font-size: .88rem; outline: 0;
       transition: border-color .2s ease;
     }
-    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .field select { cursor: pointer; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
     .field textarea { resize: vertical; min-height: 76px; line-height: 1.6; }
     .field .hint { margin: 5px 0 0; font-size: .72rem; color: var(--muted); }
     .tpl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -169,6 +170,10 @@
           <input id="f-name" type="text" maxlength="24" placeholder="例如：林一怂儿" data-i18n-placeholder="namePh">
         </div>
         <div class="field">
+          <label for="f-preset" data-i18n="presetLabel">文案场景</label>
+          <select id="f-preset" aria-label="选择文案场景"></select>
+        </div>
+        <div class="field">
           <label for="f-detail" data-i18n="detailLabel">正文 / 获奖成就</label>
           <textarea id="f-detail" maxlength="300" placeholder="写下授予理由或正文内容，支持换行" data-i18n-placeholder="detailPh"></textarea>
         </div>
@@ -227,7 +232,9 @@
       var I18N = {
         zh: {
           title: '荣誉证书生成器', subtitle: '输入文字实时预览，导出 PNG / PDF 或一键打印',
-          tplLabel: '证书模板', nameLabel: '获奖人', namePh: '例如：林一怂儿', detailLabel: '正文 / 获奖成就',
+          tplLabel: '证书模板', nameLabel: '获奖人', namePh: '例如：林一怂儿',
+          presetLabel: '文案场景（选后可任意修改）', presetCustom: '自定义 / 手动填写',
+          detailLabel: '正文 / 获奖成就',
           detailPh: '写下授予理由或正文内容，支持换行', orgsLabel: '颁发机构',
           orgsPh: '每行一个机构，可自动生成印章', orgsHint: '每行一个机构名称，最多显示 2 枚印章',
           dateLabel: '颁发日期', sealLabel: '显示红色印章', png: '下载 PNG', pdf: '下载 PDF',
@@ -243,7 +250,9 @@
         },
         en: {
           title: 'Certificate Maker', subtitle: 'Type your text, preview live, export PNG / PDF or print',
-          tplLabel: 'Template', nameLabel: 'Recipient', namePh: 'e.g. Alex Chen', detailLabel: 'Citation / Body text',
+          tplLabel: 'Template', nameLabel: 'Recipient', namePh: 'e.g. Alex Chen',
+          presetLabel: 'Citation preset (editable)', presetCustom: 'Custom / Write your own',
+          detailLabel: 'Citation / Body text',
           detailPh: 'Write the achievement or message; line breaks are supported', orgsLabel: 'Issuing organizations',
           orgsPh: 'One organization per line, with an automatic seal', orgsHint: 'One per line; up to 2 seals shown',
           dateLabel: 'Date', sealLabel: 'Show red seal', png: 'Download PNG', pdf: 'Download PDF',
@@ -258,6 +267,69 @@
           batchZipName: 'certificates_batch'
         }
       };
+      // 10 套文案场景：选中即填入正文与颁发机构，之后可任意修改
+      var COPY_PRESETS = [
+        { id: 'formal', zh: '公司正式', en: 'Formal Company',
+          bodyZh: '在年度工作中踏实靠谱、积极担当，以稳定输出和责任心脱颖而出，特发此证，以资鼓励。',
+          orgZh: 'XX 部门・年度评优组委会',
+          bodyEn: "For dependable, proactive contributions and consistently strong performance throughout the year, this certificate is proudly presented in recognition of your dedication.",
+          orgEn: 'XX Department · Annual Excellence Committee' },
+        { id: 'creative', zh: '创意达人（原版）', en: 'Creative Mind',
+          bodyZh: '在年度评选中以出色的创意与令人钦佩的坚持脱颖而出，特发此证，以资鼓励。',
+          orgZh: '创意星球评审委员会',
+          bodyEn: "For outstanding creativity and admirable perseverance in this year's selection, this certificate is proudly presented in recognition of your achievements.",
+          orgEn: 'Creative Planet Review Committee' },
+        { id: 'couple', zh: '情侣温柔款', en: 'Gentle Love',
+          bodyZh: '在一年的陪伴里包容体贴、温柔偏爱，用爱意接住日常所有细碎，特发此证，以资鼓励。',
+          orgZh: '双向奔赴爱情办事处',
+          bodyEn: 'For a year of kindness, patience and gentle devotion, catching every little moment of everyday life with love, this certificate is presented with affection.',
+          orgEn: 'Office of Mutual Devotion' },
+        { id: 'buddy', zh: '好朋友搭子搞笑款', en: 'Best Buddy (Fun)',
+          bodyZh: '在本年度搭子生涯里随叫随到、情绪稳定，干饭吐槽两不误，特发此证，以资鼓励。',
+          orgZh: '快乐搭子联合会',
+          bodyEn: 'For always being on call, keeping a steady mood, and never missing a meal or a good rant this year, this certificate is presented with gratitude.',
+          orgEn: 'Happy Buddy Association' },
+        { id: 'growth', zh: '自律成长款', en: 'Self-Discipline',
+          bodyZh: '在漫长日常里守住节奏、不轻言放弃，持续奔赴自己的目标，特发此证，以资鼓励。',
+          orgZh: '自我成长监督局',
+          bodyEn: 'For keeping your rhythm through the long ordinary days, never giving up, and steadily pursuing your goals, this certificate is proudly presented.',
+          orgEn: 'Bureau of Self-Growth' },
+        { id: 'home', zh: '居家劳模款', en: 'Home Hero',
+          bodyZh: '本年度认真打理生活，擅长制造舒适与烟火，把平凡日子过得温暖，特发此证，以资鼓励。',
+          orgZh: '美好生活营造局',
+          bodyEn: 'For tending to daily life with care, creating comfort and warmth, and turning ordinary days into something lovely, this certificate is presented with appreciation.',
+          orgEn: 'Good Living Studio' },
+        { id: 'zen', zh: '佛系开心搞笑款', en: 'Zen & Happy (Fun)',
+          bodyZh: '本年度成功稳住心态，拒绝内耗、快乐优先，主打一个自在松弛，特发此证，以资鼓励。',
+          orgZh: '拒绝精神内耗委员会',
+          bodyEn: 'For keeping a calm mind, refusing overthinking, choosing joy first, and mastering the art of chilling this year, this certificate is proudly presented.',
+          orgEn: 'Committee Against Overthinking' },
+        { id: 'anchor', zh: '情绪后盾挚友款', en: 'Emotional Anchor',
+          bodyZh: '全年充当情绪避风港，耐心倾听、鼎力支持，是无可替代的依靠，特发此证，以资鼓励。',
+          orgZh: '暖心好友认证中心',
+          bodyEn: 'For being a safe harbor all year long — listening patiently, standing firmly by my side, and being an irreplaceable source of support.',
+          orgEn: 'Warm Friend Certification Center' },
+        { id: 'study', zh: '学习精进款', en: 'Lifelong Learner',
+          bodyZh: '在持续学习中保持好奇、稳步精进，不惧难题勇敢探索，特发此证，以资鼓励。',
+          orgZh: '终身学习促进会',
+          bodyEn: 'For staying curious, making steady progress, and exploring challenges with courage through continuous learning, this certificate is proudly presented.',
+          orgEn: 'Lifelong Learning Society' },
+        { id: 'hype', zh: '损友捧场搞笑款', en: 'Hype Friend (Fun)',
+          bodyZh: '本年度笑点稳定、捧场一流，陪疯陪聊绝不冷场，为快乐事业贡献突出，特发此证，以资鼓励。',
+          orgZh: '欢乐气氛管理局',
+          bodyEn: 'For dependable laughs, top-tier cheering, and never letting the conversation go quiet, this certificate is presented for outstanding service to happiness.',
+          orgEn: 'Department of Good Vibes' }
+      ];
+      var presetSel = document.getElementById('f-preset');
+      var activePreset = '';
+      function renderPresets() {
+        presetSel.innerHTML = '<option value="">' + t('presetCustom') + '</option>' +
+          COPY_PRESETS.map(function (p) {
+            return '<option value="' + p.id + '">' + (lang === 'en' ? p.en : p.zh) + '</option>';
+          }).join('');
+        presetSel.value = activePreset;
+      }
+
       var qs = new URLSearchParams(location.search);
       var lang = /^en/i.test(qs.get('lang') || '') ? 'en' : 'zh';
       var themeParam = qs.get('theme');
@@ -273,6 +345,7 @@
         btn.textContent = lang === 'en' ? '中' : 'EN';
         btn.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
         document.title = t('title') + ' · 御风';
+        if (presetSel) renderPresets();
         if (tplList) renderTemplates();
         window.dispatchEvent(new Event('langchange'));
       }
@@ -450,6 +523,20 @@
       }
       ['f-name', 'f-detail', 'f-orgs', 'f-date'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', scheduleDraw);
+      });
+      presetSel.addEventListener('change', function () {
+        activePreset = this.value;
+        var p = COPY_PRESETS.filter(function (x) { return x.id === activePreset; })[0];
+        if (!p) return;
+        document.getElementById('f-detail').value = lang === 'en' ? p.bodyEn : p.bodyZh;
+        document.getElementById('f-orgs').value = lang === 'en' ? p.orgEn : p.orgZh;
+        draw();
+      });
+      // 手动改正文或机构后切回「自定义」，提示当前已偏离预设
+      ['f-detail', 'f-orgs'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+          if (activePreset) { activePreset = ''; presetSel.value = ''; }
+        });
       });
       document.getElementById('f-seal').addEventListener('change', draw);
 

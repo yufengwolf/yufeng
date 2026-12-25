@@ -85,9 +85,13 @@
     .tpl.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
     .tpl img { display: block; width: 100%; aspect-ratio: 768 / 531; object-fit: cover; }
     .tpl span { display: block; padding: 4px 7px; font-size: .7rem; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-soft); margin: 4px 0 18px; }
-    .check-row input { accent-color: var(--accent); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-soft); margin: 4px 0 10px; }
+    .check-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .batch-box { margin: 14px 0 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .batch-box textarea { min-height: 132px; }
+    .batch-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .batch-count { font-size: .76rem; color: var(--accent); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 16px; }
     .btn {
       border: 1px solid var(--border); border-radius: 10px; padding: 11px 10px;
       background: var(--surface-hover); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600;
@@ -101,26 +105,7 @@
     .btn.is-wide { grid-column: 1 / -1; }
     .status { margin: 10px 0 0; min-height: 1.2em; font-size: .76rem; color: var(--accent); }
     [hidden] { display: none !important; }
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
-      padding: 20px; background: rgba(10, 16, 28, .55); backdrop-filter: blur(6px);
-    }
-    .modal {
-      width: 100%; max-width: 480px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; box-shadow: var(--shadow); backdrop-filter: blur(12px);
-    }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-    .modal-head strong { font-size: 1rem; }
-    .modal-hint { margin: 0 0 12px; font-size: .78rem; color: var(--muted); line-height: 1.6; }
-    #batch-names {
-      width: 100%; min-height: 150px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--bg); color: var(--text); font-family: inherit; font-size: .86rem; line-height: 1.7; resize: vertical; outline: 0;
-    }
-    #batch-names:focus { border-color: var(--accent); }
-    .modal-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 14px; }
     .file-btn { display: inline-flex; align-items: center; cursor: pointer; }
-    .batch-count { font-size: .76rem; color: var(--accent); }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
     .preview-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
@@ -133,11 +118,12 @@
     @media print {
       html, body { margin: 0; padding: 0; background: #fff; }
       body > *:not(#print-sheet) { display: none !important; }
-      #print-sheet {
-        display: block !important; position: fixed; inset: 0; width: 100%; height: 100%;
-        margin: 0; padding: 0;
+      #print-sheet { display: block !important; position: static; margin: 0; padding: 0; }
+      #print-sheet img {
+        display: block; width: 297mm; height: 210mm; object-fit: contain;
+        page-break-after: always; break-after: page;
       }
-      #print-sheet img { display: block; width: 100%; height: 100%; object-fit: contain; }
+      #print-sheet img:last-child { page-break-after: auto; break-after: auto; }
     }
     @media (max-width: 959px) {
       /* 避开左上角固定的侧栏展开按钮 */
@@ -173,7 +159,7 @@
         </div>
         <div class="field">
           <label for="f-name" data-i18n="nameLabel">获奖人</label>
-          <input id="f-name" type="text" maxlength="24" placeholder="例如：林一怂儿" data-i18n-placeholder="namePh">
+          <input id="f-name" type="text" maxlength="24" placeholder="例如：御风" data-i18n-placeholder="namePh">
         </div>
         <div class="field">
           <label for="f-preset" data-i18n="presetLabel">文案场景</label>
@@ -193,11 +179,26 @@
           <input id="f-date" type="text" maxlength="32" placeholder="2026年12月25日">
         </div>
         <label class="check-row"><input id="f-seal" type="checkbox" checked><span data-i18n="sealLabel">显示红色印章</span></label>
-        <div class="actions">
+        <label class="check-row"><input id="f-batch" type="checkbox"><span data-i18n="batchLabel">批量生成</span></label>
+        <div class="field batch-box" id="batch-box" hidden>
+          <label for="batch-names" data-i18n="batchNamesLabel">获奖人名单（每行一人）</label>
+          <p class="hint" data-i18n="batchHint">每行一个获奖人姓名，支持粘贴或导入 .txt；正文、机构、日期与模板沿用当前设置。</p>
+          <textarea id="batch-names" placeholder="张三&#10;李四&#10;王五" data-i18n-placeholder="batchPh"></textarea>
+          <div class="batch-tools">
+            <label class="mini-btn file-btn"><input type="file" id="batch-file" accept=".txt,text/plain" hidden><span data-i18n="batchChoose">选择 TXT 文件</span></label>
+            <span class="batch-count" id="batch-count"></span>
+          </div>
+        </div>
+        <div class="actions" id="single-actions">
           <button class="btn" id="btn-png" type="button" data-i18n="png">下载 PNG</button>
           <button class="btn" id="btn-pdf" type="button" data-i18n="pdf">下载 PDF</button>
           <button class="btn is-primary" id="btn-print" type="button" data-i18n="print">一键打印</button>
-          <button class="btn is-wide" id="btn-batch" type="button" data-i18n="batch">批量导入获奖人</button>
+        </div>
+        <div class="actions" id="batch-actions" hidden>
+          <button class="btn" id="batch-png" type="button" data-i18n="batchZipPng">批量 PNG（ZIP）</button>
+          <button class="btn" id="batch-pdf" type="button" data-i18n="batchZipPdf">批量 PDF（ZIP）</button>
+          <button class="btn is-primary" id="batch-print" type="button" data-i18n="batchPrint">一键打印全部</button>
+          <button class="btn is-wide" id="batch-pdf-all" type="button" data-i18n="batchPdfAll">合并下载 PDF（单文件）</button>
         </div>
         <p class="status" id="status" role="status"></p>
       </section>
@@ -209,27 +210,7 @@
     </div>
   </div>
 
-  <div id="print-sheet"><img id="print-img" alt="荣誉证书"></div>
-
-  <div class="modal-backdrop" id="batch-modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="batch-title">
-      <div class="modal-head">
-        <strong id="batch-title" data-i18n="batchTitle">批量制作证书</strong>
-        <button class="mini-btn" id="batch-close" type="button" aria-label="关闭">✕</button>
-      </div>
-      <p class="modal-hint" data-i18n="batchHint">每行一个获奖人姓名，支持粘贴或导入 .txt；正文、机构、日期与模板沿用当前设置。</p>
-      <textarea id="batch-names" placeholder="张三&#10;李四&#10;王五" data-i18n-placeholder="batchPh"></textarea>
-      <div class="modal-tools">
-        <label class="mini-btn file-btn"><input type="file" id="batch-file" accept=".txt,text/plain" hidden><span data-i18n="batchChoose">选择 TXT 文件</span></label>
-        <span class="batch-count" id="batch-count"></span>
-      </div>
-      <div class="modal-actions">
-        <button class="btn" id="batch-png" type="button" data-i18n="batchZipPng">批量下载 PNG（ZIP）</button>
-        <button class="btn" id="batch-pdf" type="button" data-i18n="batchZipPdf">批量下载 PDF（ZIP）</button>
-      </div>
-      <p class="status" id="batch-status" role="status"></p>
-    </div>
-  </div>
+  <div id="print-sheet"></div>
 
   <script src="../rail.js" data-current="certificate"></script>
   <script>
@@ -248,12 +229,15 @@
           dateLabel: '颁发日期', sealLabel: '显示红色印章', png: '下载 PNG', pdf: '下载 PDF',
           print: '一键打印', preview: '实时预览', errName: '请填写获奖人', errDetail: '请填写正文内容',
           savedPng: 'PNG 已下载', savedPdf: 'PDF 已下载', printing: '正在打开打印对话框…',
-          batch: '批量导入获奖人', batchTitle: '批量制作证书',
+          batchLabel: '批量生成', batchNamesLabel: '获奖人名单（每行一人）',
           batchHint: '每行一个获奖人姓名，支持粘贴或导入 .txt；正文、机构、日期与模板沿用当前设置。',
           batchPh: '张三\n李四\n王五', batchChoose: '选择 TXT 文件',
-          batchZipPng: '批量下载 PNG（ZIP）', batchZipPdf: '批量下载 PDF（ZIP）',
+          batchZipPng: '批量 PNG（ZIP）', batchZipPdf: '批量 PDF（ZIP）',
+          batchPrint: '一键打印全部', batchPdfAll: '合并下载 PDF（单文件）',
           batchEmpty: '请先输入至少一位获奖人', batchLimit: '单次最多 200 人，请分批制作',
           batchRunning: '正在生成 {i} / {n}…', batchDone: '已打包 {n} 份证书',
+          batchPrinting: '正在准备 {n} 页打印内容…', batchPrintDone: '已打开打印对话框（{n} 页）',
+          batchPdfDone: '合并 PDF 已下载（{n} 页）',
           batchZipName: '荣誉证书批量包'
         },
         en: {
@@ -268,12 +252,15 @@
           dateLabel: 'Date', sealLabel: 'Show red seal', png: 'Download PNG', pdf: 'Download PDF',
           print: 'Print now', preview: 'Live preview', errName: 'Please enter a recipient', errDetail: 'Please enter the citation text',
           savedPng: 'PNG downloaded', savedPdf: 'PDF downloaded', printing: 'Opening print dialog…',
-          batch: 'Batch import recipients', batchTitle: 'Batch certificates',
+          batchLabel: 'Batch mode', batchNamesLabel: 'Recipients (one per line)',
           batchHint: 'One recipient per line. Paste or import a .txt file; body, organizations, date and template follow current settings.',
           batchPh: 'Alex Chen\nLi Ming\nWang Fang', batchChoose: 'Choose .txt file',
-          batchZipPng: 'Download PNG ZIP', batchZipPdf: 'Download PDF ZIP',
+          batchZipPng: 'PNG ZIP', batchZipPdf: 'PDF ZIP',
+          batchPrint: 'Print all', batchPdfAll: 'Combined PDF (single file)',
           batchEmpty: 'Enter at least one recipient first', batchLimit: 'Maximum 200 recipients per batch',
           batchRunning: 'Generating {i} / {n}…', batchDone: 'Packed {n} certificates',
+          batchPrinting: 'Preparing {n} print pages…', batchPrintDone: 'Print dialog opened ({n} pages)',
+          batchPdfDone: 'Combined PDF downloaded ({n} pages)',
           batchZipName: 'certificates_batch'
         }
       };
@@ -371,7 +358,7 @@
       var W = 768, H = 531, S = 2;
       var canvas = document.getElementById('cert-canvas');
       var ctx = canvas.getContext('2d');
-      var printImg = document.getElementById('print-img');
+      var printSheet = document.getElementById('print-sheet');
       var statusEl = document.getElementById('status');
       var bg = new Image();
       var bgReady = false;
@@ -690,59 +677,72 @@
         canvas.toBlob(function (blob) { if (blob) { downloadBlob(blob, filename('png')); setStatus(t('savedPng')); } }, 'image/png');
       });
 
-      // 纯前端生成单页 PDF（A4 横向，内嵌 JPEG，无第三方依赖）
-      function buildPdf(jpegBytes, imgW, imgH) {
+      // 纯前端生成 PDF（A4 横向，内嵌 JPEG，支持多页合并打印，无第三方依赖）
+      function buildPdf(pages) {
         var enc = new TextEncoder();
         var pw = 841.89, ph = 595.28, margin = 18;
-        var scale = Math.min((pw - margin * 2) / imgW, (ph - margin * 2) / imgH);
-        var w = imgW * scale, h = imgH * scale;
-        var x = (pw - w) / 2, y = (ph - h) / 2;
-        var content = 'q\n' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm\n/Im0 Do\nQ\n';
-        var objs = [
-          '<< /Type /Catalog /Pages 2 0 R >>',
-          '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-          '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw.toFixed(2) + ' ' + ph.toFixed(2) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
-          '<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBytes.length + ' >>\nstream\n',
-          '<< /Length ' + enc.encode(content).length + ' >>\nstream\n' + content + '\nendstream'
-        ];
+        var n = pages.length;
+        var objs = [null, '<< /Type /Catalog /Pages 2 0 R >>'], binaries = {};
+        var kids = [];
+        for (var i = 0; i < n; i++) {
+          kids.push((3 + i * 3) + ' 0 R');
+          var pg = pages[i], pageObj = 3 + i * 3, imgObj = pageObj + 1, cntObj = pageObj + 2;
+          var scale = Math.min((pw - margin * 2) / pg.w, (ph - margin * 2) / pg.h);
+          var w = pg.w * scale, h = pg.h * scale, x = (pw - w) / 2, y = (ph - h) / 2;
+          var content = 'q\n' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm\n/Im0 Do\nQ\n';
+          objs[pageObj] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw.toFixed(2) + ' ' + ph.toFixed(2) + '] /Resources << /XObject << /Im0 ' + imgObj + ' 0 R >> >> /Contents ' + cntObj + ' 0 R >>';
+          objs[imgObj] = '<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.bytes.length + ' >>\nstream\n';
+          binaries[imgObj] = pg.bytes;
+          objs[cntObj] = '<< /Length ' + enc.encode(content).length + ' >>\nstream\n' + content + '\nendstream';
+        }
+        objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
         var chunks = [], offset = 0, offsets = [0];
         function push(u8) { chunks.push(u8); offset += u8.length; }
         function str(s) { push(enc.encode(s)); }
         str('%PDF-1.4\n');
-        objs.forEach(function (body, i) {
-          offsets.push(offset);
-          str((i + 1) + ' 0 obj\n' + body);
-          if (i === 3) { push(jpegBytes); str('\nendstream'); }
+        for (var id = 1; id < objs.length; id++) {
+          offsets[id] = offset;
+          str(id + ' 0 obj\n' + objs[id]);
+          if (binaries[id]) { push(binaries[id]); str('\nendstream'); }
           str('\nendobj\n');
-        });
+        }
         var xref = offset;
-        str('xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n');
-        for (var i = 1; i < offsets.length; i++) str(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-        str('trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+        str('xref\n0 ' + objs.length + '\n0000000000 65535 f \n');
+        for (var id = 1; id < objs.length; id++) str(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+        str('trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
         return new Blob(chunks, { type: 'application/pdf' });
       }
-      function jpegBytes() {
-        var data = canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
-        var bin = atob(data), bytes = new Uint8Array(bin.length);
+      function jpegData() {
+        var src = canvas.toDataURL('image/jpeg', 0.94);
+        var bin = atob(src.split(',')[1]), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
+        return { src: src, bytes: bytes };
+      }
+      function singlePdf() {
+        var img = jpegData();
+        return buildPdf([{ bytes: img.bytes, w: canvas.width, h: canvas.height }]);
       }
       document.getElementById('btn-pdf').addEventListener('click', function () {
         if (!validate()) return;
-        downloadBlob(buildPdf(jpegBytes(), canvas.width, canvas.height), filename('pdf'));
+        downloadBlob(singlePdf(), filename('pdf'));
         setStatus(t('savedPdf'));
       });
 
+      var batchPrintActive = false;
+      function setPrintImages(srcList) {
+        printSheet.innerHTML = srcList.map(function (src) { return '<img src="' + src + '" alt="荣誉证书">'; }).join('');
+        return Promise.all(Array.prototype.map.call(printSheet.querySelectorAll('img'), function (img) {
+          return img.complete && img.naturalWidth ? Promise.resolve() : new Promise(function (res) { img.onload = img.onerror = res; });
+        }));
+      }
       function refreshPrint() {
-        var src = canvas.toDataURL('image/png');
-        if (printImg.getAttribute('src') !== src) printImg.src = src;
+        if (batchPrintActive) return;
+        return setPrintImages([canvas.toDataURL('image/png')]);
       }
       document.getElementById('btn-print').addEventListener('click', function () {
         if (!validate()) return;
         setStatus(t('printing'));
-        refreshPrint();
-        if (printImg.complete && printImg.naturalWidth) window.print();
-        else printImg.onload = function () { printImg.onload = null; window.print(); };
+        refreshPrint().then(function () { window.print(); });
       });
       window.addEventListener('beforeprint', refreshPrint);
 
@@ -784,12 +784,16 @@
         return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
       }
 
+      // ===== 批量模式：勾选后切换输入区与操作按钮 =====
       var BATCH_MAX = 200;
-      var batchModal = document.getElementById('batch-modal');
+      var batchChk = document.getElementById('f-batch');
+      var batchBox = document.getElementById('batch-box');
+      var singleActions = document.getElementById('single-actions');
+      var batchActions = document.getElementById('batch-actions');
       var namesEl = document.getElementById('batch-names');
-      var batchStatus = document.getElementById('batch-status');
       var batchCount = document.getElementById('batch-count');
-      function setBatchMsg(msg) { batchStatus.textContent = msg || ''; }
+      var batchBtns = ['batch-png', 'batch-pdf', 'batch-print', 'batch-pdf-all'].map(function (id) { return document.getElementById(id); });
+      var fName = document.getElementById('f-name');
       function parseNames() {
         return namesEl.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
       }
@@ -797,18 +801,21 @@
         var n = parseNames().length;
         batchCount.textContent = n ? (n + (n > BATCH_MAX ? ' / ' + BATCH_MAX : '')) : '';
       }
-      function openBatch() {
-        if (!document.getElementById('f-detail').value.trim()) { setStatus(t('errDetail')); return; }
-        batchModal.hidden = false;
-        setBatchMsg('');
-        updateBatchCount();
+      function syncBatchPreview() {
+        if (!batchChk.checked) return;
+        var first = parseNames()[0];
+        if (first && fName.value !== first) { fName.value = first; draw(); }
       }
-      function closeBatch() { batchModal.hidden = true; }
-      document.getElementById('btn-batch').addEventListener('click', openBatch);
-      document.getElementById('batch-close').addEventListener('click', closeBatch);
-      batchModal.addEventListener('click', function (ev) { if (ev.target === batchModal) closeBatch(); });
-      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !batchModal.hidden) closeBatch(); });
-      namesEl.addEventListener('input', updateBatchCount);
+      function applyBatchMode() {
+        var on = batchChk.checked;
+        batchBox.hidden = !on;
+        singleActions.hidden = on;
+        batchActions.hidden = !on;
+        if (on) { updateBatchCount(); syncBatchPreview(); }
+        else setStatus('');
+      }
+      batchChk.addEventListener('change', applyBatchMode);
+      namesEl.addEventListener('input', function () { updateBatchCount(); syncBatchPreview(); });
       document.getElementById('batch-file').addEventListener('change', function (ev) {
         var f = ev.target.files && ev.target.files[0];
         if (!f) return;
@@ -822,46 +829,99 @@
           }
           namesEl.value = text.replace(/^\uFEFF/, '');
           updateBatchCount();
+          syncBatchPreview();
         };
         fr.readAsArrayBuffer(f);
         ev.target.value = '';
       });
+      function checkBatch() {
+        if (!document.getElementById('f-detail').value.trim()) { setStatus(t('errDetail')); return null; }
+        var all = parseNames();
+        if (!all.length) { setStatus(t('batchEmpty')); return null; }
+        if (all.length > BATCH_MAX) { setStatus(t('batchLimit')); return null; }
+        return all;
+      }
       function pngU8() {
         return new Promise(function (resolve) {
           canvas.toBlob(function (b) { b.arrayBuffer().then(function (ab) { resolve(new Uint8Array(ab)); }); }, 'image/png');
         });
       }
       function pdfU8() {
-        return buildPdf(jpegBytes(), canvas.width, canvas.height).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+        var img = jpegData();
+        return buildPdf([{ bytes: img.bytes, w: canvas.width, h: canvas.height }]).arrayBuffer()
+          .then(function (ab) { return new Uint8Array(ab); });
       }
+      function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
       async function batchRun(fmt) {
-        var all = parseNames();
-        if (!all.length) { setBatchMsg(t('batchEmpty')); return; }
-        if (all.length > BATCH_MAX) { setBatchMsg(t('batchLimit')); return; }
-        var orig = document.getElementById('f-name').value;
-        var btnPng = document.getElementById('batch-png'), btnPdf = document.getElementById('batch-pdf');
-        btnPng.disabled = btnPdf.disabled = true;
+        var all = checkBatch();
+        if (!all) return;
+        var orig = fName.value;
+        batchBtns.forEach(function (b) { b.disabled = true; });
         var out = [];
         try {
           for (var i = 0; i < all.length; i++) {
-            document.getElementById('f-name').value = all[i];
+            fName.value = all[i];
             draw();
             var data = fmt === 'png' ? await pngU8() : await pdfU8();
             var safe = all[i].replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
             out.push({ name: String(i + 1).padStart(2, '0') + '_' + safe + '.' + fmt, data: data });
-            setBatchMsg(t('batchRunning').replace('{i}', i + 1).replace('{n}', all.length));
-            await new Promise(function (r) { setTimeout(r, 0); });
+            setStatus(t('batchRunning').replace('{i}', i + 1).replace('{n}', all.length));
+            await tick();
           }
           downloadBlob(buildZip(out), t('batchZipName') + '_' + fmt + '.zip');
-          setBatchMsg(t('batchDone').replace('{n}', all.length));
+          setStatus(t('batchDone').replace('{n}', all.length));
         } finally {
-          document.getElementById('f-name').value = orig;
+          fName.value = orig;
           draw();
-          btnPng.disabled = btnPdf.disabled = false;
+          batchBtns.forEach(function (b) { b.disabled = false; });
         }
+      }
+      // 合并为单个多页 PDF：一次打印全部证书，也可下载留存
+      async function batchRenderPages(all) {
+        var orig = fName.value, pages = [];
+        try {
+          for (var i = 0; i < all.length; i++) {
+            fName.value = all[i];
+            draw();
+            var img = jpegData();
+            pages.push({ bytes: img.bytes, src: img.src, w: canvas.width, h: canvas.height });
+            setStatus(t('batchRunning').replace('{i}', i + 1).replace('{n}', all.length));
+            await tick();
+          }
+        } finally {
+          fName.value = orig;
+          draw();
+        }
+        return pages;
       }
       document.getElementById('batch-png').addEventListener('click', function () { batchRun('png'); });
       document.getElementById('batch-pdf').addEventListener('click', function () { batchRun('pdf'); });
+      document.getElementById('batch-pdf-all').addEventListener('click', async function () {
+        var all = checkBatch();
+        if (!all) return;
+        batchBtns.forEach(function (b) { b.disabled = true; });
+        try {
+          var pages = await batchRenderPages(all);
+          downloadBlob(buildPdf(pages), t('batchZipName') + '_' + all.length + 'pages.pdf');
+          setStatus(t('batchPdfDone').replace('{n}', all.length));
+        } finally { batchBtns.forEach(function (b) { b.disabled = false; }); }
+      });
+      document.getElementById('batch-print').addEventListener('click', async function () {
+        var all = checkBatch();
+        if (!all) return;
+        batchBtns.forEach(function (b) { b.disabled = true; });
+        setStatus(t('batchPrinting').replace('{n}', all.length));
+        try {
+          var pages = await batchRenderPages(all);
+          batchPrintActive = true;
+          await setPrintImages(pages.map(function (p) { return p.src; }));
+          window.print();
+          setStatus(t('batchPrintDone').replace('{n}', all.length));
+        } finally {
+          batchPrintActive = false;
+          batchBtns.forEach(function (b) { b.disabled = false; });
+        }
+      });
     })();
   </script>
 </body>

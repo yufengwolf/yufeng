@@ -59,11 +59,11 @@
 
     .layout { display: flex; flex-direction: column; gap: 24px; align-items: stretch; }
     .panel {
-      width: 100%; max-width: 760px; margin: 0 auto;
+      width: 100%; max-width: 1100px; margin: 0 auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
     }
-    .field { margin-bottom: 15px; }
+    .field { margin-bottom: 12px; }
     .field label { display: block; margin-bottom: 6px; font-size: .78rem; font-weight: 600; color: var(--text-soft); }
     .field input[type="text"], .field textarea, .field select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
@@ -74,9 +74,15 @@
     .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
     .field textarea { resize: vertical; min-height: 76px; line-height: 1.6; }
     .field .hint { margin: 5px 0 0; font-size: .72rem; color: var(--muted); }
-    .tpl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tpl-tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-    .tpl-tools .mini-btn { flex: 1; justify-content: center; text-align: center; font-size: .74rem; }
+    .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .tpl-head label { margin-bottom: 0; }
+    .tpl-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .tpl-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+    .tpl-tools .mini-btn { justify-content: center; text-align: center; font-size: .74rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 14px; }
+    .f-name, .f-preset, .f-date { grid-column: span 2; }
+    .f-detail, .f-orgs { grid-column: span 3; }
+    .f-detail textarea, .f-orgs textarea { min-height: 84px; }
     .tpl {
       padding: 0; border: 2px solid var(--border); border-radius: 10px; overflow: hidden;
       background: var(--bg); cursor: pointer; text-align: left; font-family: inherit;
@@ -86,13 +92,15 @@
     .tpl.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
     .tpl img { display: block; width: 100%; aspect-ratio: 768 / 531; object-fit: cover; }
     .tpl span { display: block; padding: 4px 7px; font-size: .7rem; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-soft); margin: 4px 0 10px; }
+    .check-lines { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 2px 0 0; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-soft); }
     .check-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
-    .batch-box { margin: 14px 0 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .batch-box textarea { min-height: 132px; }
+    .batch-box { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
+    .batch-box textarea { min-height: 110px; }
     .batch-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
     .batch-count { font-size: .76rem; color: var(--accent); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 16px; }
+    .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+    #batch-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .btn {
       border: 1px solid var(--border); border-radius: 10px; padding: 11px 10px;
       background: var(--surface-hover); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600;
@@ -101,9 +109,9 @@
     .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
     .btn:active { transform: none; }
     .btn:disabled { opacity: .55; cursor: wait; transform: none; }
-    .btn.is-primary { grid-column: 1 / -1; border-color: transparent; background: var(--grad); color: var(--on-grad); }
+    .btn.is-primary { border-color: transparent; background: var(--grad); color: var(--on-grad); }
     .btn.is-primary:hover { filter: brightness(1.06); border-color: transparent; }
-    .btn.is-wide { grid-column: 1 / -1; }
+    .btn.is-wide { grid-column: auto; }
     .status { margin: 10px 0 0; min-height: 1.2em; font-size: .76rem; color: var(--accent); }
     [hidden] { display: none !important; }
     .file-btn { display: inline-flex; align-items: center; cursor: pointer; }
@@ -132,6 +140,12 @@
       .layout { gap: 18px; }
       .panel { padding: 16px; }
       .head h1 { font-size: 1.25rem; }
+      .tpl-head { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .tpl-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .form-grid .field { grid-column: 1 / -1; }
+      .actions, #batch-actions { grid-template-columns: 1fr 1fr; }
+      .btn.is-primary, .btn.is-wide { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -151,36 +165,42 @@
     <div class="layout">
       <section class="panel" aria-label="证书内容">
         <div class="field">
-          <label data-i18n="tplLabel">证书模板</label>
+          <div class="tpl-head">
+            <label data-i18n="tplLabel">证书模板</label>
+            <div class="tpl-tools">
+              <label class="mini-btn file-btn"><input type="file" id="tpl-file" accept="image/*" hidden><span data-i18n="tplImport">导入自定义底图</span></label>
+              <button class="mini-btn" id="tpl-clear" type="button" hidden data-i18n="tplClear">清除自定义</button>
+            </div>
+          </div>
           <div class="tpl-list" id="tpl-list"></div>
-          <div class="tpl-tools">
-            <label class="mini-btn file-btn"><input type="file" id="tpl-file" accept="image/*" hidden><span data-i18n="tplImport">导入自定义底图</span></label>
-            <button class="mini-btn" id="tpl-clear" type="button" hidden data-i18n="tplClear">清除自定义</button>
+        </div>
+        <div class="form-grid">
+          <div class="field f-name">
+            <label for="f-name" data-i18n="nameLabel">获奖人</label>
+            <input id="f-name" type="text" maxlength="24" placeholder="例如：张三" data-i18n-placeholder="namePh">
+          </div>
+          <div class="field f-preset">
+            <label for="f-preset" data-i18n="presetLabel">文案场景</label>
+            <select id="f-preset" aria-label="选择文案场景"></select>
+          </div>
+          <div class="field f-date">
+            <label for="f-date" data-i18n="dateLabel">颁发日期</label>
+            <input id="f-date" type="text" maxlength="32" placeholder="2026年12月25日">
+          </div>
+          <div class="field f-detail">
+            <label for="f-detail" data-i18n="detailLabel">正文 / 获奖成就</label>
+            <textarea id="f-detail" maxlength="300" placeholder="写下授予理由或正文内容，支持换行" data-i18n-placeholder="detailPh"></textarea>
+          </div>
+          <div class="field f-orgs">
+            <label for="f-orgs" data-i18n="orgsLabel">颁发机构</label>
+            <textarea id="f-orgs" maxlength="120" rows="2" placeholder="每行一个机构，可自动生成印章" data-i18n-placeholder="orgsPh"></textarea>
+            <p class="hint" data-i18n="orgsHint">每行一个机构名称，最多显示 2 枚印章</p>
           </div>
         </div>
-        <div class="field">
-          <label for="f-name" data-i18n="nameLabel">获奖人</label>
-          <input id="f-name" type="text" maxlength="24" placeholder="例如：御风" data-i18n-placeholder="namePh">
+        <div class="check-lines">
+          <label class="check-row"><input id="f-seal" type="checkbox" checked><span data-i18n="sealLabel">显示红色印章</span></label>
+          <label class="check-row"><input id="f-batch" type="checkbox"><span data-i18n="batchLabel">批量生成</span></label>
         </div>
-        <div class="field">
-          <label for="f-preset" data-i18n="presetLabel">文案场景</label>
-          <select id="f-preset" aria-label="选择文案场景"></select>
-        </div>
-        <div class="field">
-          <label for="f-detail" data-i18n="detailLabel">正文 / 获奖成就</label>
-          <textarea id="f-detail" maxlength="300" placeholder="写下授予理由或正文内容，支持换行" data-i18n-placeholder="detailPh"></textarea>
-        </div>
-        <div class="field">
-          <label for="f-orgs" data-i18n="orgsLabel">颁发机构</label>
-          <textarea id="f-orgs" maxlength="120" rows="2" placeholder="每行一个机构，可自动生成印章" data-i18n-placeholder="orgsPh"></textarea>
-          <p class="hint" data-i18n="orgsHint">每行一个机构名称，最多显示 2 枚印章</p>
-        </div>
-        <div class="field">
-          <label for="f-date" data-i18n="dateLabel">颁发日期</label>
-          <input id="f-date" type="text" maxlength="32" placeholder="2026年12月25日">
-        </div>
-        <label class="check-row"><input id="f-seal" type="checkbox" checked><span data-i18n="sealLabel">显示红色印章</span></label>
-        <label class="check-row"><input id="f-batch" type="checkbox"><span data-i18n="batchLabel">批量生成</span></label>
         <div class="field batch-box" id="batch-box" hidden>
           <label for="batch-names" data-i18n="batchNamesLabel">获奖人名单（每行一人）</label>
           <p class="hint" data-i18n="batchHint">每行一个获奖人姓名，支持粘贴或导入 .txt；正文、机构、日期与模板沿用当前设置。</p>

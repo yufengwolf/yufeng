@@ -57,7 +57,7 @@
     }
     .mini-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
 
-    .layout { display: flex; flex-direction: column; gap: 16px; align-items: stretch; width: min(100%, 1000px); margin: 0 auto; }
+    .layout { display: flex; flex-direction: column; gap: 16px; align-items: stretch; width: min(100%, 1200px); margin: 0 auto; }
     .panel {
       width: 100%;
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -76,7 +76,7 @@
     .field .hint { margin: 5px 0 0; font-size: .72rem; color: var(--muted); }
     .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .tpl-head label { margin-bottom: 0; }
-    .tpl-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 620px; }
+    .tpl-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 780px; }
     .tpl-tools { display: flex; align-items: center; gap: 8px; flex: none; }
     .tpl-tools .mini-btn { justify-content: center; text-align: center; font-size: .74rem; }
     .form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 14px; }
@@ -119,9 +119,8 @@
     .preview-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
     #cert-canvas {
-      display: block; width: auto; max-width: 100%; height: auto;
-      max-height: clamp(200px, calc(100dvh - 660px), 340px); margin: 0 auto;
-      border-radius: 10px; box-shadow: var(--shadow); background: #fff;
+      display: block; width: 100%; height: auto; margin: 0 auto;
+      border-radius: 12px; box-shadow: var(--shadow); background: #fff;
     }
     #print-sheet { display: none; }
     @page { size: A4 landscape; margin: 0; }

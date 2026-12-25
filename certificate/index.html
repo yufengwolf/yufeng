@@ -612,6 +612,7 @@
 
       // 仓库新增底图即自动成为模板，名称取文件名：
       // 中文/自定义名写进 templates.json，或按 certificate-<n>.jpg/.png 命名
+      // 注意：CF Pages 对不存在的路径返回 200 text/html（SPA 兜底），必须校验 content-type 为图片
       function discoverTemplates() {
         function probe(files) {
           var jobs = files.map(function (f) {
@@ -619,7 +620,10 @@
             return { id: stem, file: './' + f };
           });
           return Promise.all(jobs.map(function (j) {
-            return fetch(j.file, { method: 'HEAD' }).then(function (r) { return r.ok ? j : null; }).catch(function () { return null; });
+            return fetch(j.file, { method: 'HEAD' }).then(function (r) {
+              var ct = r.headers.get('content-type') || '';
+              return r.ok && /^image\//.test(ct) ? j : null;
+            }).catch(function () { return null; });
           })).then(function (hits) {
             var changed = false;
             hits.filter(Boolean).forEach(function (h) {
@@ -630,18 +634,22 @@
             if (changed) { sortTemplates(); renderTemplates(); }
           });
         }
-        var numbered = [];
-        for (var n = 1; n <= 20; n++) {
-          ['jpg', 'png'].forEach(function (ext) { numbered.push('certificate-' + n + '.' + ext); });
+        function numberedFrom(start) {
+          var out = [];
+          for (var n = start; n <= 20; n++) {
+            ['jpg', 'png'].forEach(function (ext) { out.push('certificate-' + n + '.' + ext); });
+          }
+          return out;
         }
         fetch('./templates.json').then(function (r) {
           if (!r.ok) throw new Error('no manifest');
           return r.json();
         }).then(function (list) {
+          // 有清单时只按清单 + 新编号（≥6）发现；1..5 是已改名的旧编号，避开 CDN 旧缓存
           var named = Array.isArray(list) ? list : [];
-          return probe(named.concat(numbered));
+          return probe(named.concat(numberedFrom(6)));
         }).catch(function () {
-          return probe(numbered);
+          return probe(numberedFrom(1));
         });
       }
       discoverTemplates();

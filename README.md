@@ -17,7 +17,7 @@
 ## 内置子页面
 
 - `2048/index.html`：极简 4096 网页版（详见 `2048/`）
-- `certificate/index.html`：荣誉证书生成器（源自 H5.Examples `022.证书生成器.html`），4 套底图模板可选（`certificate-1.jpg`、`certificate-3.png`、`certificate-4.png`、`certificate-5.png`，选择记在 `yf-cert-template`）；支持自由输入获奖人/正文/机构/日期、实时 2× 高清预览、自动换行、右下角落款参照原版 022 的红色圆章（粗外圈 + 五角星 + 环形大字）直接盖在颁发机构/日期之上，各模板按角花与花带整体平移避开装饰、导出 PNG / PDF（纯前端生成、无第三方依赖）、一键 A4 横向打印
+- `certificate/index.html`：荣誉证书生成器（源自 H5.Examples `022.证书生成器.html`），4 套底图模板可选（`certificate-1.jpg`、`certificate-3.png`、`certificate-4.png`、`certificate-5.png`，选择记在 `yf-cert-template`）；支持自由输入获奖人/正文/机构/日期、实时 2× 高清预览、自动换行、右下角落款参照原版 022 的红色圆章（粗外圈 + 五角星 + 环形大字）直接盖在颁发机构/日期之上（机构与日期左对齐，各模板按角花与花带整体平移避开装饰）、导出 PNG / PDF（纯前端生成、无第三方依赖）、一键 A4 横向打印；另支持「批量导入获奖人」（粘贴或导入 UTF-8/GBK 的 .txt，每行一名，单次最多 200 人）并打包下载 PNG/ZIP 或 PDF/ZIP
 
 ## 数据模型与扩展方式
 

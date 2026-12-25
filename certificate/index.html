@@ -92,9 +92,32 @@
     }
     .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
     .btn:active { transform: none; }
+    .btn:disabled { opacity: .55; cursor: wait; transform: none; }
     .btn.is-primary { grid-column: 1 / -1; border-color: transparent; background: var(--grad); color: var(--on-grad); }
     .btn.is-primary:hover { filter: brightness(1.06); border-color: transparent; }
+    .btn.is-wide { grid-column: 1 / -1; }
     .status { margin: 10px 0 0; min-height: 1.2em; font-size: .76rem; color: var(--accent); }
+    [hidden] { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(10, 16, 28, .55); backdrop-filter: blur(6px);
+    }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: var(--shadow); backdrop-filter: blur(12px);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .modal-head strong { font-size: 1rem; }
+    .modal-hint { margin: 0 0 12px; font-size: .78rem; color: var(--muted); line-height: 1.6; }
+    #batch-names {
+      width: 100%; min-height: 150px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: .86rem; line-height: 1.7; resize: vertical; outline: 0;
+    }
+    #batch-names:focus { border-color: var(--accent); }
+    .modal-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 14px; }
+    .file-btn { display: inline-flex; align-items: center; cursor: pointer; }
+    .batch-count { font-size: .76rem; color: var(--accent); }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
     .preview-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
@@ -106,13 +129,12 @@
     @page { size: A4 landscape; margin: 0; }
     @media print {
       html, body { margin: 0; padding: 0; background: #fff; }
-      body * { visibility: hidden !important; }
-      #print-sheet, #print-sheet img { visibility: visible !important; }
+      body > *:not(#print-sheet) { display: none !important; }
       #print-sheet {
-        display: flex !important; position: fixed; inset: 0; width: 100vw; height: 100vh;
-        align-items: center; justify-content: center; margin: 0; padding: 0;
+        display: block !important; position: fixed; inset: 0; width: 100%; height: 100%;
+        margin: 0; padding: 0;
       }
-      #print-sheet img { width: 100%; height: 100%; object-fit: contain; }
+      #print-sheet img { display: block; width: 100%; height: 100%; object-fit: contain; }
     }
     @media (max-width: 959px) {
       /* 避开左上角固定的侧栏展开按钮 */
@@ -164,6 +186,7 @@
           <button class="btn" id="btn-png" type="button" data-i18n="png">下载 PNG</button>
           <button class="btn" id="btn-pdf" type="button" data-i18n="pdf">下载 PDF</button>
           <button class="btn is-primary" id="btn-print" type="button" data-i18n="print">一键打印</button>
+          <button class="btn is-wide" id="btn-batch" type="button" data-i18n="batch">批量导入获奖人</button>
         </div>
         <p class="status" id="status" role="status"></p>
       </section>
@@ -177,6 +200,26 @@
 
   <div id="print-sheet"><img id="print-img" alt="荣誉证书"></div>
 
+  <div class="modal-backdrop" id="batch-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="batch-title">
+      <div class="modal-head">
+        <strong id="batch-title" data-i18n="batchTitle">批量制作证书</strong>
+        <button class="mini-btn" id="batch-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <p class="modal-hint" data-i18n="batchHint">每行一个获奖人姓名，支持粘贴或导入 .txt；正文、机构、日期与模板沿用当前设置。</p>
+      <textarea id="batch-names" placeholder="张三&#10;李四&#10;王五" data-i18n-placeholder="batchPh"></textarea>
+      <div class="modal-tools">
+        <label class="mini-btn file-btn"><input type="file" id="batch-file" accept=".txt,text/plain" hidden><span data-i18n="batchChoose">选择 TXT 文件</span></label>
+        <span class="batch-count" id="batch-count"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="batch-png" type="button" data-i18n="batchZipPng">批量下载 PNG（ZIP）</button>
+        <button class="btn" id="batch-pdf" type="button" data-i18n="batchZipPdf">批量下载 PDF（ZIP）</button>
+      </div>
+      <p class="status" id="batch-status" role="status"></p>
+    </div>
+  </div>
+
   <script src="../rail.js" data-current="certificate"></script>
   <script>
     (function () {
@@ -189,7 +232,14 @@
           orgsPh: '每行一个机构，可自动生成印章', orgsHint: '每行一个机构名称，最多显示 2 枚印章',
           dateLabel: '颁发日期', sealLabel: '显示红色印章', png: '下载 PNG', pdf: '下载 PDF',
           print: '一键打印', preview: '实时预览', errName: '请填写获奖人', errDetail: '请填写正文内容',
-          savedPng: 'PNG 已下载', savedPdf: 'PDF 已下载', printing: '正在打开打印对话框…'
+          savedPng: 'PNG 已下载', savedPdf: 'PDF 已下载', printing: '正在打开打印对话框…',
+          batch: '批量导入获奖人', batchTitle: '批量制作证书',
+          batchHint: '每行一个获奖人姓名，支持粘贴或导入 .txt；正文、机构、日期与模板沿用当前设置。',
+          batchPh: '张三\n李四\n王五', batchChoose: '选择 TXT 文件',
+          batchZipPng: '批量下载 PNG（ZIP）', batchZipPdf: '批量下载 PDF（ZIP）',
+          batchEmpty: '请先输入至少一位获奖人', batchLimit: '单次最多 200 人，请分批制作',
+          batchRunning: '正在生成 {i} / {n}…', batchDone: '已打包 {n} 份证书',
+          batchZipName: '荣誉证书批量包'
         },
         en: {
           title: 'Certificate Maker', subtitle: 'Type your text, preview live, export PNG / PDF or print',
@@ -198,7 +248,14 @@
           orgsPh: 'One organization per line, with an automatic seal', orgsHint: 'One per line; up to 2 seals shown',
           dateLabel: 'Date', sealLabel: 'Show red seal', png: 'Download PNG', pdf: 'Download PDF',
           print: 'Print now', preview: 'Live preview', errName: 'Please enter a recipient', errDetail: 'Please enter the citation text',
-          savedPng: 'PNG downloaded', savedPdf: 'PDF downloaded', printing: 'Opening print dialog…'
+          savedPng: 'PNG downloaded', savedPdf: 'PDF downloaded', printing: 'Opening print dialog…',
+          batch: 'Batch import recipients', batchTitle: 'Batch certificates',
+          batchHint: 'One recipient per line. Paste or import a .txt file; body, organizations, date and template follow current settings.',
+          batchPh: 'Alex Chen\nLi Ming\nWang Fang', batchChoose: 'Choose .txt file',
+          batchZipPng: 'Download PNG ZIP', batchZipPdf: 'Download PDF ZIP',
+          batchEmpty: 'Enter at least one recipient first', batchLimit: 'Maximum 200 recipients per batch',
+          batchRunning: 'Generating {i} / {n}…', batchDone: 'Packed {n} certificates',
+          batchZipName: 'certificates_batch'
         }
       };
       var qs = new URLSearchParams(location.search);
@@ -243,22 +300,22 @@
         { id: 'certificate-1', file: './certificate-1.jpg', zh: '蓝纹荣誉证书', en: 'Blue Classic',
           color: '#2f3d4d', line: '#9aa8b5',
           nameY: 180, lineY: 220, bodyY: 237, bodyW: 525, maxLines: 3,
-          orgX: 441, orgY: 356, lineH: 30, dateX: 485, dateY: 450,
+          orgX: 441, orgY: 356, lineH: 30, dateX: 441, dateY: 450,
           sealX: 548, sealY: 356, sealSize: 100, sealStep: 110 },
         { id: 'certificate-3', file: './certificate-3.png', zh: '蓝金荣誉证书', en: 'Blue & Gold',
           color: '#1b4a76', line: '#8aa9c4',
           nameY: 168, lineY: 208, bodyY: 222, bodyW: 520, maxLines: 3,
-          orgX: 441, orgY: 356, lineH: 30, dateX: 485, dateY: 450,
+          orgX: 441, orgY: 356, lineH: 30, dateX: 441, dateY: 450,
           sealX: 548, sealY: 356, sealSize: 100, sealStep: 110 },
         { id: 'certificate-4', file: './certificate-4.png', zh: '粉花荣誉证书', en: 'Blossom',
           color: '#7b5248', line: '#c9a79c',
           nameY: 165, lineY: 205, bodyY: 218, bodyW: 455, maxLines: 3,
-          orgX: 411, orgY: 346, lineH: 30, dateX: 455, dateY: 440,
+          orgX: 411, orgY: 346, lineH: 30, dateX: 411, dateY: 440,
           sealX: 518, sealY: 346, sealSize: 100, sealStep: 110 },
         { id: 'certificate-5', file: './certificate-5.png', zh: '红金奖状', en: 'Red Award',
           color: '#9c2a1c', line: '#d08a72',
           nameY: 170, lineY: 210, bodyY: 215, bodyW: 500, maxLines: 2,
-          orgX: 441, orgY: 292, lineH: 26, dateX: 485, dateY: 382,
+          orgX: 441, orgY: 292, lineH: 26, dateX: 441, dateY: 382,
           sealX: 548, sealY: 290, sealSize: 96, sealStep: 106 }
       ];
       var TPL_KEY = 'yf-cert-template';
@@ -452,12 +509,13 @@
         var scale = Math.min((pw - margin * 2) / imgW, (ph - margin * 2) / imgH);
         var w = imgW * scale, h = imgH * scale;
         var x = (pw - w) / 2, y = (ph - h) / 2;
+        var content = 'q\n' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm\n/Im0 Do\nQ\n';
         var objs = [
           '<< /Type /Catalog /Pages 2 0 R >>',
           '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
           '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw.toFixed(2) + ' ' + ph.toFixed(2) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
           '<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBytes.length + ' >>\nstream\n',
-          'q\n' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm\n/Im0 Do\nQ\n'
+          '<< /Length ' + enc.encode(content).length + ' >>\nstream\n' + content + '\nendstream'
         ];
         var chunks = [], offset = 0, offsets = [0];
         function push(u8) { chunks.push(u8); offset += u8.length; }
@@ -466,8 +524,8 @@
         objs.forEach(function (body, i) {
           offsets.push(offset);
           str((i + 1) + ' 0 obj\n' + body);
-          if (i === 3) { push(jpegBytes); str('\nendstream\n'); }
-          str('endobj\n');
+          if (i === 3) { push(jpegBytes); str('\nendstream'); }
+          str('\nendobj\n');
         });
         var xref = offset;
         str('xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n');
@@ -475,23 +533,147 @@
         str('trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
         return new Blob(chunks, { type: 'application/pdf' });
       }
-      document.getElementById('btn-pdf').addEventListener('click', function () {
-        if (!validate()) return;
+      function jpegBytes() {
         var data = canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
         var bin = atob(data), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        downloadBlob(buildPdf(bytes, canvas.width, canvas.height), filename('pdf'));
+        return bytes;
+      }
+      document.getElementById('btn-pdf').addEventListener('click', function () {
+        if (!validate()) return;
+        downloadBlob(buildPdf(jpegBytes(), canvas.width, canvas.height), filename('pdf'));
         setStatus(t('savedPdf'));
       });
 
-      function refreshPrint() { printImg.src = canvas.toDataURL('image/png'); }
+      function refreshPrint() {
+        var src = canvas.toDataURL('image/png');
+        if (printImg.getAttribute('src') !== src) printImg.src = src;
+      }
       document.getElementById('btn-print').addEventListener('click', function () {
         if (!validate()) return;
-        refreshPrint();
         setStatus(t('printing'));
-        window.print();
+        refreshPrint();
+        if (printImg.complete && printImg.naturalWidth) window.print();
+        else printImg.onload = function () { printImg.onload = null; window.print(); };
       });
       window.addEventListener('beforeprint', refreshPrint);
+
+      // ===== 批量导入与 ZIP 打包（store 模式，无第三方依赖） =====
+      var CRC_TABLE = (function () {
+        var arr = new Uint32Array(256);
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          arr[n] = c >>> 0;
+        }
+        return arr;
+      })();
+      function crc32(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function u16(v) { return [v & 255, (v >> 8) & 255]; }
+      function u32(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]; }
+      function buildZip(entries) {
+        var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+        var now = new Date();
+        var dt = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+        var dd = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+        entries.forEach(function (e) {
+          var name = enc.encode(e.name), data = e.data, crc = crc32(data);
+          var local = new Uint8Array([].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dt), u16(dd),
+            u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), Array.from(name)));
+          parts.push(local, data);
+          central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(dt), u16(dd),
+            u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0),
+            u32(0), u32(offset), Array.from(name))));
+          offset += local.length + data.length;
+        });
+        var cdSize = central.reduce(function (s, c) { return s + c.length; }, 0);
+        var eocd = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(entries.length), u16(entries.length),
+          u32(cdSize), u32(offset), u16(0)));
+        return new Blob(parts.concat(central, [eocd]), { type: 'application/zip' });
+      }
+
+      var BATCH_MAX = 200;
+      var batchModal = document.getElementById('batch-modal');
+      var namesEl = document.getElementById('batch-names');
+      var batchStatus = document.getElementById('batch-status');
+      var batchCount = document.getElementById('batch-count');
+      function setBatchMsg(msg) { batchStatus.textContent = msg || ''; }
+      function parseNames() {
+        return namesEl.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      function updateBatchCount() {
+        var n = parseNames().length;
+        batchCount.textContent = n ? (n + (n > BATCH_MAX ? ' / ' + BATCH_MAX : '')) : '';
+      }
+      function openBatch() {
+        if (!document.getElementById('f-detail').value.trim()) { setStatus(t('errDetail')); return; }
+        batchModal.hidden = false;
+        setBatchMsg('');
+        updateBatchCount();
+      }
+      function closeBatch() { batchModal.hidden = true; }
+      document.getElementById('btn-batch').addEventListener('click', openBatch);
+      document.getElementById('batch-close').addEventListener('click', closeBatch);
+      batchModal.addEventListener('click', function (ev) { if (ev.target === batchModal) closeBatch(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !batchModal.hidden) closeBatch(); });
+      namesEl.addEventListener('input', updateBatchCount);
+      document.getElementById('batch-file').addEventListener('change', function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var text;
+          try { text = new TextDecoder('utf-8', { fatal: true }).decode(fr.result); }
+          catch (e) {
+            try { text = new TextDecoder('gbk').decode(fr.result); }
+            catch (e2) { text = new TextDecoder('utf-8').decode(fr.result); }
+          }
+          namesEl.value = text.replace(/^\uFEFF/, '');
+          updateBatchCount();
+        };
+        fr.readAsArrayBuffer(f);
+        ev.target.value = '';
+      });
+      function pngU8() {
+        return new Promise(function (resolve) {
+          canvas.toBlob(function (b) { b.arrayBuffer().then(function (ab) { resolve(new Uint8Array(ab)); }); }, 'image/png');
+        });
+      }
+      function pdfU8() {
+        return buildPdf(jpegBytes(), canvas.width, canvas.height).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+      }
+      async function batchRun(fmt) {
+        var all = parseNames();
+        if (!all.length) { setBatchMsg(t('batchEmpty')); return; }
+        if (all.length > BATCH_MAX) { setBatchMsg(t('batchLimit')); return; }
+        var orig = document.getElementById('f-name').value;
+        var btnPng = document.getElementById('batch-png'), btnPdf = document.getElementById('batch-pdf');
+        btnPng.disabled = btnPdf.disabled = true;
+        var out = [];
+        try {
+          for (var i = 0; i < all.length; i++) {
+            document.getElementById('f-name').value = all[i];
+            draw();
+            var data = fmt === 'png' ? await pngU8() : await pdfU8();
+            var safe = all[i].replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+            out.push({ name: String(i + 1).padStart(2, '0') + '_' + safe + '.' + fmt, data: data });
+            setBatchMsg(t('batchRunning').replace('{i}', i + 1).replace('{n}', all.length));
+            await new Promise(function (r) { setTimeout(r, 0); });
+          }
+          downloadBlob(buildZip(out), t('batchZipName') + '_' + fmt + '.zip');
+          setBatchMsg(t('batchDone').replace('{n}', all.length));
+        } finally {
+          document.getElementById('f-name').value = orig;
+          draw();
+          btnPng.disabled = btnPdf.disabled = false;
+        }
+      }
+      document.getElementById('batch-png').addEventListener('click', function () { batchRun('png'); });
+      document.getElementById('batch-pdf').addEventListener('click', function () { batchRun('pdf'); });
     })();
   </script>
 </body>

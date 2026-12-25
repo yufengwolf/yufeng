@@ -447,9 +447,10 @@
     .filter.is-fav { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
     .filter.is-action { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent); }
     .filter.is-action[aria-pressed="true"] { border-color: transparent; }
-    .filter.is-draggable { cursor: grab; }
+    .filter.is-draggable { cursor: grab; user-select: none; }
     .filter.is-draggable:active { cursor: grabbing; }
     .filter.is-dragging { opacity: .4; }
+    .filter.is-drag-over { border-color: var(--accent); }
     .filter .tag-del { margin-left: 6px; padding: 0 3px; border: 0; background: transparent; color: var(--muted); font-size: .9rem; line-height: 1; cursor: pointer; }
     .filter .tag-del:hover { color: #ff7b7b; }
 
@@ -522,24 +523,6 @@
     .cf-hint { margin: 12px 0 0; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
     .cf-status { margin-top: 10px; font-size: 0.78rem; min-height: 1.2em; color: var(--accent); }
     .cf-status.is-err { color: #ff7b7b; }
-    .cf-cat-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); align-items: center; }
-    .cf-cat-add input { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.78rem; width: 130px; outline: 0; }
-    .cf-cat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .cf-cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.72rem; color: var(--text-soft); }
-    .cf-cat-chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0 2px; }
-    .cf-cat-chip button:hover { color: #ff7b7b; }
-    .cf-tag-manage { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .cf-tag-manage h3 { margin: 0 0 4px; font-size: 0.84rem; }
-    .cf-tag-manage .cf-hint { margin: 0 0 10px; }
-    .cf-tag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .cf-tag-row input { height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.78rem; outline: 0; }
-    .cf-tag-row input:focus { border-color: var(--accent); }
-    .cf-tag-list { display: grid; gap: 6px; margin-top: 10px; max-height: 190px; overflow-y: auto; }
-    .cf-tag-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-hover); }
-    .cf-tag-item input[type="text"] { flex: 1; min-width: 0; height: 30px; }
-    .cf-tag-item .cf-mini { padding: 4px 8px; }
-    .cf-tag-item .cf-order { color: var(--muted); font-family: var(--font-mono); font-size: .7rem; width: 18px; text-align: center; }
-
     /* 关于 + 联系 */
     .about { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 34px; align-items: center; }
     .about h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.2; }
@@ -670,9 +653,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
             <input id="search-input" type="search" placeholder="搜索站点、关键词..." aria-label="搜索站点" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.aria">
           </label>
-          <button class="custom-btn" id="custom-open" type="button" aria-label="管理自定义卡片与配置" data-i18n-aria="custom.aria">
+          <button class="custom-btn" id="custom-open" type="button" aria-label="站点设置与主页配置" data-i18n-aria="custom.aria">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            <span data-i18n="custom.manage">管理标签</span>
+            <span data-i18n="custom.manage">站点设置</span>
           </button>
         </div>
       </div>
@@ -724,38 +707,26 @@
     <div class="cf-dialog" role="dialog" aria-modal="true" aria-labelledby="cf-title">
       <div class="cf-head">
         <div>
-          <h2 id="cf-title" data-i18n="custom.title">布置你的空间</h2>
-          <p data-i18n="custom.modalSub">所有卡片与用途标签都存本地，点爱心可标记常访问；导出 JSON 即可分享或备份。</p>
+          <h2 id="cf-title" data-i18n="custom.title">站点设置</h2>
+          <p data-i18n="custom.modalSub">修改主标题与座右铭，或导入 / 导出个人配置；标签与卡片管理在页面内完成。</p>
         </div>
         <button class="cf-close" id="cf-close" type="button" aria-label="关闭" data-i18n-aria="custom.close">×</button>
       </div>
       <div class="cf-tabs" role="tablist">
-        <button class="cf-tab" id="cf-tab-cards" type="button" role="tab" aria-selected="true" data-tab="cards" data-i18n="custom.tabCards">标签管理</button>
-        <button class="cf-tab" id="cf-tab-brand" type="button" role="tab" aria-selected="false" data-tab="brand" data-i18n="custom.tabBrand">文案设置</button>
+        <button class="cf-tab" id="cf-tab-brand" type="button" role="tab" aria-selected="true" data-tab="brand" data-i18n="custom.tabBrand">文案设置</button>
         <button class="cf-tab" id="cf-tab-config" type="button" role="tab" aria-selected="false" data-tab="config" data-i18n="custom.tabConfig">导入 / 导出</button>
       </div>
-      <div class="cf-body" id="cf-panel-cards" role="tabpanel">
-        <div class="cf-tag-manage">
-          <h3 data-i18n="custom.tagManage">用途标签</h3>
-          <p class="cf-hint" data-i18n="custom.tagManageHint">可新增、改名、调整顺序或删除；改动即时反映到标签栏与卡片。</p>
-          <div class="cf-tag-row">
-            <input id="cf-cat-zh" type="text" maxlength="16" placeholder="新标签名称" data-i18n-placeholder="custom.catZh">
-            <button class="cf-mini" id="cf-cat-add" type="button" data-i18n="custom.addTag">添加标签</button>
-          </div>
-          <div class="cf-tag-list" id="cf-cat-list"></div>
-        </div>
-      </div>
-      <div class="cf-body" id="cf-panel-brand" role="tabpanel" hidden>
+      <div class="cf-body" id="cf-panel-brand" role="tabpanel">
         <form class="cf-form" id="cf-brand-form" style="margin-top:0;padding-top:0;border-top:0">
           <div class="cf-grid2">
-            <div class="cf-field"><label for="cf-hero-zh" data-i18n="custom.titleZh">主标题（中文）</label><input id="cf-hero-zh" type="text" maxlength="80" autocomplete="off"></div>
-            <div class="cf-field"><label for="cf-hero-en" data-i18n="custom.titleEn">主标题（英文）</label><input id="cf-hero-en" type="text" maxlength="80" autocomplete="off"></div>
+            <div class="cf-field"><label for="cf-hero-zh" data-i18n="custom.titleZh">主标题（中文）</label><input id="cf-hero-zh" type="text" maxlength="80" autocomplete="off" placeholder="⌈ {brand} ⌋ 的空间"></div>
+            <div class="cf-field"><label for="cf-hero-en" data-i18n="custom.titleEn">主标题（英文）</label><input id="cf-hero-en" type="text" maxlength="80" autocomplete="off" placeholder="⌈ {brand} ⌋'s Space"></div>
           </div>
           <div class="cf-grid2">
-            <div class="cf-field"><label for="cf-motto-zh" data-i18n="custom.mottoZh">座右铭（中文）</label><textarea id="cf-motto-zh" maxlength="80"></textarea></div>
-            <div class="cf-field"><label for="cf-motto-en" data-i18n="custom.mottoEn">座右铭（英文）</label><textarea id="cf-motto-en" maxlength="80"></textarea></div>
+            <div class="cf-field"><label for="cf-motto-zh" data-i18n="custom.mottoZh">座右铭（中文）</label><textarea id="cf-motto-zh" maxlength="80" placeholder="心之所向，&#10;御风往之"></textarea></div>
+            <div class="cf-field"><label for="cf-motto-en" data-i18n="custom.mottoEn">座右铭（英文）</label><textarea id="cf-motto-en" maxlength="80" placeholder="Where the heart leads,&#10;Yufeng follows."></textarea></div>
           </div>
-          <p class="cf-hint" style="margin:0" data-i18n="custom.brandHint">主标题支持 {brand} 占位符，座右铭支持换行；留空恢复默认，也可直接修改导出的 JSON。</p>
+          <p class="cf-hint" style="margin:0" data-i18n="custom.brandHint">当前已填入默认值，直接修改即可；主标题 {brand} 代表 yufeng / 御风，默认座右铭「心之所向，御风往之」；座右铭支持换行，留空恢复默认。</p>
           <div class="cf-form-actions">
             <button class="cf-mini" id="cf-brand-reset" type="button" data-i18n="custom.brandReset">恢复默认</button>
             <button class="cf-primary" type="submit" data-i18n="custom.brandSave">保存文案</button>
@@ -857,18 +828,17 @@
         'search.placeholder': '搜索站点、关键词...',
         'search.aria': '搜索站点',
         'empty': '没有找到匹配的站点。',
-        'custom.manage': '管理标签',
-        'custom.aria': '管理标签与主页配置',
-        'custom.title': '管理标签',
-        'custom.modalSub': '用途标签可增删改排序；卡片增删在页面卡片末尾完成；导出 JSON 即可备份或分享。',
-        'custom.tabCards': '标签管理',
+        'custom.manage': '站点设置',
+        'custom.aria': '站点设置与主页配置',
+        'custom.title': '站点设置',
+        'custom.modalSub': '修改主标题与座右铭，或导入 / 导出个人配置；标签与卡片管理在页面内完成。',
         'custom.tabBrand': '文案设置',
         'custom.tabConfig': '导入 / 导出',
         'custom.titleZh': '主标题（中文）',
         'custom.titleEn': '主标题（英文）',
         'custom.mottoZh': '座右铭（中文）',
         'custom.mottoEn': '座右铭（英文）',
-        'custom.brandHint': '主标题支持 {brand} 占位符，座右铭支持换行；留空恢复默认，也可直接修改导出的 JSON。',
+        'custom.brandHint': '当前已填入默认值，直接修改即可；主标题 {brand} 代表 yufeng / 御风，默认座右铭「心之所向，御风往之」；座右铭支持换行，留空恢复默认。',
         'custom.brandReset': '恢复默认',
         'custom.brandSave': '保存文案',
         'custom.brandSaved': '文案已保存',
@@ -881,7 +851,10 @@
         'custom.tagAddInline': '+标签',
         'custom.tagManageInline': '+管理',
         'custom.tagManageDone': '完成',
+        'custom.tagManageTip': '拖动排序 · 双击文字改名 · 点 × 删除',
+        'custom.tagFixed': '固定标签，不可修改',
         'custom.tagArchived': '标签已删除，{n} 张卡片已归档到「其他」',
+        'custom.renamed': '标签已改名',
         'custom.builtinReadonly': '内置卡片不可修改或删除',
         'custom.formTitle': '卡片信息',
         'custom.formAdd': '新增卡片',
@@ -898,12 +871,7 @@
         'custom.edit': '编辑',
         'custom.delete': '删除',
         'custom.empty': '还没有卡片。点「添加卡片」新建一张。',
-        'custom.tagManage': '用途标签',
-        'custom.tagManageHint': '可新增、改名、调整顺序或删除；改动即时反映到标签栏与卡片。',
-        'custom.addTag': '添加标签',
-        'custom.tagRename': '改名',
-        'custom.tagUp': '上移',
-        'custom.tagDown': '下移',
+        'custom.tagRename': '双击改名',
         'custom.tagDelete': '删除标签',
         'custom.confirmTagDelete': '确定删除标签「{name}」？卡片将自动归档到「其他」。',
         'custom.export': '导出配置 JSON',
@@ -973,18 +941,17 @@
         'search.placeholder': 'Search sites, keywords...',
         'search.aria': 'Search sites',
         'empty': 'No matching sites found.',
-        'custom.manage': 'Manage Tags',
-        'custom.aria': 'Manage tags and home config',
-        'custom.title': 'Manage Tags',
-        'custom.modalSub': 'Manage tags here; add and edit cards at the end of the grid. Export JSON to back up or share.',
-        'custom.tabCards': 'Tags',
+        'custom.manage': 'Site Settings',
+        'custom.aria': 'Site settings and home config',
+        'custom.title': 'Site Settings',
+        'custom.modalSub': 'Edit the hero title and motto, or import / export your config. Tags and cards are managed on the page.',
         'custom.tabBrand': 'Copy & Motto',
         'custom.tabConfig': 'Import / Export',
         'custom.titleZh': 'Hero title (Chinese)',
         'custom.titleEn': 'Hero title (English)',
         'custom.mottoZh': 'Motto (Chinese)',
         'custom.mottoEn': 'Motto (English)',
-        'custom.brandHint': 'Use {brand} in the hero title and line breaks in the motto. Leave blank to reset, or edit the exported JSON directly.',
+        'custom.brandHint': 'Defaults are filled in — edit them directly. {brand} stands for yufeng / 御风; default motto: "Where the heart leads, Yufeng follows." Line breaks are supported; leave blank to reset.',
         'custom.brandReset': 'Reset to default',
         'custom.brandSave': 'Save copy',
         'custom.brandSaved': 'Copy saved',
@@ -997,7 +964,10 @@
         'custom.tagAddInline': '+ Tag',
         'custom.tagManageInline': '+ Manage',
         'custom.tagManageDone': 'Done',
+        'custom.tagManageTip': 'Drag to reorder · Double-click to rename · Click × to delete',
+        'custom.tagFixed': 'Fixed tag, cannot be changed',
         'custom.tagArchived': 'Tag deleted; {n} cards archived to "Other"',
+        'custom.renamed': 'Tag renamed',
         'custom.builtinReadonly': 'Built-in cards cannot be edited or deleted',
         'custom.formTitle': 'Card details',
         'custom.formAdd': 'New card',
@@ -1014,12 +984,7 @@
         'custom.edit': 'Edit',
         'custom.delete': 'Delete',
         'custom.empty': 'No cards yet. Click "Add Card" to create one.',
-        'custom.tagManage': 'Usage tags',
-        'custom.tagManageHint': 'Add, rename, reorder or delete tags — changes apply instantly to the tag bar and cards.',
-        'custom.addTag': 'Add tag',
-        'custom.tagRename': 'Rename',
-        'custom.tagUp': 'Move up',
-        'custom.tagDown': 'Move down',
+        'custom.tagRename': 'Double-click to rename',
         'custom.tagDelete': 'Delete tag',
         'custom.confirmTagDelete': 'Delete tag "{name}"? Cards will be archived to "Other".',
         'custom.export': 'Export config JSON',
@@ -1168,7 +1133,7 @@
       const del = e.target.closest('[data-tag-del]');
       if (del) {
         e.stopPropagation();
-        if (window.YFHome) window.YFHome.onTagDelete(del.dataset.tagDel);
+        if (window.YFHome) window.YFHome.onTagDelete(del.dataset.tagDel, true);
         return;
       }
       const btn = e.target.closest('.filter');
@@ -1190,6 +1155,16 @@
         history.replaceState(null, '', u.pathname + u.search + u.hash);
       } catch (e) { /* 忽略 */ }
       updateCards();
+    });
+    /* 「+管理」模式下双击标签文字改名 */
+    filtersBox.addEventListener('dblclick', (e) => {
+      if (!window.YFHome || !window.YFHome.isTagManageMode()) return;
+      if (e.target.closest('[data-tag-del]')) return;
+      const btn = e.target.closest('.filter.is-draggable');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.YFHome.onTagRename(btn.dataset.filter);
     });
     searchInput.addEventListener('input', updateCards);
 
@@ -1398,7 +1373,7 @@
       const FAV = FAVORITE;
       const OTHER = '其他';
       const RESERVED = new Set(['全部', FAV]);
-      const BUILTIN_TAGS = new Set(DEFAULTS.tags || []);
+      const FIXED_TAGS = new Set(['全部', FAV, OTHER]); // 仅全部/常访问固定最前、其他固定最后
       const BUILTIN_CARD_IDS = new Set((DEFAULTS.cards || []).map((c) => c.id));
       const modal = document.querySelector('#cf-modal');
       const cardModal = document.querySelector('#card-modal');
@@ -1407,7 +1382,6 @@
       const statusEl = document.querySelector('#cf-status');
       const cardStatusEl = document.querySelector('#card-status');
       const deleteBtn = document.querySelector('#cf-delete');
-      const catListEl = document.querySelector('#cf-cat-list');
       const fileInput = document.querySelector('#cf-import');
       const brandForm = document.querySelector('#cf-brand-form');
       const brandStatus = document.querySelector('#cf-brand-status');
@@ -1418,7 +1392,9 @@
       let editingId = null;
       let tagManageMode = false;
       let cardManageMode = false;
+      let activeTab = 'brand';
       const isBuiltinCard = (c) => BUILTIN_CARD_IDS.has(c.id);
+      const isEditableTag = (name) => !FIXED_TAGS.has(name);
 
       function blankState() {
         return {
@@ -1535,7 +1511,9 @@
         if (Array.isArray(obj.tags)) normTags(obj.tags, tags);
         else if (migrated) tags = migrated.tags;
         else tags = (DEFAULTS.tags || []).slice();
-        tags = tags.filter((x) => !RESERVED.has(x)).slice(0, MAX_TAGS);
+        // 「其他」固定最后，不参与用户排序与改名删除
+        tags = tags.filter((x) => !RESERVED.has(x) && x !== OTHER).slice(0, MAX_TAGS - 1);
+        tags.push(OTHER);
         let cards;
         if (legacy) {
           cards = withDefaults(normCards(migrated.cards));
@@ -1582,15 +1560,17 @@
         if (en) out.en = en;
         return out;
       }
+      const defaultHero = (k) => (k === 'zh' ? '⌈ {brand} ⌋ 的空间' : "⌈ {brand} ⌋'s Space");
+      const defaultMotto = (k) => I18N[k]['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n');
       function titleHTML(k) {
         const b = BRAND[k];
-        const raw = (state.heroTitle && state.heroTitle[k]) || (k === 'zh' ? '⌈ {brand} ⌋ 的空间' : "⌈ {brand} ⌋'s Space");
+        const raw = (state.heroTitle && state.heroTitle[k]) || defaultHero(k);
         const eb = escHtml(b);
         const html = escHtml(raw).replace(/\{brand\}/g, eb);
         return eb && html.indexOf(eb) !== -1 ? html.replace(eb, '<span class="accent">' + eb + '</span>') : html;
       }
       function mottoHTML(k) {
-        const raw = (state.motto && state.motto[k]) || I18N[k]['hero.asideValue'];
+        const raw = (state.motto && state.motto[k]) || defaultMotto(k);
         return escHtml(String(raw).replace(/<br\s*\/?>/gi, '\n')).replace(/\n/g, '<br>');
       }
       function applyBrand() {
@@ -1598,10 +1578,10 @@
         mottoEl.innerHTML = mottoHTML(lang);
       }
       function fillBrandForm() {
-        document.querySelector('#cf-hero-zh').value = state.heroTitle.zh || '';
-        document.querySelector('#cf-hero-en').value = state.heroTitle.en || '';
-        document.querySelector('#cf-motto-zh').value = state.motto.zh || '';
-        document.querySelector('#cf-motto-en').value = state.motto.en || '';
+        document.querySelector('#cf-hero-zh').value = (state.heroTitle && state.heroTitle.zh) || defaultHero('zh');
+        document.querySelector('#cf-hero-en').value = (state.heroTitle && state.heroTitle.en) || defaultHero('en');
+        document.querySelector('#cf-motto-zh').value = (state.motto && state.motto.zh) || defaultMotto('zh');
+        document.querySelector('#cf-motto-en').value = (state.motto && state.motto.en) || defaultMotto('en');
       }
       function projects() {
         return state.cards.map((c) => {
@@ -1615,35 +1595,27 @@
         });
       }
 
-      /* 标签栏顺序：全部 → 常访问 → 用途标签（state.tags）→ +标签 → +管理 */
+      /* 标签栏顺序：全部 → 常访问 → 可编辑用途标签（拖动排序）→ 其他（固定末尾）→ +标签 → +管理 */
       function syncFilters() {
         const ct = t().custom;
-        const items = [['all', escHtml(I18N[lang]['filter.all']), '']]
-          .concat([[FAV, escHtml(I18N[lang]['filter.frequent']), ' is-fav']])
-          .concat(state.tags.map((name) => {
-            const del = (!BUILTIN_TAGS.has(name) && tagManageMode)
+        const movable = state.tags.filter((name) => isEditableTag(name));
+        const items = [['all', escHtml(I18N[lang]['filter.all']), '', '']]
+          .concat([[FAV, escHtml(I18N[lang]['filter.frequent']), ' is-fav', '']])
+          .concat(movable.map((name) => {
+            const del = tagManageMode
               ? `<span class="tag-del" role="button" tabindex="0" data-tag-del="${escHtml(name)}" aria-label="${escHtml(ct.tagDelete)}">×</span>` : '';
-            return [name, escHtml(name) + del, ' is-dynamic' + (tagManageMode ? ' is-draggable' : '')];
+            const attrs = tagManageMode
+              ? ` draggable="true" title="${escHtml(ct.tagManageTip)}"`
+              : '';
+            return [name, `<span class="filter-label">${escHtml(name)}</span>${del}`, ' is-dynamic' + (tagManageMode ? ' is-draggable' : ''), attrs];
           }))
-          .concat([['__add_tag', escHtml(ct.tagAddInline), ' is-action'], ['__manage_tags', escHtml(tagManageMode ? ct.tagManageDone : ct.tagManageInline), ' is-action']]);
-        filtersBox.innerHTML = items.map(([id, label, cls]) =>
-          `<button class="filter${cls}" type="button" data-filter="${escHtml(id)}" aria-pressed="${activeFilter === id}"${id.indexOf('__') === 0 ? ' data-action="1"' : ''}>${label}</button>`
+          .concat([[OTHER, escHtml(OTHER), ' is-dynamic', tagManageMode ? ` title="${escHtml(ct.tagFixed)}"` : '']])
+          .concat([['__add_tag', escHtml(ct.tagAddInline), ' is-action', ''], ['__manage_tags', escHtml(tagManageMode ? ct.tagManageDone : ct.tagManageInline), ' is-action', '']]);
+        filtersBox.innerHTML = items.map(([id, label, cls, attrs]) =>
+          `<button class="filter${cls}" type="button" data-filter="${escHtml(id)}" aria-pressed="${activeFilter === id}"${id.indexOf('__') === 0 ? ' data-action="1"' : ''}${attrs}>${label}</button>`
         ).join('');
         if (activeFilter !== 'all' && !items.some(([id]) => id.indexOf('__') !== 0 && id === activeFilter)) activeFilter = 'all';
         syncFilterPressed();
-      }
-      function renderCatList() {
-        catListEl.innerHTML = state.tags.map((name, i) => {
-          const del = BUILTIN_TAGS.has(name)
-            ? `<span class="cf-mini" title="${escHtml(t().custom.builtinReadonly)}" aria-label="${escHtml(t().custom.builtinReadonly)}" style="opacity:.35;cursor:not-allowed">内置</span>`
-            : `<button class="cf-mini is-danger" type="button" data-act="remove" title="${escHtml(t().custom.tagDelete)}" aria-label="${escHtml(t().custom.tagDelete)}">×</button>`;
-          return `<div class="cf-tag-item" data-tag="${escHtml(name)}">` +
-            `<span class="cf-order">${i + 1}</span>` +
-            `<input type="text" value="${escHtml(name)}" maxlength="16" data-act="rename" aria-label="${escHtml(t().custom.tagRename)}"${BUILTIN_TAGS.has(name) ? ' readonly' : ''}>` +
-            `<button class="cf-mini" type="button" data-act="up" title="${escHtml(t().custom.tagUp)}" aria-label="${escHtml(t().custom.tagUp)}">↑</button>` +
-            `<button class="cf-mini" type="button" data-act="down" title="${escHtml(t().custom.tagDown)}" aria-label="${escHtml(t().custom.tagDown)}">↓</button>` +
-            del + `</div>`;
-        }).join('');
       }
       function renderFormTags(selected) {
         const sel = new Set(selected || []);
@@ -1653,7 +1625,7 @@
         ).join('');
       }
       function refreshAll() {
-        save(); syncFilters(); renderCatList(); render();
+        save(); syncFilters(); render();
       }
       function openForm(card, defaultTags) {
         const builtin = card ? isBuiltinCard(card) : false;
@@ -1679,15 +1651,15 @@
         cardStatus('');
       }
       function setTab(name) {
+        activeTab = name;
         document.querySelectorAll('.cf-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-        document.querySelector('#cf-panel-cards').hidden = name !== 'cards';
         document.querySelector('#cf-panel-brand').hidden = name !== 'brand';
         document.querySelector('#cf-panel-config').hidden = name !== 'config';
         status(''); brandStatus.textContent = '';
       }
       function open() {
         modal.hidden = false; document.body.style.overflow = 'hidden';
-        renderCatList(); fillBrandForm(); status('');
+        fillBrandForm(); setTab(activeTab); status('');
       }
       function close() { modal.hidden = true; document.body.style.overflow = ''; }
 
@@ -1730,6 +1702,7 @@
         tagManageMode = !tagManageMode;
         if (tagManageMode && cardManageMode) { cardManageMode = false; render(); }
         syncFilters();
+        if (tagManageMode) notify(t().custom.tagManageTip);
       }
       function onToggleCardManage() {
         cardManageMode = !cardManageMode;
@@ -1747,29 +1720,31 @@
       function addTag(raw) {
         const name = clean(raw, 16);
         if (!name) { notify(t().custom.errName, true); return false; }
-        if (RESERVED.has(name) || state.tags.indexOf(name) !== -1) { notify(lang === 'en' ? 'Tag already exists' : '标签已存在', true); return false; }
+        if (!isEditableTag(name) || state.tags.indexOf(name) !== -1) { notify(lang === 'en' ? 'Tag already exists' : '标签已存在', true); return false; }
         if (state.tags.length >= MAX_TAGS) { notify(lang === 'en' ? 'Tag limit reached' : '用途标签已达上限', true); return false; }
-        state.tags.push(name);
+        const otherIdx = state.tags.indexOf(OTHER);
+        if (otherIdx === -1) state.tags.push(name);
+        else state.tags.splice(otherIdx, 0, name); // 始终插在「其他」之前
         refreshAll();
         notify(t().custom.catAdded);
         return true;
       }
-      function inlineAddTag() {
-        const btn = filtersBox.querySelector('[data-filter="__add_tag"]');
-        if (!btn) return;
+      function inlineInput(btn, initial, commit) {
         const input = document.createElement('input');
         input.className = 'filter-tag-input';
         input.type = 'text';
         input.maxLength = 16;
+        input.value = initial || '';
         input.placeholder = lang === 'en' ? 'Tag name' : '新标签名称';
         btn.replaceWith(input);
         input.focus();
+        if (initial) input.select();
         let done = false;
-        function finish(commit) {
+        function finish(ok) {
           if (done) return;
           done = true;
           const name = clean(input.value, 16);
-          if (commit && name) addTag(name);
+          if (ok && name) commit(name);
           else syncFilters();
         }
         input.addEventListener('keydown', (e) => {
@@ -1778,8 +1753,17 @@
         });
         input.addEventListener('blur', () => finish(false));
       }
+      function inlineAddTag() {
+        const btn = filtersBox.querySelector('[data-filter="__add_tag"]');
+        if (btn) inlineInput(btn, '', addTag);
+      }
+      function inlineRenameTag(name) {
+        const btn = filtersBox.querySelector(`.filter[data-filter="${CSS.escape(name)}"]`);
+        if (!btn || !isEditableTag(name)) return;
+        inlineInput(btn, name, (next) => renameTag(name, next));
+      }
       function deleteTag(name, skipConfirm) {
-        if (RESERVED.has(name) || BUILTIN_TAGS.has(name)) return;
+        if (!isEditableTag(name)) return;
         const idx = state.tags.indexOf(name);
         if (idx === -1) return;
         if (!skipConfirm && !confirm(t().custom.confirmTagDelete.replace('{name}', name))) return;
@@ -1848,7 +1832,7 @@
       filtersBox.addEventListener('dragstart', (e) => {
         if (!tagManageMode) return;
         const b = e.target.closest('.filter.is-draggable');
-        if (!b) return;
+        if (!b || !isEditableTag(b.dataset.filter)) return e.preventDefault();
         dragTag = b.dataset.filter;
         e.dataTransfer.effectAllowed = 'move';
         try { e.dataTransfer.setData('text/plain', dragTag); } catch (err) {}
@@ -1856,16 +1840,23 @@
       });
       filtersBox.addEventListener('dragover', (e) => {
         if (!tagManageMode || !dragTag) return;
-        if (e.target.closest('.filter.is-draggable')) e.preventDefault();
+        const b = e.target.closest('.filter.is-draggable');
+        if (b && isEditableTag(b.dataset.filter)) { e.preventDefault(); b.classList.add('is-drag-over'); }
+      });
+      filtersBox.addEventListener('dragleave', (e) => {
+        const b = e.target.closest('.filter.is-draggable');
+        if (b) b.classList.remove('is-drag-over');
       });
       filtersBox.addEventListener('drop', (e) => {
         const b = e.target.closest('.filter.is-draggable');
-        if (!tagManageMode || !dragTag || !b || b.dataset.filter === dragTag) return;
-        e.preventDefault();
-        const target = b.dataset.filter;
-        const from = state.tags.indexOf(dragTag);
-        const to = state.tags.indexOf(target);
+        const target = b && b.dataset.filter;
+        const fromName = dragTag;
         dragTag = null;
+        filtersBox.querySelectorAll('.is-dragging,.is-drag-over').forEach((x) => x.classList.remove('is-dragging', 'is-drag-over'));
+        if (!tagManageMode || !fromName || !b || !isEditableTag(fromName) || !isEditableTag(target) || target === fromName) return;
+        e.preventDefault();
+        const from = state.tags.indexOf(fromName);
+        const to = state.tags.indexOf(target);
         if (from === -1 || to === -1 || from === to) return;
         const [item] = state.tags.splice(from, 1);
         state.tags.splice(to, 0, item);
@@ -1873,7 +1864,7 @@
       });
       filtersBox.addEventListener('dragend', () => {
         dragTag = null;
-        filtersBox.querySelectorAll('.is-dragging').forEach((x) => x.classList.remove('is-dragging'));
+        filtersBox.querySelectorAll('.is-dragging,.is-drag-over').forEach((x) => x.classList.remove('is-dragging', 'is-drag-over'));
       });
 
       // 卡片网格拖拽排序（仅「+管理卡片」模式下生效）
@@ -1917,12 +1908,12 @@
       });
       grid.addEventListener('dragend', () => { dragCardId = null; clearDragMarks(); });
 
-      // 用途标签：新增 / 改名 / 排序 / 删除
+      // 用途标签改名（双击标签文字触发；固定标签不可改）
       function renameTag(oldName, raw) {
-        if (BUILTIN_TAGS.has(oldName)) return renderCatList();
+        if (!isEditableTag(oldName)) return syncFilters();
         const next = clean(raw, 16);
-        if (!next || next === oldName || RESERVED.has(next) || state.tags.indexOf(next) !== -1) {
-          return renderCatList();
+        if (!next || next === oldName || !isEditableTag(next) || state.tags.indexOf(next) !== -1) {
+          return syncFilters();
         }
         const idx = state.tags.indexOf(oldName);
         if (idx === -1) return;
@@ -1933,33 +1924,8 @@
           try { const u = new URL(location.href); u.searchParams.set('tag', next); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
         }
         refreshAll();
+        notify(t().custom.renamed);
       }
-      document.querySelector('#cf-cat-add').addEventListener('click', () => {
-        const input = document.querySelector('#cf-cat-zh');
-        if (addTag(input.value)) input.value = '';
-        status(t().custom.catAdded);
-      });
-      document.querySelector('#cf-cat-zh').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); document.querySelector('#cf-cat-add').click(); }
-      });
-      catListEl.addEventListener('change', (e) => {
-        const inp = e.target.closest('input[data-act="rename"]');
-        if (!inp) return;
-        renameTag(inp.closest('.cf-tag-item').dataset.tag, inp.value);
-      });
-      catListEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-act]');
-        if (!btn) return;
-        const name = btn.closest('.cf-tag-item').dataset.tag;
-        const idx = state.tags.indexOf(name);
-        if (idx === -1) return;
-        const act = btn.dataset.act;
-        if (act === 'up' && idx > 0) { [state.tags[idx - 1], state.tags[idx]] = [state.tags[idx], state.tags[idx - 1]]; }
-        else if (act === 'down' && idx < state.tags.length - 1) { [state.tags[idx + 1], state.tags[idx]] = [state.tags[idx], state.tags[idx + 1]]; }
-        else if (act === 'remove') return deleteTag(name);
-        else return;
-        refreshAll();
-      });
 
       // 文案设置
       brandForm.addEventListener('submit', (e) => {
@@ -1979,14 +1945,8 @@
       document.querySelector('#cf-export').addEventListener('click', () => {
         const payload = {
           app: 'yufeng-home', v: 6, exportedAt: new Date().toISOString(),
-          heroTitle: {
-            zh: (state.heroTitle && state.heroTitle.zh) || '⌈ {brand} ⌋ 的空间',
-            en: (state.heroTitle && state.heroTitle.en) || "⌈ {brand} ⌋'s Space"
-          },
-          motto: {
-            zh: (state.motto && state.motto.zh) || I18N.zh['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n'),
-            en: (state.motto && state.motto.en) || I18N.en['hero.asideValue'].replace(/<br\s*\/?>/gi, '\n')
-          },
+          heroTitle: { zh: (state.heroTitle && state.heroTitle.zh) || defaultHero('zh'), en: (state.heroTitle && state.heroTitle.en) || defaultHero('en') },
+          motto: { zh: (state.motto && state.motto.zh) || defaultMotto('zh'), en: (state.motto && state.motto.en) || defaultMotto('en') },
           favorite: FAV,
           tags: state.tags,
           note: lang === 'en'
@@ -2008,7 +1968,7 @@
         if (!file) return;
         try {
           state = normalize(JSON.parse(await file.text()));
-          save(); applyBrand(); fillBrandForm(); syncFilters(); renderCatList(); render();
+          save(); applyBrand(); fillBrandForm(); syncFilters(); render();
           status(t().custom.imported.replace('{n}', state.cards.length));
         } catch (err) { status(t().custom.errJson, true); }
         fileInput.value = '';
@@ -2026,10 +1986,11 @@
       window.YFHome = {
         projects, toggleFavorite,
         isCardManageMode: () => cardManageMode,
-        onAddCard, onEditCard, onToggleCardManage, onToggleTagManage, onAddTag: inlineAddTag, onTagDelete: deleteTag,
+        isTagManageMode: () => tagManageMode,
+        onAddCard, onEditCard, onToggleCardManage, onToggleTagManage, onAddTag: inlineAddTag, onTagRename: inlineRenameTag, onTagDelete: deleteTag,
         onLangChange: () => {
           applyBrand(); fillBrandForm();
-          syncFilters(); renderCatList(); render();
+          syncFilters(); render();
           if (!cardModal.hidden && editingId) renderFormTags((state.cards.find((c) => c.id === editingId) || {}).tags);
         }
       };

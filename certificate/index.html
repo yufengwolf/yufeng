@@ -378,32 +378,32 @@
       var FONT = '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif';
 
       // 模板名直接取仓库图片文件名；内容区在标题与落款之间垂直居中
-      // 已知底图保留精校坐标，新增仓库图片按命名规则自动发现并套用默认坐标
+      // 已知底图保留精校坐标，新增仓库图片按 templates.json 或 certificate-<n> 自动发现并套用默认坐标
       var KNOWN = {
-        'certificate-1': { ext: 'jpg', color: '#2f3d4d', line: '#9aa8b5',
+        '蓝纹荣誉证书': { ext: 'jpg', color: '#2f3d4d', line: '#9aa8b5',
           contentTop: 185, contentBottom: 355, bodyW: 525, maxLines: 3,
-          orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 },
-        'certificate-3': { ext: 'png', color: '#1b4a76', line: '#8aa9c4',
+          orgRight: 640, orgY: 390, lineH: 28, sealSize: 100, sealStep: 108 },
+        '蓝金荣誉证书': { ext: 'png', color: '#1b4a76', line: '#8aa9c4',
           contentTop: 185, contentBottom: 355, bodyW: 520, maxLines: 3,
-          orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 },
-        'certificate-4': { ext: 'png', color: '#7b5248', line: '#c9a79c',
+          orgRight: 640, orgY: 390, lineH: 28, sealSize: 100, sealStep: 108 },
+        '粉花荣誉证书': { ext: 'png', color: '#7b5248', line: '#c9a79c',
           contentTop: 178, contentBottom: 345, bodyW: 455, maxLines: 3,
-          orgX: 411, orgY: 380, lineH: 28, sealX: 440, sealSize: 100, sealStep: 108 },
-        'certificate-5': { ext: 'png', color: '#9c2a1c', line: '#d08a72',
+          orgRight: 615, orgY: 380, lineH: 28, sealSize: 100, sealStep: 108 },
+        '红金奖状': { ext: 'png', color: '#9c2a1c', line: '#d08a72',
           contentTop: 175, contentBottom: 298, bodyW: 500, maxLines: 2,
-          orgX: 441, orgY: 330, lineH: 26, sealX: 470, sealSize: 96, sealStep: 104 }
+          orgRight: 640, orgY: 330, lineH: 26, sealSize: 96, sealStep: 104 }
       };
       var DEFAULT_LAYOUT = { color: '#2f3d4d', line: '#9aa8b5',
         contentTop: 185, contentBottom: 355, bodyW: 525, maxLines: 3,
-        orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 };
+        orgRight: 640, orgY: 390, lineH: 28, sealSize: 100, sealStep: 108 };
       function makeTemplate(id, file, cfg, custom) {
         return Object.assign({ id: id, file: file, zh: id, en: id, custom: !!custom }, DEFAULT_LAYOUT, cfg || {});
       }
-      var TEMPLATES = Object.keys(KNOWN).sort().map(function (id) {
+      var TEMPLATES = Object.keys(KNOWN).map(function (id) {
         return makeTemplate(id, './' + id + '.' + KNOWN[id].ext, KNOWN[id], false);
       });
       var TPL_KEY = 'yf-cert-template';
-      var tplId = 'certificate-1';
+      var tplId = '蓝纹荣誉证书';
       try { var saved = localStorage.getItem(TPL_KEY); if (saved && TEMPLATES.some(function (x) { return x.id === saved; })) tplId = saved; } catch (e) {}
       var tpl = TEMPLATES[0];
       function currentTpl() { return tpl; }
@@ -519,22 +519,23 @@
           ctx.fillText(lines[i], 115, bodyY + i * bodyLineH);
         }
 
-        // 右下角落款：机构行与日期行紧挨同左对齐，红章直接压在两行文字之上
+        // 右下角落款：机构行与日期行紧挨同右对齐，红章直接压在两行文字之上
         var orgLines = orgs.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
         var dateY = cfg.orgY + Math.max(1, orgLines.length) * cfg.lineH;
         ctx.font = '14px ' + FONT;
-        ctx.textAlign = 'left';
+        ctx.textAlign = 'right';
         for (var j = 0; j < orgLines.length; j++) {
-          ctx.fillText(orgLines[j], cfg.orgX, cfg.orgY + j * cfg.lineH, 240);
+          ctx.fillText(orgLines[j], cfg.orgRight, cfg.orgY + j * cfg.lineH, 240);
         }
-        if (date) ctx.fillText(date, cfg.orgX, dateY, 240);
+        if (date) ctx.fillText(date, cfg.orgRight, dateY, 240);
 
         if (showSeal) {
           // 印章垂直居中覆盖整个落款块，形成直接盖章压字的叠压效果
           var sealY = (cfg.orgY + dateY + 18 - cfg.sealSize) / 2;
+          var sealX = cfg.orgRight - cfg.sealSize - 18;
           for (var k = 0; k < orgLines.length; k++) {
             var seal = makeSealCanvas(orgLines[k]);
-            if (seal) ctx.drawImage(seal, cfg.sealX - k * cfg.sealStep, sealY, cfg.sealSize, cfg.sealSize);
+            if (seal) ctx.drawImage(seal, sealX - k * cfg.sealStep, sealY, cfg.sealSize, cfg.sealSize);
           }
         }
       }
@@ -587,33 +588,51 @@
         if (btn) selectTemplate(btn.getAttribute('data-tpl'));
       });
       function sortTemplates() {
+        var order = Object.keys(KNOWN);
         TEMPLATES.sort(function (a, b) {
           if (a.custom !== b.custom) return a.custom ? 1 : -1;
+          var ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+          if (ia >= 0 || ib >= 0) return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib);
           var na = parseInt(a.id.replace(/\D/g, ''), 10), nb = parseInt(b.id.replace(/\D/g, ''), 10);
           return (isNaN(na) ? 9999 : na) - (isNaN(nb) ? 9999 : nb);
         });
       }
+      sortTemplates();
       renderTemplates();
       selectTemplate(tplId);
 
-      // 仓库新增 certificate-<n>.jpg / .png 即自动成为模板，名称取文件名
+      // 仓库新增底图即自动成为模板，名称取文件名：
+      // 中文/自定义名写进 templates.json，或按 certificate-<n>.jpg/.png 命名
       function discoverTemplates() {
-        var jobs = [];
-        for (var n = 1; n <= 20; n++) {
-          ['jpg', 'png'].forEach(function (ext) {
-            jobs.push({ id: 'certificate-' + n, file: './certificate-' + n + '.' + ext });
+        function probe(files) {
+          var jobs = files.map(function (f) {
+            var stem = f.replace(/\.[^.]+$/, '');
+            return { id: stem, file: './' + f };
+          });
+          return Promise.all(jobs.map(function (j) {
+            return fetch(j.file, { method: 'HEAD' }).then(function (r) { return r.ok ? j : null; }).catch(function () { return null; });
+          })).then(function (hits) {
+            var changed = false;
+            hits.filter(Boolean).forEach(function (h) {
+              if (TEMPLATES.some(function (x) { return x.id === h.id; })) return;
+              TEMPLATES.push(makeTemplate(h.id, h.file, KNOWN[h.id], false));
+              changed = true;
+            });
+            if (changed) { sortTemplates(); renderTemplates(); }
           });
         }
-        Promise.all(jobs.map(function (j) {
-          return fetch(j.file, { method: 'HEAD' }).then(function (r) { return r.ok ? j : null; }).catch(function () { return null; });
-        })).then(function (hits) {
-          var changed = false;
-          hits.filter(Boolean).forEach(function (h) {
-            if (TEMPLATES.some(function (x) { return x.id === h.id; })) return;
-            TEMPLATES.push(makeTemplate(h.id, h.file, KNOWN[h.id], false));
-            changed = true;
-          });
-          if (changed) { sortTemplates(); renderTemplates(); }
+        var numbered = [];
+        for (var n = 1; n <= 20; n++) {
+          ['jpg', 'png'].forEach(function (ext) { numbered.push('certificate-' + n + '.' + ext); });
+        }
+        fetch('./templates.json').then(function (r) {
+          if (!r.ok) throw new Error('no manifest');
+          return r.json();
+        }).then(function (list) {
+          var named = Array.isArray(list) ? list : [];
+          return probe(named.concat(numbered));
+        }).catch(function () {
+          return probe(numbered);
         });
       }
       discoverTemplates();
@@ -629,7 +648,7 @@
         var name = f.name.replace(/\.[^.]+$/, '');
         var fr = new FileReader();
         fr.onload = function () {
-          var item = makeTemplate(id, fr.result, KNOWN['certificate-1'], true);
+          var item = makeTemplate(id, fr.result, KNOWN['蓝纹荣誉证书'], true);
           item.zh = name; item.en = name;
           TEMPLATES.push(item);
           sortTemplates();

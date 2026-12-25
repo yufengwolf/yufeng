@@ -237,24 +237,29 @@
       var bgReady = false;
       var FONT = '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif';
 
-      // 右下角落款与印章锚点按各底图留白分别校准，避免压到角花 / 花带
+      // 落款与印章坐标沿用原版 022.证书生成器.html（org 441,356 / date 485,450 / seal 548,350,100×100）
+      // 仅按各底图角花与底部花带做整体平移，保持「印章盖在机构与日期之上」的相对关系
       var TEMPLATES = [
         { id: 'certificate-1', file: './certificate-1.jpg', zh: '蓝纹荣誉证书', en: 'Blue Classic',
-          color: '#2f3d4d', line: '#9aa8b5', sealColor: '#c4261d',
+          color: '#2f3d4d', line: '#9aa8b5',
           nameY: 180, lineY: 220, bodyY: 237, bodyW: 525, maxLines: 3,
-          signRight: 640, orgY: 420, lineH: 26, dateGap: 10, sealX: 600, sealY: 368, sealR: 37, sealStep: 84 },
+          orgX: 441, orgY: 356, lineH: 30, dateX: 485, dateY: 450,
+          sealX: 548, sealY: 356, sealSize: 100, sealStep: 110 },
         { id: 'certificate-3', file: './certificate-3.png', zh: '蓝金荣誉证书', en: 'Blue & Gold',
-          color: '#1b4a76', line: '#8aa9c4', sealColor: '#c4261d',
+          color: '#1b4a76', line: '#8aa9c4',
           nameY: 168, lineY: 208, bodyY: 222, bodyW: 520, maxLines: 3,
-          signRight: 645, orgY: 420, lineH: 26, dateGap: 10, sealX: 608, sealY: 368, sealR: 37, sealStep: 84 },
+          orgX: 441, orgY: 356, lineH: 30, dateX: 485, dateY: 450,
+          sealX: 548, sealY: 356, sealSize: 100, sealStep: 110 },
         { id: 'certificate-4', file: './certificate-4.png', zh: '粉花荣誉证书', en: 'Blossom',
-          color: '#7b5248', line: '#c9a79c', sealColor: '#c4261d',
+          color: '#7b5248', line: '#c9a79c',
           nameY: 165, lineY: 205, bodyY: 218, bodyW: 455, maxLines: 3,
-          signRight: 575, orgY: 395, lineH: 26, dateGap: 10, sealX: 540, sealY: 342, sealR: 35, sealStep: 80 },
+          orgX: 411, orgY: 346, lineH: 30, dateX: 455, dateY: 440,
+          sealX: 518, sealY: 346, sealSize: 100, sealStep: 110 },
         { id: 'certificate-5', file: './certificate-5.png', zh: '红金奖状', en: 'Red Award',
-          color: '#9c2a1c', line: '#d08a72', sealColor: '#9e120c',
+          color: '#9c2a1c', line: '#d08a72',
           nameY: 170, lineY: 210, bodyY: 215, bodyW: 500, maxLines: 2,
-          signRight: 640, orgY: 332, lineH: 26, dateGap: 10, sealX: 600, sealY: 284, sealR: 31, sealStep: 76 }
+          orgX: 441, orgY: 292, lineH: 26, dateX: 485, dateY: 382,
+          sealX: 548, sealY: 290, sealSize: 96, sealStep: 106 }
       ];
       var TPL_KEY = 'yf-cert-template';
       var tplId = 'certificate-1';
@@ -293,42 +298,42 @@
         return lines;
       }
 
-      function drawStar(c, cx, cy, outer, inner) {
-        c.beginPath();
-        for (var i = 0; i < 10; i++) {
-          var r = i % 2 === 0 ? outer : inner;
-          var a = -Math.PI / 2 + i * Math.PI / 5;
-          var x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-          if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
-        }
-        c.closePath(); c.fill();
-      }
-
-      function drawSeal(c, rawText, cx, cy, r, color) {
-        var s = Array.from(String(rawText || '').trim()).slice(0, 12);
-        if (!s.length) return;
-        var col = color || '#c4261d';
-        c.save();
-        c.translate(cx, cy);
-        c.strokeStyle = col; c.fillStyle = col;
-        c.lineWidth = 2.6;
-        c.beginPath(); c.arc(0, 0, r - 2, 0, Math.PI * 2); c.stroke();
-        c.lineWidth = 1;
-        c.beginPath(); c.arc(0, 0, r - 7, 0, Math.PI * 2); c.stroke();
-        drawStar(c, 0, 0, r * 0.24, r * 0.10);
-        var total = Math.PI * 1.5;
-        var start = -total / 2;
-        c.font = Math.max(9, Math.min(13, 108 / s.length)) + 'px ' + FONT;
-        c.textAlign = 'center'; c.textBaseline = 'middle';
+      // 印章：复刻原版 022.证书生成器.html 的 200×200 红章（外框 + 五角星 + 环形大字）
+      function makeSealCanvas(rawText) {
+        var s = Array.from(String(rawText || '').trim()).slice(0, 14);
+        if (!s.length) return null;
+        var c = document.createElement('canvas');
+        c.width = 200; c.height = 200;
+        var x = c.getContext('2d');
+        x.fillStyle = 'rgb(196,38,29)';
+        x.strokeStyle = 'rgb(196,38,29)';
+        x.beginPath(); x.lineWidth = 4; x.arc(100, 100, 96, 0, 2 * Math.PI); x.stroke();
+        x.beginPath(); x.lineWidth = 1;
+        var sx = 76, sy = 88;
+        x.moveTo(sx, sy);
+        x.lineTo(sx + 20, sy);
+        x.lineTo(sx + 20 + 7, sy - 20);
+        x.lineTo(sx + 20 + 7 + 6, sy);
+        x.lineTo(sx + 20 + 7 + 6 + 20, sy);
+        x.lineTo(sx + 20 + 7 + 6 + 20 - 16, sy + 13);
+        x.lineTo(sx + 20 + 7 + 6 + 20 - 16 + 5, sy + 13 + 20);
+        x.lineTo(sx + 20 + 7 + 6 + 20 - 16 + 5 - 16, sy + 20);
+        x.lineTo(sx + 20 + 7 + 6 + 20 - 16 + 5 - 16 - 18, sy + 13 + 20);
+        x.lineTo(sx + 20 + 7 + 6 + 20 - 16 + 5 - 16 - 18 + 6, sy + 13);
+        x.closePath(); x.fill();
+        x.translate(100, 100);
+        x.font = (s.length > 11 ? 20 : 26) + 'px Helvetica, ' + FONT;
+        var angle = s.length > 1 ? 4 * Math.PI / (3 * (s.length - 1)) : 0;
         for (var i = 0; i < s.length; i++) {
-          var a = s.length === 1 ? 0 : start + total * i / (s.length - 1);
-          c.save();
-          c.rotate(a);
-          c.translate(0, -r * 0.72);
-          c.fillText(s[i], 0, 0);
-          c.restore();
+          if (i === 0) x.rotate(.8 * Math.PI);
+          else x.rotate(angle);
+          x.save();
+          x.translate(70, 0);
+          x.rotate(Math.PI / 2);
+          x.fillText(s[i], 0, 5);
+          x.restore();
         }
-        c.restore();
+        return c;
       }
 
       function draw() {
@@ -365,23 +370,20 @@
           ctx.fillText(lines[i], 115, cfg.bodyY + i * (size + 12));
         }
 
-        // 右下角落款：印章在上，颁发机构与日期在下，统一右对齐
+        // 右下角落款：先写颁发机构与日期，再把红章盖在上面
         var orgLines = orgs.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
         ctx.font = '14px ' + FONT;
-        ctx.textAlign = 'right';
+        ctx.textAlign = 'left';
         for (var j = 0; j < orgLines.length; j++) {
-          ctx.fillText(orgLines[j], cfg.signRight, cfg.orgY + j * cfg.lineH, 240);
+          ctx.fillText(orgLines[j], cfg.orgX, cfg.orgY + j * cfg.lineH, 240);
         }
-        if (date) ctx.fillText(date, cfg.signRight, cfg.orgY + orgLines.length * cfg.lineH + cfg.dateGap, 240);
+        if (date) ctx.fillText(date, cfg.dateX, cfg.dateY, 240);
 
-        // 红色印章在颁发机构 / 日期正上方
         if (showSeal) {
-          var prev = ctx.fillStyle;
-          ctx.fillStyle = cfg.sealColor;
           for (var k = 0; k < orgLines.length; k++) {
-            drawSeal(ctx, orgLines[k], cfg.sealX - k * cfg.sealStep, cfg.sealY, cfg.sealR, cfg.sealColor);
+            var seal = makeSealCanvas(orgLines[k]);
+            if (seal) ctx.drawImage(seal, cfg.sealX - k * cfg.sealStep, cfg.sealY, cfg.sealSize, cfg.sealSize);
           }
-          ctx.fillStyle = prev;
         }
       }
 

@@ -74,6 +74,8 @@
     .field textarea { resize: vertical; min-height: 76px; line-height: 1.6; }
     .field .hint { margin: 5px 0 0; font-size: .72rem; color: var(--muted); }
     .tpl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tpl-tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .tpl-tools .mini-btn { flex: 1; justify-content: center; text-align: center; font-size: .74rem; }
     .tpl {
       padding: 0; border: 2px solid var(--border); border-radius: 10px; overflow: hidden;
       background: var(--bg); cursor: pointer; text-align: left; font-family: inherit;
@@ -164,6 +166,10 @@
         <div class="field">
           <label data-i18n="tplLabel">证书模板</label>
           <div class="tpl-list" id="tpl-list"></div>
+          <div class="tpl-tools">
+            <label class="mini-btn file-btn"><input type="file" id="tpl-file" accept="image/*" hidden><span data-i18n="tplImport">导入自定义底图</span></label>
+            <button class="mini-btn" id="tpl-clear" type="button" hidden data-i18n="tplClear">清除自定义</button>
+          </div>
         </div>
         <div class="field">
           <label for="f-name" data-i18n="nameLabel">获奖人</label>
@@ -232,7 +238,9 @@
       var I18N = {
         zh: {
           title: '荣誉证书生成器', subtitle: '输入文字实时预览，导出 PNG / PDF 或一键打印',
-          tplLabel: '证书模板', nameLabel: '获奖人', namePh: '例如：林一怂儿',
+          tplLabel: '证书模板', tplImport: '导入自定义底图', tplClear: '清除自定义',
+          tplImported: '自定义底图已导入', tplImportErr: '图片读取失败，请换一张',
+          nameLabel: '获奖人', namePh: '例如：林一怂儿',
           presetLabel: '文案场景（选后可任意修改）', presetCustom: '自定义 / 手动填写',
           detailLabel: '正文 / 获奖成就',
           detailPh: '写下授予理由或正文内容，支持换行', orgsLabel: '颁发机构',
@@ -250,7 +258,9 @@
         },
         en: {
           title: 'Certificate Maker', subtitle: 'Type your text, preview live, export PNG / PDF or print',
-          tplLabel: 'Template', nameLabel: 'Recipient', namePh: 'e.g. Alex Chen',
+          tplLabel: 'Template', tplImport: 'Import background', tplClear: 'Clear custom',
+          tplImported: 'Custom background imported', tplImportErr: 'Failed to read image',
+          nameLabel: 'Recipient', namePh: 'e.g. Alex Chen',
           presetLabel: 'Citation preset (editable)', presetCustom: 'Custom / Write your own',
           detailLabel: 'Citation / Body text',
           detailPh: 'Write the achievement or message; line breaks are supported', orgsLabel: 'Issuing organizations',
@@ -367,26 +377,31 @@
       var bgReady = false;
       var FONT = '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif';
 
-      // 右下角落款：机构行与日期行紧挨、左对齐，红章直接压在两行文字之上
-      // 按各底图角花与底部花带整体平移落款块
-      var TEMPLATES = [
-        { id: 'certificate-1', file: './certificate-1.jpg', zh: '蓝纹荣誉证书', en: 'Blue Classic',
-          color: '#2f3d4d', line: '#9aa8b5',
-          nameY: 180, lineY: 220, bodyY: 237, bodyW: 525, maxLines: 3,
+      // 模板名直接取仓库图片文件名；内容区在标题与落款之间垂直居中
+      // 已知底图保留精校坐标，新增仓库图片按命名规则自动发现并套用默认坐标
+      var KNOWN = {
+        'certificate-1': { ext: 'jpg', color: '#2f3d4d', line: '#9aa8b5',
+          contentTop: 185, contentBottom: 355, bodyW: 525, maxLines: 3,
           orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 },
-        { id: 'certificate-3', file: './certificate-3.png', zh: '蓝金荣誉证书', en: 'Blue & Gold',
-          color: '#1b4a76', line: '#8aa9c4',
-          nameY: 168, lineY: 208, bodyY: 222, bodyW: 520, maxLines: 3,
+        'certificate-3': { ext: 'png', color: '#1b4a76', line: '#8aa9c4',
+          contentTop: 185, contentBottom: 355, bodyW: 520, maxLines: 3,
           orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 },
-        { id: 'certificate-4', file: './certificate-4.png', zh: '粉花荣誉证书', en: 'Blossom',
-          color: '#7b5248', line: '#c9a79c',
-          nameY: 165, lineY: 205, bodyY: 218, bodyW: 455, maxLines: 3,
+        'certificate-4': { ext: 'png', color: '#7b5248', line: '#c9a79c',
+          contentTop: 178, contentBottom: 345, bodyW: 455, maxLines: 3,
           orgX: 411, orgY: 380, lineH: 28, sealX: 440, sealSize: 100, sealStep: 108 },
-        { id: 'certificate-5', file: './certificate-5.png', zh: '红金奖状', en: 'Red Award',
-          color: '#9c2a1c', line: '#d08a72',
-          nameY: 170, lineY: 210, bodyY: 215, bodyW: 500, maxLines: 2,
+        'certificate-5': { ext: 'png', color: '#9c2a1c', line: '#d08a72',
+          contentTop: 175, contentBottom: 298, bodyW: 500, maxLines: 2,
           orgX: 441, orgY: 330, lineH: 26, sealX: 470, sealSize: 96, sealStep: 104 }
-      ];
+      };
+      var DEFAULT_LAYOUT = { color: '#2f3d4d', line: '#9aa8b5',
+        contentTop: 185, contentBottom: 355, bodyW: 525, maxLines: 3,
+        orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 };
+      function makeTemplate(id, file, cfg, custom) {
+        return Object.assign({ id: id, file: file, zh: id, en: id, custom: !!custom }, DEFAULT_LAYOUT, cfg || {});
+      }
+      var TEMPLATES = Object.keys(KNOWN).sort().map(function (id) {
+        return makeTemplate(id, './' + id + '.' + KNOWN[id].ext, KNOWN[id], false);
+      });
       var TPL_KEY = 'yf-cert-template';
       var tplId = 'certificate-1';
       try { var saved = localStorage.getItem(TPL_KEY); if (saved && TEMPLATES.some(function (x) { return x.id === saved; })) tplId = saved; } catch (e) {}
@@ -477,13 +492,6 @@
         ctx.fillStyle = cfg.color;
         ctx.strokeStyle = cfg.line;
 
-        // 获奖人 + 下划线
-        ctx.font = 'bold 26px ' + FONT;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(name, 102 + 255 / 2, cfg.nameY, 245);
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(102, cfg.lineY); ctx.lineTo(347, cfg.lineY); ctx.stroke();
-
         // 正文：按宽度自动换行，超长时自动缩小字号
         var lines = [], size = 22;
         for (; size >= 14; size -= 2) {
@@ -491,9 +499,24 @@
           lines = wrapText(ctx, detail, cfg.bodyW);
           if (lines.length <= cfg.maxLines) break;
         }
+        // 「获奖人 + 下划线 + 正文」整体在标题与落款之间垂直居中，下边界贴近落款
+        var nameH = 30, nameToLine = 14, lineToBody = 16, bodyLineH = size + 12;
+        var blockH = nameH + nameToLine + lineToBody + lines.length * bodyLineH;
+        var blockY = cfg.contentTop + (cfg.contentBottom - cfg.contentTop - blockH) / 2;
+        if (blockY + blockH > cfg.contentBottom) blockY = cfg.contentBottom - blockH;
+        if (blockY < cfg.contentTop - 20) blockY = cfg.contentTop - 20;
+        var nameY = blockY, lineY = blockY + nameH + nameToLine, bodyY = lineY + lineToBody;
+
+        ctx.font = 'bold 26px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(name, 102 + 255 / 2, nameY, 245);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(102, lineY); ctx.lineTo(347, lineY); ctx.stroke();
+
+        ctx.font = size + 'px ' + FONT;
         ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         for (var i = 0; i < lines.length; i++) {
-          ctx.fillText(lines[i], 115, cfg.bodyY + i * (size + 12));
+          ctx.fillText(lines[i], 115, bodyY + i * bodyLineH);
         }
 
         // 右下角落款：机构行与日期行紧挨同左对齐，红章直接压在两行文字之上
@@ -546,7 +569,7 @@
           var active = item.id === tplId;
           return '<button class="tpl' + (active ? ' is-active' : '') + '" type="button" data-tpl="' + item.id + '" aria-pressed="' + active + '">' +
             '<img src="' + item.file + '" alt="' + item.zh + '">' +
-            '<span>' + (lang === 'en' ? item.en : item.zh) + '</span></button>';
+            '<span>' + item.zh + '</span></button>';
         }).join('');
       }
       function selectTemplate(id) {
@@ -563,8 +586,68 @@
         var btn = ev.target.closest('[data-tpl]');
         if (btn) selectTemplate(btn.getAttribute('data-tpl'));
       });
+      function sortTemplates() {
+        TEMPLATES.sort(function (a, b) {
+          if (a.custom !== b.custom) return a.custom ? 1 : -1;
+          var na = parseInt(a.id.replace(/\D/g, ''), 10), nb = parseInt(b.id.replace(/\D/g, ''), 10);
+          return (isNaN(na) ? 9999 : na) - (isNaN(nb) ? 9999 : nb);
+        });
+      }
       renderTemplates();
       selectTemplate(tplId);
+
+      // 仓库新增 certificate-<n>.jpg / .png 即自动成为模板，名称取文件名
+      function discoverTemplates() {
+        var jobs = [];
+        for (var n = 1; n <= 20; n++) {
+          ['jpg', 'png'].forEach(function (ext) {
+            jobs.push({ id: 'certificate-' + n, file: './certificate-' + n + '.' + ext });
+          });
+        }
+        Promise.all(jobs.map(function (j) {
+          return fetch(j.file, { method: 'HEAD' }).then(function (r) { return r.ok ? j : null; }).catch(function () { return null; });
+        })).then(function (hits) {
+          var changed = false;
+          hits.filter(Boolean).forEach(function (h) {
+            if (TEMPLATES.some(function (x) { return x.id === h.id; })) return;
+            TEMPLATES.push(makeTemplate(h.id, h.file, KNOWN[h.id], false));
+            changed = true;
+          });
+          if (changed) { sortTemplates(); renderTemplates(); }
+        });
+      }
+      discoverTemplates();
+
+      // 本地图片导入为临时自定义模板（仅本次会话有效）
+      var tplFile = document.getElementById('tpl-file');
+      var tplClear = document.getElementById('tpl-clear');
+      function refreshClearBtn() { tplClear.hidden = !TEMPLATES.some(function (x) { return x.custom; }); }
+      tplFile.addEventListener('change', function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var id = 'custom-' + Date.now();
+        var name = f.name.replace(/\.[^.]+$/, '');
+        var fr = new FileReader();
+        fr.onload = function () {
+          var item = makeTemplate(id, fr.result, KNOWN['certificate-1'], true);
+          item.zh = name; item.en = name;
+          TEMPLATES.push(item);
+          sortTemplates();
+          refreshClearBtn();
+          selectTemplate(id);
+          setStatus(t('tplImported'));
+        };
+        fr.onerror = function () { setStatus(t('tplImportErr')); };
+        fr.readAsDataURL(f);
+        ev.target.value = '';
+      });
+      tplClear.addEventListener('click', function () {
+        TEMPLATES = TEMPLATES.filter(function (x) { return !x.custom; });
+        refreshClearBtn();
+        if (TEMPLATES.every(function (x) { return x.id !== tplId; })) selectTemplate(TEMPLATES[0].id);
+        else renderTemplates();
+        setStatus('');
+      });
 
       function filename(ext) {
         var name = document.getElementById('f-name').value.trim() || 'certificate';

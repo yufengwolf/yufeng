@@ -17,7 +17,7 @@
 ## 内置子页面
 
 - `2048/index.html`：极简 4096 网页版（详见 `2048/`）
-- `certificate/index.html`：荣誉证书生成器（源自 H5.Examples `022.证书生成器.html`），支持自由输入获奖人/正文/机构/日期、实时 2× 高清预览、自动换行与印章、导出 PNG / PDF（纯前端生成、无第三方依赖）、一键 A4 横向打印
+- `certificate/index.html`：荣誉证书生成器（源自 H5.Examples `022.证书生成器.html`），4 套底图模板可选（`certificate-1.jpg`、`certificate-3.png`、`certificate-4.png`、`certificate-5.png`，选择记在 `yf-cert-template`）；支持自由输入获奖人/正文/机构/日期、实时 2× 高清预览、自动换行、右下角印章在上 + 机构/日期右对齐在下（各模板独立校准落点避开角花）、导出 PNG / PDF（纯前端生成、无第三方依赖）、一键 A4 横向打印
 
 ## 数据模型与扩展方式
 

@@ -45,7 +45,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       transition: background .25s ease, color .25s ease;
     }
-    .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 32px 48px; }
+    .wrap { width: 90%; max-width: 1440px; margin: 0 auto; padding: 28px 0 48px; }
     .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
     .head h1 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -.01em; }
     .head p { margin: 6px 0 0; color: var(--muted); font-size: .84rem; }
@@ -57,8 +57,9 @@
     }
     .mini-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
 
-    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .layout { display: flex; flex-direction: column; gap: 24px; align-items: stretch; }
     .panel {
+      width: 100%; max-width: 760px; margin: 0 auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
     }
@@ -110,7 +111,7 @@
     .preview-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
     #cert-canvas {
-      display: block; width: 100%; max-width: 860px; height: auto; border-radius: 10px;
+      display: block; width: 100%; height: auto; border-radius: 10px;
       box-shadow: var(--shadow); background: #fff;
     }
     #print-sheet { display: none; }
@@ -127,8 +128,8 @@
     }
     @media (max-width: 959px) {
       /* 避开左上角固定的侧栏展开按钮 */
-      .wrap { padding: 56px 16px 36px; }
-      .layout { grid-template-columns: 1fr; gap: 18px; }
+      .wrap { width: 90%; padding: 56px 0 36px; }
+      .layout { gap: 18px; }
       .panel { padding: 16px; }
       .head h1 { font-size: 1.25rem; }
     }

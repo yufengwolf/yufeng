@@ -221,7 +221,7 @@
           title: '荣誉证书生成器', subtitle: '输入文字实时预览，导出 PNG / PDF 或一键打印',
           tplLabel: '证书模板', tplImport: '导入自定义底图', tplClear: '清除自定义',
           tplImported: '自定义底图已导入', tplImportErr: '图片读取失败，请换一张',
-          nameLabel: '获奖人', namePh: '例如：林一怂儿',
+          nameLabel: '获奖人', namePh: '例如：张三',
           presetLabel: '文案场景（选后可任意修改）', presetCustom: '自定义 / 手动填写',
           detailLabel: '正文 / 获奖成就',
           detailPh: '写下授予理由或正文内容，支持换行', orgsLabel: '颁发机构',
@@ -404,7 +404,7 @@
           : d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
       }
       document.getElementById('f-date').value = todayText();
-      document.getElementById('f-name').value = lang === 'en' ? 'Alex Chen' : '林一怂儿';
+      document.getElementById('f-name').value = lang === 'en' ? 'Alex Chen' : '张三';
       document.getElementById('f-detail').value = lang === 'en'
         ? 'For outstanding creativity and a remarkably bug-free year. This certificate is proudly presented in recognition of your achievements.'
         : '在年度评选中以出色的创意与令人钦佩的坚持脱颖而出，特发此证，以资鼓励。';

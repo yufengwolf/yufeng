@@ -294,29 +294,25 @@
       var bgReady = false;
       var FONT = '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif';
 
-      // 落款与印章坐标沿用原版 022.证书生成器.html（org 441,356 / date 485,450 / seal 548,350,100×100）
-      // 仅按各底图角花与底部花带做整体平移，保持「印章盖在机构与日期之上」的相对关系
+      // 右下角落款：机构行与日期行紧挨、左对齐，红章直接压在两行文字之上
+      // 按各底图角花与底部花带整体平移落款块
       var TEMPLATES = [
         { id: 'certificate-1', file: './certificate-1.jpg', zh: '蓝纹荣誉证书', en: 'Blue Classic',
           color: '#2f3d4d', line: '#9aa8b5',
           nameY: 180, lineY: 220, bodyY: 237, bodyW: 525, maxLines: 3,
-          orgX: 441, orgY: 356, lineH: 30, dateX: 441, dateY: 450,
-          sealX: 548, sealY: 356, sealSize: 100, sealStep: 110 },
+          orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 },
         { id: 'certificate-3', file: './certificate-3.png', zh: '蓝金荣誉证书', en: 'Blue & Gold',
           color: '#1b4a76', line: '#8aa9c4',
           nameY: 168, lineY: 208, bodyY: 222, bodyW: 520, maxLines: 3,
-          orgX: 441, orgY: 356, lineH: 30, dateX: 441, dateY: 450,
-          sealX: 548, sealY: 356, sealSize: 100, sealStep: 110 },
+          orgX: 441, orgY: 390, lineH: 28, sealX: 470, sealSize: 100, sealStep: 108 },
         { id: 'certificate-4', file: './certificate-4.png', zh: '粉花荣誉证书', en: 'Blossom',
           color: '#7b5248', line: '#c9a79c',
           nameY: 165, lineY: 205, bodyY: 218, bodyW: 455, maxLines: 3,
-          orgX: 411, orgY: 346, lineH: 30, dateX: 411, dateY: 440,
-          sealX: 518, sealY: 346, sealSize: 100, sealStep: 110 },
+          orgX: 411, orgY: 380, lineH: 28, sealX: 440, sealSize: 100, sealStep: 108 },
         { id: 'certificate-5', file: './certificate-5.png', zh: '红金奖状', en: 'Red Award',
           color: '#9c2a1c', line: '#d08a72',
           nameY: 170, lineY: 210, bodyY: 215, bodyW: 500, maxLines: 2,
-          orgX: 441, orgY: 292, lineH: 26, dateX: 441, dateY: 382,
-          sealX: 548, sealY: 290, sealSize: 96, sealStep: 106 }
+          orgX: 441, orgY: 330, lineH: 26, sealX: 470, sealSize: 96, sealStep: 104 }
       ];
       var TPL_KEY = 'yf-cert-template';
       var tplId = 'certificate-1';
@@ -427,19 +423,22 @@
           ctx.fillText(lines[i], 115, cfg.bodyY + i * (size + 12));
         }
 
-        // 右下角落款：先写颁发机构与日期，再把红章盖在上面
+        // 右下角落款：机构行与日期行紧挨同左对齐，红章直接压在两行文字之上
         var orgLines = orgs.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
+        var dateY = cfg.orgY + Math.max(1, orgLines.length) * cfg.lineH;
         ctx.font = '14px ' + FONT;
         ctx.textAlign = 'left';
         for (var j = 0; j < orgLines.length; j++) {
           ctx.fillText(orgLines[j], cfg.orgX, cfg.orgY + j * cfg.lineH, 240);
         }
-        if (date) ctx.fillText(date, cfg.dateX, cfg.dateY, 240);
+        if (date) ctx.fillText(date, cfg.orgX, dateY, 240);
 
         if (showSeal) {
+          // 印章垂直居中覆盖整个落款块，形成直接盖章压字的叠压效果
+          var sealY = (cfg.orgY + dateY + 18 - cfg.sealSize) / 2;
           for (var k = 0; k < orgLines.length; k++) {
             var seal = makeSealCanvas(orgLines[k]);
-            if (seal) ctx.drawImage(seal, cfg.sealX - k * cfg.sealStep, cfg.sealY, cfg.sealSize, cfg.sealSize);
+            if (seal) ctx.drawImage(seal, cfg.sealX - k * cfg.sealStep, sealY, cfg.sealSize, cfg.sealSize);
           }
         }
       }

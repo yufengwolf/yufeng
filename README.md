@@ -82,6 +82,17 @@
 
 侧栏只渲染「品牌 + 一句整体介绍 + 4 个用途入口（开发 / 娱乐 / 学习 / 办公）」，具体站点由主页按 `?tag=<用途标签>` 过滤展示。清单、文案、交互变更只改本仓库的 `rail.js` / `rail.css`，推送后所有外链站自动生效。注意：跨域 `<script>` / `<link>` 不受 CORS 限制；浏览器可能有缓存，强刷或用带版本号的 URL 可立即看到更新。
 
+## 公共脚本 common.js
+
+站内页面共用的语言 / 主题接力逻辑集中在根目录 `common.js`（暴露 `window.YufengCommon`）：
+
+- 语言：`resolveLang()` / `saveLang()` 统一「`?lang=` 优先 → `localStorage['yf-lang']` → 默认 `zh`」并持久化
+- 主题：`themeMode(id)` / `resolveThemeMode(param, fallback)` 统一主页 6 套配色 id → `dark|light` 映射；证书页无 `?theme=` 时回退读 `yf-theme`
+- 接力：`relayUrl(base, opts)` 剥离已有 `lang/theme` 后拼接，保留 hash
+- 文案：`applyI18n(dict, lang, opts)` 统一绑定 `data-i18n*` 属性、`html lang`、标题与描述；`t(dict, lang, key, vars)` 支持 `{var}` 插值
+
+`index.html`、`certificate/index.html`、`2048/i18n.js` 共用它（2048 只接入语言，不接入主题，仍用自身 7 套主题）；`rail.js` 因被外链站单独远程引用，保持自包含不依赖 `common.js`。
+
 ## 中英文切换
 
 右上角 `EN / 中` 按钮切换整站语言，选择会记住。界面文案集中在 `index.html` 脚本顶部的 `I18N` 对象（`zh` / `en` 两组），卡片文案写在 `rail.js` 与 `defaults.js` 里；用途标签名称保持自定义原样。地址栏带 `?lang=en` 时优先采用并记入本地。

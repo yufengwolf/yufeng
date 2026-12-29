@@ -6,6 +6,8 @@
 (function () {
     'use strict';
 
+    const C = window.YufengCommon;
+
     const I18N = {
         zh: {
             'meta.title': '极简4096',
@@ -201,9 +203,7 @@
     const listeners = [];
 
     function t(key, vars) {
-        const raw = (I18N[current] || I18N.zh)[key] || (I18N.zh[key]) || key;
-        if (!vars) return raw;
-        return String(raw).replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k])));
+        return C.t(I18N, current, key, vars);
     }
 
     function lookup(map, id, enIndex, zhIndex) {
@@ -224,15 +224,7 @@
     function applyLanguage(next) {
         current = next === 'en' ? 'en' : 'zh';
         const dict = I18N[current];
-        document.documentElement.lang = current === 'zh' ? 'zh-CN' : 'en';
-        document.title = dict['meta.title'];
-        const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) metaDesc.setAttribute('content', dict['meta.desc']);
-        document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = dict[el.dataset.i18n] || ''; });
-        document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = dict[el.dataset.i18nHtml] || ''; });
-        document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', dict[el.dataset.i18nAria] || ''); });
-        document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.setAttribute('title', dict[el.dataset.i18nTitle] || ''); });
-        document.querySelectorAll('[data-i18n-alt]').forEach((el) => { el.setAttribute('alt', dict[el.dataset.i18nAlt] || ''); });
+        C.applyI18n(I18N, current, { titleKey: 'meta.title', descKey: 'meta.desc' });
         const toggle = document.getElementById('lang-toggle');
         if (toggle) {
             toggle.textContent = current === 'zh' ? 'EN' : '中';
@@ -243,22 +235,12 @@
     }
 
     function setLang(next) {
-        current = next === 'en' ? 'en' : 'zh';
-        try { localStorage.setItem('yf-lang', current); } catch (_) {}
+        current = C.saveLang(next);
         applyLanguage(current);
     }
 
     // URL 参数优先（从 yufeng 主页接力），其次 localStorage
-    const urlLang = new URLSearchParams(location.search).get('lang');
-    if (urlLang === 'zh' || urlLang === 'en') {
-        current = urlLang;
-        try { localStorage.setItem('yf-lang', current); } catch (_) {}
-    } else {
-        try {
-            const saved = localStorage.getItem('yf-lang');
-            if (saved === 'zh' || saved === 'en') current = saved;
-        } catch (_) {}
-    }
+    current = C.resolveLang();
 
     window.YF2048I18n = {
         t,

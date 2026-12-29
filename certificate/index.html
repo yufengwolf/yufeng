@@ -234,6 +234,7 @@
 
   <div id="print-sheet"></div>
 
+  <script src="../common.js"></script>
   <script src="../rail.js" data-current="certificate"></script>
   <script>
     (function () {
@@ -349,17 +350,14 @@
         presetSel.value = activePreset;
       }
 
+      var C = window.YufengCommon;
       var qs = new URLSearchParams(location.search);
-      var lang = /^en/i.test(qs.get('lang') || '') ? 'en' : 'zh';
-      var themeParam = qs.get('theme');
-      var lightThemes = ['light', 'solar', 'citrus', 'dawn'];
-      var theme = themeParam ? (lightThemes.indexOf(themeParam) !== -1 ? 'light' : 'dark') : 'light';
-      var t = function (k) { return (I18N[lang] || I18N.zh)[k]; };
+      var lang = C.resolveLang();
+      var theme = C.resolveThemeMode(qs.get('theme'), 'light');
+      var t = function (k) { return C.t(I18N, lang, k); };
 
       function applyLang() {
-        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-        document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+        C.applyI18n(I18N, lang);
         var btn = document.getElementById('lang-toggle');
         btn.textContent = lang === 'en' ? '中' : 'EN';
         btn.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
@@ -370,10 +368,11 @@
       }
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-theme-mode', theme);
         document.getElementById('theme-toggle').textContent = theme === 'dark' ? '☀' : '☾';
         window.dispatchEvent(new Event('themechange'));
       }
-      document.getElementById('lang-toggle').addEventListener('click', function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); });
+      document.getElementById('lang-toggle').addEventListener('click', function () { lang = C.saveLang(lang === 'en' ? 'zh' : 'en'); applyLang(); });
       document.getElementById('theme-toggle').addEventListener('click', function () { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
       applyLang(); applyTheme();
 

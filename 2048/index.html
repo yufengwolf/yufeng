@@ -1024,6 +1024,7 @@
 </body>
 
 <script>window.YF2048IsDesktop = window.matchMedia('(min-width: 960px)').matches;</script>
+<script src="../common.js"></script>
 <script src="./i18n.js"></script>
 <script src="../rail.js" data-current="2048"></script>
 <script src="./theme.js"></script>
@@ -1390,13 +1391,6 @@
 
         originDom.style.zIndex = 1;
         originDom.classList.add('merge')
-
-        // 合成2048啦
-        if (value == 2048) {
-            isGameOver = true;
-            showGameOver('game.win')
-        }
-
 
         setTimeout(function () {
             originDom.textContent = value

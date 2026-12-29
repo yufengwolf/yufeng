@@ -785,6 +785,7 @@
   <!-- 单一数据源：rail.js 提供 SITES，defaults.js 生成预置卡片与用途标签 -->
   <script src="./rail.js" data-data-only></script>
   <script src="./defaults.js"></script>
+  <script src="./common.js"></script>
   <script>
     /* =========================================================
        卡片池与用途标签：defaults.js 预置，全部存 localStorage（yf-home-config），
@@ -1022,32 +1023,15 @@
     };
 
     /* 当前语言：URL 参数优先（跨站接力），其次 localStorage */
+    const C = window.YufengCommon;
     const urlParams = new URLSearchParams(location.search);
-    let lang = 'zh';
-    try {
-      const savedLang = localStorage.getItem('yf-lang');
-      if (savedLang === 'zh' || savedLang === 'en') lang = savedLang;
-    } catch (e) { /* 隐私模式下忽略 */ }
-    const urlLang = urlParams.get('lang');
-    if (urlLang === 'zh' || urlLang === 'en') {
-      lang = urlLang;
-      try { localStorage.setItem('yf-lang', lang); } catch (e) { /* 隐私模式下忽略 */ }
-    }
+    let lang = C.resolveLang();
 
     /* 默认卡片与用途标签来自 defaults.js；用户修改后整体存 localStorage */
     const DEFAULTS = window.YF_HOME_DEFAULTS || { tags: [], favorite: '常访问', defaultIcon: '', cards: [] };
     const FAVORITE = DEFAULTS.favorite || '常访问';
     const DEFAULT_ICON = DEFAULTS.defaultIcon || '<circle cx="12" cy="12" r="9"></circle>';
     const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7-4.5-7-9.7a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 5.2-7 9.7-7 9.7z"></path></svg>';
-
-    /* 跳转外链时附带 lang/theme，让目标站继承当前语言与主题 */
-    function relayUrl(url) {
-      const theme = document.documentElement.getAttribute('data-theme-mode') || 'dark';
-      const [base, ...hashParts] = String(url).split('#');
-      const hash = hashParts.length ? '#' + hashParts.join('#') : '';
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      return base + sep + `lang=${lang}&theme=${theme}` + hash;
-    }
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1198,42 +1182,33 @@
     // 点击外链卡片时按当前语言/主题拼接跳转参数（第三方链接保持原样）
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a.card-link');
-      if (a && a.dataset.url && !a.dataset.external && !a.closest('.card.is-editable')) a.href = relayUrl(a.dataset.url);
+      if (a && a.dataset.url && !a.dataset.external && !a.closest('.card.is-editable')) a.href = C.relayUrl(a.dataset.url);
     });
 
     /* 中英文切换 */
     const langToggle = document.querySelector('#lang-toggle');
     function applyLanguage(next) {
       const t = I18N[next];
-      document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
-      document.title = t['meta.title'];
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute('content', t['meta.desc']);
-      document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t[el.dataset.i18n] || ''; });
-      document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t[el.dataset.i18nHtml] || ''; });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t[el.dataset.i18nPlaceholder] || ''; });
-      document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t[el.dataset.i18nAria] || ''); });
-      document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t[el.dataset.i18nTitle] || ''; });
+      C.applyI18n(I18N, next, { titleKey: 'meta.title', descKey: 'meta.desc' });
       langToggle.textContent = next === 'zh' ? 'EN' : '中';
       langToggle.setAttribute('aria-label', t['lang.aria']);
       if (window.YFTheme) window.YFTheme.onLangChange();
       if (window.YFHome) window.YFHome.onLangChange();
     }
     langToggle.addEventListener('click', () => {
-      lang = lang === 'zh' ? 'en' : 'zh';
-      try { localStorage.setItem('yf-lang', lang); } catch (e) { /* 隐私模式下忽略 */ }
+      lang = C.saveLang(lang === 'zh' ? 'en' : 'zh');
       applyLanguage(lang);
       render();
     });
 
     /* 多配色主题：下拉选择，记忆到 localStorage，并同步地址栏 theme-color */
     const THEMES = [
-      { id: 'dark',  zh: '暗夜紫',   en: 'Midnight', mode: 'dark',  meta: '#0a0b0f', swatch: 'linear-gradient(120deg,#a78bfa,#67e8f9)' },
-      { id: 'light', zh: '极简白',   en: 'Daylight', mode: 'light', meta: '#f6f7fb', swatch: 'linear-gradient(120deg,#7c5cff,#0ea5b7)' },
-      { id: 'solar', zh: '琥珀暖阳', en: 'Amber',    mode: 'light', meta: '#fdf8f0', swatch: 'linear-gradient(120deg,#f59e0b,#f97316)' },
-      { id: 'mint',  zh: '青瓷薄荷', en: 'Mint',     mode: 'light', meta: '#f1faf7', swatch: 'linear-gradient(120deg,#10b981,#06b6d4)' },
-      { id: 'ocean', zh: '深海蔚蓝', en: 'Ocean',    mode: 'dark',  meta: '#071426', swatch: 'linear-gradient(120deg,#38bdf8,#6366f1)' },
-      { id: 'rose',  zh: '樱粉暮色', en: 'Rose',     mode: 'dark',  meta: '#1a1018', swatch: 'linear-gradient(120deg,#fb7185,#c084fc)' }
+      { id: 'dark',  zh: '暗夜紫',   en: 'Midnight', meta: '#0a0b0f', swatch: 'linear-gradient(120deg,#a78bfa,#67e8f9)' },
+      { id: 'light', zh: '极简白',   en: 'Daylight', meta: '#f6f7fb', swatch: 'linear-gradient(120deg,#7c5cff,#0ea5b7)' },
+      { id: 'solar', zh: '琥珀暖阳', en: 'Amber',    meta: '#fdf8f0', swatch: 'linear-gradient(120deg,#f59e0b,#f97316)' },
+      { id: 'mint',  zh: '青瓷薄荷', en: 'Mint',     meta: '#f1faf7', swatch: 'linear-gradient(120deg,#10b981,#06b6d4)' },
+      { id: 'ocean', zh: '深海蔚蓝', en: 'Ocean',    meta: '#071426', swatch: 'linear-gradient(120deg,#38bdf8,#6366f1)' },
+      { id: 'rose',  zh: '樱粉暮色', en: 'Rose',     meta: '#1a1018', swatch: 'linear-gradient(120deg,#fb7185,#c084fc)' }
     ];
     const THEME_MAP = new Map(THEMES.map((t) => [t.id, t]));
     const themePicker = document.querySelector('#theme-picker');
@@ -1259,7 +1234,7 @@
       const t = THEME_MAP.get(id) || THEME_MAP.get('dark');
       currentTheme = t.id;
       root.setAttribute('data-theme', t.id);
-      root.setAttribute('data-theme-mode', t.mode);
+      root.setAttribute('data-theme-mode', C.themeMode(t.id));
       themeColor.setAttribute('content', t.meta);
       renderThemeMenu();
       try { localStorage.setItem('yf-theme', t.id); } catch (e) { /* 隐私模式下忽略 */ }

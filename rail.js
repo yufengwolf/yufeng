@@ -5,7 +5,7 @@
      <script src="https://yufeng-8x3.pages.dev/rail.js" data-current="qr-art" defer></script>
    外链站只需：① 引入上面两行；② 提供设计令牌（--bg/--text/--accent 等）；
                ③ body 预留 padding-left（rail.css 已处理）。
-   当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog / lottery）。
+   当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog / lottery / cosmic-hanzi）。
    语言/主题从 <html lang> 与 data-theme 读取，随宿主站切换自动同步。
 
    ★ 侧栏渲染「行书品牌 + 一句定位 + 主按钮『全部作品』+ 精选作品（自动取 SITES 中 featured）」，
@@ -81,6 +81,12 @@
       type: 'external', status: 'online', tags: ['学习', '运营'], color: '#8FB4FF',
       descZh: '1,799 个天体的结构化数据库：质量、直径、密度与温度，可搜索、筛选与对比', descEn: 'A structured database of 1,799 celestial objects — mass, diameter, density and temperature, searchable and comparable',
       icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
+
+    /* 星辰识字：独立部署后把 status 改为 online 并填上线上 URL，即自动进入侧栏发现池 */
+    { id: 'cosmic-hanzi', zh: '星辰识字', en: 'Cosmic Hanzi', url: '',
+      type: 'external', status: 'pending', tags: ['学习', '娱乐'], color: '#7FF0E4',
+      descZh: '点字发音、听音识汉字，答对解锁 2037 张天体图鉴卡', descEn: 'Tap to hear characters and unlock 2037 celestial atlas cards',
+      icon: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path>' },
 
     /* --- 主页展示，不进侧栏（status: pending）--- */
     { id: 'resume', zh: '个人简历', en: 'Resume', url: '', type: 'internal', status: 'pending', tags: ['学习'], color: '#F0B36B',

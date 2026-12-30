@@ -5,7 +5,7 @@
      <script src="https://yufeng-8x3.pages.dev/rail.js" data-current="qr-art" defer></script>
    外链站只需：① 引入上面两行；② 提供设计令牌（--bg/--text/--accent 等）；
                ③ body 预留 padding-left（rail.css 已处理）。
-   当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog）。
+   当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog / lottery）。
    语言/主题从 <html lang> 与 data-theme 读取，随宿主站切换自动同步。
 
    ★ 侧栏渲染「行书品牌 + 一句定位 + 主按钮『全部作品』+ 精选作品（自动取 SITES 中 featured）」，
@@ -72,9 +72,14 @@
       descZh: '25 道题、5 个维度，各自作答后看看你们的默契差在哪', descEn: '25 questions, 5 dimensions — answer separately and see where you two differ',
       icon: '<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"></path>' },
 
-    { id: 'astro-blog', zh: '星野笔记', en: 'Starry Notes', url: 'https://astro-blog-eqt.pages.dev/',
+    { id: 'lottery', zh: '年会抽奖', en: 'Annual Party Lottery', url: 'https://lottery-35j.pages.dev/',
+      type: 'external', status: 'online', tags: ['娱乐', '办公'], color: '#EF6B5B',
+      descZh: '3D 球体年会抽奖，支持 Excel 导入名单、奖品配置与中奖结果导出', descEn: '3D lucky draw for annual parties — Excel roster import, prize setup and winner export',
+      icon: '<rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8v12M4 12.5h16M8 8c-2.2 0-2.8-3.2 0-3.2S12 8 12 8s1.8-3.2 4-3.2 2.2 3.2 0 3.2"></path>' },
+
+    { id: 'astro-blog', zh: '天体数据库', en: 'Celestial Database', url: 'https://astro-blog-eqt.pages.dev/',
       type: 'external', status: 'online', tags: ['学习', '运营'], color: '#8FB4FF',
-      descZh: '关于星空、宇宙，和一些慢慢写下的想法', descEn: 'Notes about the night sky, the universe, and slow thinking',
+      descZh: '1,799 个天体的结构化数据库：质量、直径、密度与温度，可搜索、筛选与对比', descEn: 'A structured database of 1,799 celestial objects — mass, diameter, density and temperature, searchable and comparable',
       icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
 
     /* --- 主页展示，不进侧栏（status: pending）--- */
@@ -148,8 +153,8 @@
   function iconSvg(paths) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
   }
-  var FEATURED_COUNT = 3;
-  var FEATURED_INTERVAL = 15000; // 发现作品轮换间隔（毫秒）
+  var FEATURED_MAX = 6;           // 发现作品最多展示数量（按侧栏可用高度自适应减少）
+  var FEATURED_INTERVAL = 60000;  // 发现作品轮换间隔（毫秒）
   var featuredPicks = null;
   var featuredSig = '';
 
@@ -159,23 +164,25 @@
   function workUrl(id) {
     return HOME_URL + '?tool=' + encodeURIComponent(id);
   }
+  function shufflePool(pool) {
+    var arr = pool.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
   // 从在线作品池随机挑一组，并尽量避免与上一轮完全相同
-  function pickFeatured() {
+  function pickFeatured(count) {
     var pool = works();
-    var count = Math.min(FEATURED_COUNT, pool.length);
+    count = Math.min(count, pool.length);
     var picks = [];
     var sig = '';
     for (var tries = 0; tries < 6; tries++) {
-      var arr = pool.slice();
-      for (var i = arr.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-      }
-      picks = arr.slice(0, count);
+      picks = shufflePool(pool).slice(0, count);
       sig = picks.map(function (s) { return s.id; }).sort().join(',');
       if (sig !== featuredSig || pool.length <= count) break;
     }
-    featuredSig = sig;
     return picks;
   }
   function featuredHtml(list) {
@@ -193,11 +200,32 @@
           '</span></a>';
       }).join('');
   }
-  function refreshFeatured() {
+  // 按当前侧栏可用高度渲染发现作品：先铺满候选池，再逐条裁掉溢出项，避免文字显示不全或出现滚动条
+  function renderFeatured(fresh) {
     var box = document.getElementById('yf-rail-featured');
     if (!box) return;
-    featuredPicks = pickFeatured();
-    box.innerHTML = featuredHtml(featuredPicks);
+    var nav = document.getElementById('yf-rail-nav');
+    var pool = works();
+    var max = Math.min(FEATURED_MAX, pool.length);
+    var picks;
+    if (fresh || !featuredPicks || !featuredPicks.length) {
+      picks = pickFeatured(max);
+    } else {
+      var kept = featuredPicks.filter(function (s) { return pool.indexOf(s) !== -1; });
+      var rest = shufflePool(pool.filter(function (s) { return kept.indexOf(s) === -1; }));
+      picks = kept.concat(rest).slice(0, max);
+    }
+    box.innerHTML = featuredHtml(picks);
+    while (picks.length > 1 && nav && nav.clientHeight > 0 &&
+           nav.scrollHeight > nav.clientHeight + 1) {
+      picks = picks.slice(0, -1);
+      box.innerHTML = featuredHtml(picks);
+    }
+    featuredPicks = picks;
+    featuredSig = picks.map(function (s) { return s.id; }).sort().join(',');
+  }
+  function refreshFeatured() {
+    renderFeatured(true);
   }
 
   // 把汉堡按钮放进宿主的顶栏槽位；SPA 里顶栏可能晚于 rail.js 渲染，
@@ -256,14 +284,14 @@
       '<span class="rail-all-count rail-label">' + list.length + '</span>' +
       '<span class="rail-all-arrow rail-label" aria-hidden="true">→</span></a>');
 
-    // 发现作品：从在线作品池定时随机轮换，直接展示作品名与一句说明，点进主页后自动定位并高亮对应卡片
-    if (!featuredPicks) featuredPicks = pickFeatured();
-    if (featuredPicks.length) {
-      parts.push('<div class="rail-featured" id="yf-rail-featured">' + featuredHtml(featuredPicks) + '</div>');
+    // 发现作品：从在线作品池定时随机轮换，数量按侧栏可用高度自适应（最多 FEATURED_MAX 个）
+    if (works().length) {
+      parts.push('<div class="rail-featured" id="yf-rail-featured"></div>');
     }
 
     nav.innerHTML = parts.join('');
     nav.setAttribute('aria-label', t('groupAria'));
+    renderFeatured(false);
 
     var collapsed = document.body.classList.contains('rail-collapsed');
     var rail = document.getElementById('yf-rail');
@@ -320,6 +348,13 @@
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
     window.addEventListener('langchange', render);
     window.addEventListener('themechange', render);
+
+    // 视口高度/宽度变化时重新计算可容纳的发现作品数量
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { renderFeatured(false); }, 150);
+    });
   }
 
   function init() {

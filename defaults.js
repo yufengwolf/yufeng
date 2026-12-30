@@ -1,8 +1,9 @@
 /* =========================================================
    预置数据（window.YF_HOME_DEFAULTS）
-   - tags: 用户自定义用途标签的默认顺序（可增删、改名、排序）
-   - 自研项目卡片由 rail.js 的 SITES 自动生成，默认带「常访问」
-   - external: 外部通用站点，默认不带「常访问」，按需绑定多个用途标签
+   - tags: 导航视图里可自由增删、改名、排序的用途标签
+   - cards: 内置导航书签（第三方外链），kind 固定为 nav，可在管理模式下隐藏
+   - 作品（自研工具）不在这里维护，统一来自 rail.js 的 SITES，
+     由主页实时派生为 kind=work 的卡片；作品标签由 SITES 的 tags 决定，独立于导航标签。
    标签值直接使用显示名；「全部」是视图入口，不存进卡片 tags。
    ========================================================= */
 (function () {
@@ -14,21 +15,6 @@
   var BOOK = '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h6"></path>';
   var BRIEF = '<rect x="3.5" y="7" width="17" height="13" rx="2"></rect><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>';
   var PEN = '<path d="M4 20h16"></path><path d="m6 16 10-10 3 3-10 10-4 1z"></path>';
-
-  var sites = (window.YF_RAIL_DATA && window.YF_RAIL_DATA.sites) || [];
-  var own = sites.filter(function (s) { return !s.home; }).map(function (s) {
-    return {
-      id: 'own_' + s.id,
-      title: s.zh, titleEn: s.en,
-      desc: s.descZh || '', descEn: s.descEn || '',
-      url: s.url || '',
-      type: s.type || 'external',
-      status: s.status || 'online',
-      color: s.color || '#a78bfa',
-      icon: s.icon || GLOBE,
-      tags: [FAVORITE].concat(s.tags && s.tags.length ? s.tags : ['其他'])
-    };
-  });
 
   // 外部通用站点：默认无「常访问」，一卡可绑多个用途标签
   var external = [
@@ -58,6 +44,7 @@
   ].map(function (c) {
     c.type = 'external';
     c.status = 'online';
+    c.kind = 'nav';
     return c;
   });
 
@@ -65,6 +52,6 @@
     tags: ['开发', '娱乐', '学习', '办公', '运营', '其他'],
     favorite: FAVORITE,
     defaultIcon: GLOBE,
-    cards: own.concat(external)
+    cards: external
   };
 })();

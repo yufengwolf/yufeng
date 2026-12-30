@@ -32,7 +32,7 @@ body.rail-collapsed { --rail-w: 92px; }
   font-size: 1.05rem; white-space: nowrap;
 }
 .rail-brand .rail-mark {
-  display: block; width: 60px; height: 35px; flex: 0 0 60px;
+  display: block; width: 132px; height: 77px; flex: 0 0 132px;
   background: var(--grad);
   -webkit-mask-image: url('https://yufeng-8x3.pages.dev/yufeng-mark.png');
   mask-image: url('https://yufeng-8x3.pages.dev/yufeng-mark.png');
@@ -42,7 +42,6 @@ body.rail-collapsed { --rail-w: 92px; }
   transition: opacity .2s ease, transform .2s ease;
 }
 .rail-brand:hover .rail-mark { opacity: .85; transform: translateY(-1px); }
-.rail-brand-name { display: inline-block; }
 
 /* 整体介绍：一句说清这个站群是做什么的 */
 .rail-intro {
@@ -108,7 +107,7 @@ body.rail-collapsed { --rail-w: 92px; }
 body.rail-collapsed .rail { padding: 20px 10px 18px; gap: 10px; }
 body.rail-collapsed .rail-nav { gap: 8px; }
 body.rail-collapsed .rail-brand { justify-content: center; padding: 4px 0 0; }
-body.rail-collapsed .rail-brand-name { display: none; }
+body.rail-collapsed .rail-brand .rail-mark { width: 68px; height: 40px; flex-basis: 68px; }
 body.rail-collapsed .rail-all,
 body.rail-collapsed .rail-cat {
   justify-content: center; align-items: center;
@@ -159,8 +158,7 @@ body.rail-open .rail-scrim { display: block; }
   body.rail-collapsed .rail-cat { justify-content: flex-start; align-items: center; width: auto; min-height: 0; margin: 0; padding: 9px 10px; }
   body.rail-collapsed .rail-cat { align-items: flex-start; }
   body.rail-collapsed .rail-brand { justify-content: flex-start; padding: 2px 4px 0; }
-  body.rail-collapsed .rail-brand .rail-mark { width: 60px; height: 35px; flex-basis: 60px; }
-  body.rail-collapsed .rail-brand-name { display: inline-block; }
+  body.rail-collapsed .rail-brand .rail-mark { width: 132px; height: 77px; flex-basis: 132px; }
   body.rail-collapsed .rail-label { display: inline; }
   body.rail-collapsed .rail-intro { display: block; }
   body.rail-collapsed .rail-cat-text { display: flex; }

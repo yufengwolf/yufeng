@@ -3,8 +3,8 @@
    外链站只需 <link rel="stylesheet" href="https://yufeng-8x3.pages.dev/rail.css">
    依赖宿主站提供设计令牌：--bg/--surface/--border/--text 等（各站已具备）
 
-   侧栏内容固定为：行书品牌 + 一句定位 + 全部作品（带数量）+ 精选作品（取自 SITES）。
-   新增/调整作品只改 rail.js 的 SITES（featured 标记精选），本文件无需改动。
+   侧栏内容固定为：行书品牌 + 一句定位 + 全部作品（带数量）+ 发现作品（从 SITES 在线作品池定时随机轮换）。
+   新增/调整作品只改 rail.js 的 SITES，本文件无需改动。
    ============================================================ */
 
 :root { --rail-w: 244px; }
@@ -75,7 +75,7 @@ body.rail-collapsed { --rail-w: 92px; }
 }
 .rail-all:hover .rail-all-arrow { transform: translateX(3px); }
 
-/* 精选作品：直接从 SITES 读取的具体作品 */
+/* 发现作品：从 SITES 在线作品池定时随机轮换 */
 .rail-featured { display: flex; flex-direction: column; gap: 4px; }
 .rail-featured-title {
   margin: 2px 4px 4px; font-size: .6rem; letter-spacing: .1em;
@@ -85,6 +85,13 @@ body.rail-collapsed { --rail-w: 92px; }
   display: flex; align-items: center; gap: 10px; padding: 8px 10px;
   border-radius: 11px; border: 1px solid transparent;
   color: var(--text-soft); transition: background .2s ease, border-color .2s ease;
+  animation: rail-work-in .42s ease both;
+}
+.rail-featured .rail-work:nth-child(3) { animation-delay: .06s; }
+.rail-featured .rail-work:nth-child(4) { animation-delay: .12s; }
+@keyframes rail-work-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 .rail-work:hover { background: var(--surface-hover); border-color: var(--border); }
 .rail-work-icon {
@@ -189,4 +196,5 @@ body.rail-open .rail-scrim { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   .rail, .rail-collapse svg, .rail-label { transition: none !important; }
+  .rail-work { animation: none !important; }
 }

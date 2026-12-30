@@ -18,14 +18,13 @@
 
   var HOME_URL = 'https://yufeng-8x3.pages.dev/';
 
-  /* 侧栏不再展示固定分类：改为展示「全部作品」+ 从 SITES 自动取出的精选作品，
-     作品增减只需维护下面的 SITES（可用 featured: true 指定精选），侧栏结构无需改动。 */
+  /* 侧栏不再展示固定分类：改为展示「全部作品」+ 从 SITES 在线作品池里定时随机挑出的发现作品，
+     作品增减只需维护下面的 SITES，侧栏结构无需改动。 */
 
   /* ---------- 单一数据源：站点 / 作品（侧栏精选与主页预置卡片共用） ----------
      字段：id | zh/en 标题 | url | type | icon | color
            tags  用途标签数组（可多值；「常访问」由 defaults.js 自动给自研项目加上）
-           status  'online' 在线 / 'pending' 待上线
-           featured  可选；true 表示进入侧栏「精选作品」（最多展示 3 个，缺省取前 3 个在线作品）
+           status  'online' 在线 / 'pending' 待上线（在线作品进入侧栏随机展示池）
            descZh/descEn  引流文案（一句话说清价值）
      ★ 新增作品只改这里，侧栏结构与样式无需改动。
   */
@@ -34,7 +33,7 @@
       icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
 
     { id: 'flow-analyzer', zh: '账单分析', en: 'Flow Analyzer', url: 'https://flow-analyzer.pages.dev/',
-      type: 'external', status: 'online', featured: true, tags: ['办公'], color: '#F09A7A',
+      type: 'external', status: 'online', tags: ['办公'], color: '#F09A7A',
       descZh: '导入账单与流水，本地完成分类、去重和对账，数据不上传', descEn: 'Import bills and bank flows — classify, dedupe and reconcile locally, nothing uploaded',
       icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
 
@@ -44,7 +43,7 @@
       icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
 
     { id: 'qr-art', zh: '艺术二维码生成器', en: 'Art QR Generator', url: 'https://qr-art.pages.dev/',
-      type: 'external', status: 'online', featured: true, tags: ['开发'], color: '#64D6C1',
+      type: 'external', status: 'online', tags: ['开发'], color: '#64D6C1',
       descZh: '给二维码加上艺术背景、动图和 Logo，中英双语', descEn: 'Artistic QR codes — GIF, logo and backgrounds, bilingual UI',
       icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
 
@@ -64,7 +63,7 @@
       icon: '<rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect>' },
 
     { id: 'certificate', zh: '荣誉证书生成器', en: 'Certificate Maker', url: './certificate/index.html',
-      type: 'internal', status: 'online', featured: true, tags: ['办公'], color: '#8FB4DC',
+      type: 'internal', status: 'online', tags: ['办公'], color: '#8FB4DC',
       descZh: '输入文字实时生成荣誉证书，支持 PNG / PDF 导出与一键打印', descEn: 'Type your text to make a certificate — PNG / PDF export and one-click print',
       icon: '<rect x="4" y="3.5" width="16" height="17" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
 
@@ -106,10 +105,10 @@
   var I18N = {
     zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
           homeAria: '御风 · 免费在线小工具集', intro: '免费在线小工具 · 打开即用，数据留本地',
-          all: '全部作品', featured: '精选作品', groupAria: '浏览作品' },
+          all: '全部作品', featured: '发现作品', groupAria: '浏览作品' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
           homeAria: 'Yufeng · Free online tools', intro: 'Free online tools — open and use, data stays local',
-          all: 'All works', featured: 'Featured', groupAria: 'Browse works' }
+          all: 'All works', featured: 'Discover', groupAria: 'Browse works' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
   var COLLAPSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l-6 6 6 6"></path><path d="M19 6l-6 6 6 6"></path></svg>';
@@ -149,16 +148,56 @@
   function iconSvg(paths) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
   }
+  var FEATURED_COUNT = 3;
+  var FEATURED_INTERVAL = 15000; // 发现作品轮换间隔（毫秒）
+  var featuredPicks = null;
+  var featuredSig = '';
+
   function works() {
     return SITES.filter(function (s) { return !s.home && s.status !== 'pending' && s.url; });
   }
-  function featuredWorks() {
-    var list = works();
-    var top = list.filter(function (s) { return s.featured; });
-    return (top.length ? top : list).slice(0, 3);
-  }
   function workUrl(id) {
     return HOME_URL + '?tool=' + encodeURIComponent(id);
+  }
+  // 从在线作品池随机挑一组，并尽量避免与上一轮完全相同
+  function pickFeatured() {
+    var pool = works();
+    var count = Math.min(FEATURED_COUNT, pool.length);
+    var picks = [];
+    var sig = '';
+    for (var tries = 0; tries < 6; tries++) {
+      var arr = pool.slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      picks = arr.slice(0, count);
+      sig = picks.map(function (s) { return s.id; }).sort().join(',');
+      if (sig !== featuredSig || pool.length <= count) break;
+    }
+    featuredSig = sig;
+    return picks;
+  }
+  function featuredHtml(list) {
+    var L = lang();
+    return '<div class="rail-featured-title">' + t('featured') + '</div>' +
+      list.map(function (s) {
+        var title = L === 'zh' ? s.zh : s.en;
+        var desc = L === 'zh' ? (s.descZh || '') : (s.descEn || '');
+        var url = workUrl(s.id);
+        return '<a class="rail-work" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
+          '<span class="rail-work-icon" style="--work-color:' + (s.color || 'var(--accent)') + '">' + iconSvg(s.icon || '') + '</span>' +
+          '<span class="rail-work-text">' +
+            '<span class="rail-work-name">' + title + '</span>' +
+            '<span class="rail-work-desc">' + desc + '</span>' +
+          '</span></a>';
+      }).join('');
+  }
+  function refreshFeatured() {
+    var box = document.getElementById('yf-rail-featured');
+    if (!box) return;
+    featuredPicks = pickFeatured();
+    box.innerHTML = featuredHtml(featuredPicks);
   }
 
   // 把汉堡按钮放进宿主的顶栏槽位；SPA 里顶栏可能晚于 rail.js 渲染，
@@ -217,23 +256,10 @@
       '<span class="rail-all-count rail-label">' + list.length + '</span>' +
       '<span class="rail-all-arrow rail-label" aria-hidden="true">→</span></a>');
 
-    // 精选作品：直接展示具体作品名与一句说明，点进主页后自动定位并高亮对应卡片
-    var picks = featuredWorks();
-    if (picks.length) {
-      parts.push('<div class="rail-featured">' +
-        '<div class="rail-featured-title">' + t('featured') + '</div>' +
-        picks.map(function (s) {
-          var title = L === 'zh' ? s.zh : s.en;
-          var desc = L === 'zh' ? (s.descZh || '') : (s.descEn || '');
-          var url = workUrl(s.id);
-          return '<a class="rail-work" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
-            '<span class="rail-work-icon" style="--work-color:' + (s.color || 'var(--accent)') + '">' + iconSvg(s.icon || '') + '</span>' +
-            '<span class="rail-work-text">' +
-              '<span class="rail-work-name">' + title + '</span>' +
-              '<span class="rail-work-desc">' + desc + '</span>' +
-            '</span></a>';
-        }).join('') +
-      '</div>');
+    // 发现作品：从在线作品池定时随机轮换，直接展示作品名与一句说明，点进主页后自动定位并高亮对应卡片
+    if (!featuredPicks) featuredPicks = pickFeatured();
+    if (featuredPicks.length) {
+      parts.push('<div class="rail-featured" id="yf-rail-featured">' + featuredHtml(featuredPicks) + '</div>');
     }
 
     nav.innerHTML = parts.join('');
@@ -306,6 +332,10 @@
     document.body.classList.toggle('rail-collapsed', collapsed);
     render();
     bind();
+    // 定时从作品池重新随机挑选发现作品
+    setInterval(function () {
+      if (!document.hidden) refreshFeatured();
+    }, FEATURED_INTERVAL);
 
     if (!ensureHostSlot() && typeof MutationObserver !== 'undefined') {
       var slotObserver = new MutationObserver(function () {

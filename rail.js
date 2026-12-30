@@ -119,7 +119,7 @@
 
   var I18N = {
     zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
-          home: 'yufeng', homeAria: '御风 yufeng · 数字生活工作台', intro: '探索数字生活', all: '全部站点',
+          home: '御风', homeAria: '御风 yufeng · 数字生活工作台', intro: '探索数字生活', all: '全部站点',
           groupAria: '按用途浏览' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
           home: 'yufeng', homeAria: 'yufeng · Digital Workbench', intro: 'Exploring digital life', all: 'All Sites',
@@ -187,7 +187,7 @@
     rail.className = 'rail';
     rail.innerHTML =
       '<a class="rail-brand" id="yf-rail-brand" href="' + HOME_URL + '">' +
-        '<span class="mark" aria-hidden="true">Y</span><span class="rail-brand-name" id="yf-rail-brand-label"></span>' +
+        '<span class="rail-mark" aria-hidden="true"></span><span class="rail-brand-name" id="yf-rail-brand-label"></span>' +
       '</a>' +
       '<p class="rail-intro" id="yf-rail-intro"></p>' +
       '<nav class="rail-nav" id="yf-rail-nav" aria-label="' + t('groupAria') + '"></nav>' +

@@ -82,7 +82,7 @@
 3. 页面内容用 `padding-left: var(--rail-w)` 给侧栏留位（`rail.css` 已处理 body；若宿主 CSS 另设了 body padding 需移除）。
 4. 删掉本地的侧栏 HTML 骨架、`SITES` 清单、折叠/抽屉/接力 JS 与 `.rail-*` 样式副本。
 
-侧栏只渲染「品牌 + 一句整体介绍 + 4 个用途入口（开发 / 娱乐 / 学习 / 办公）」，具体站点由主页按 `?tag=<稳定标签 id>`（`dev` / `fun` / `learn` / `work`）过滤展示。清单、文案、交互变更只改本仓库的 `rail.js` / `rail.css`，推送后所有外链站自动生效。注意：跨域 `<script>` / `<link>` 不受 CORS 限制；浏览器可能有缓存，强刷或用带版本号的 URL 可立即看到更新。
+侧栏只渲染「品牌 + 一句整体介绍 + 4 个用途入口（开发 / 娱乐 / 学习 / 办公）」，其中品牌区使用主页同款行书图 `yufeng-mark.png`（CSS mask 随宿主 `--grad` 着色），具体站点由主页按 `?tag=<稳定标签 id>`（`dev` / `fun` / `learn` / `work`）过滤展示。清单、文案、交互变更只改本仓库的 `rail.js` / `rail.css`，推送后所有外链站自动生效。注意：跨域 `<script>` / `<link>` 不受 CORS 限制；浏览器可能有缓存，强刷或用带版本号的 URL 可立即看到更新。
 
 ## 公共脚本 common.js
 

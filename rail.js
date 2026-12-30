@@ -18,18 +18,20 @@
 
   var HOME_URL = 'https://yufeng-8x3.pages.dev/';
 
-  /* ---------- 单一数据源：用途入口（侧栏只显示这 4 个，对应主页用途标签） ---------- */
+  /* ---------- 单一数据源：用途入口（侧栏只显示这 4 个，对应主页用途标签） ----------
+     id 是主页标签的稳定标识（与 index.html 的 DEFAULT_TAG_IDS 对应），
+     不要改成显示名：标签名可由用户改名，URL ?tag= 只认 id。 */
   var CATEGORIES = [
-    { id: '开发', zh: '开发', en: 'Dev',
+    { id: 'dev', zh: '开发', en: 'Dev',
       zhDesc: '写代码、查文档与部署上线', enDesc: 'Code, docs and shipping',
       icon: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"></path>' },
-    { id: '娱乐', zh: '娱乐', en: 'Fun',
+    { id: 'fun', zh: '娱乐', en: 'Fun',
       zhDesc: '看视频、刷社区与放松一下', enDesc: 'Videos, communities and a break',
       icon: '<path d="M8 5.5v13l10-6.5z"></path>' },
-    { id: '学习', zh: '学习', en: 'Learn',
+    { id: 'learn', zh: '学习', en: 'Learn',
       zhDesc: '查资料、读文档与积累知识', enDesc: 'Research, docs and reading',
       icon: '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h6"></path>' },
-    { id: '办公', zh: '办公', en: 'Work',
+    { id: 'work', zh: '办公', en: 'Work',
       zhDesc: '协作、文档与日常事务', enDesc: 'Collaboration, docs and everyday tasks',
       icon: '<rect x="3.5" y="7" width="17" height="13" rx="2"></rect><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>' }
   ];
@@ -218,7 +220,7 @@
       '<span class="rail-cat-icon">' + iconSvg(ALL_ICON) + '</span>' +
       '<span class="rail-label">' + t('all') + '</span></a>');
 
-    // 仅 4 个用途入口：标题 + 一句整体介绍；主页按 ?tag=<用途标签> 过滤展示
+    // 仅 4 个用途入口：标题 + 一句整体介绍；主页按 ?tag=<稳定标签 id> 过滤展示
     CATEGORIES.forEach(function (cat) {
       var label = L === 'zh' ? cat.zh : cat.en;
       var desc = L === 'zh' ? cat.zhDesc : cat.enDesc;

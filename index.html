@@ -1063,8 +1063,7 @@
     const searchInput = document.querySelector('#search-input');
     const countEl = document.querySelector('#site-count');
     const getFilters = () => [...filtersBox.querySelectorAll('.filter')];
-    const urlTag = urlParams.get('tag');
-    let activeFilter = urlTag || 'all';
+    let activeFilter = 'all'; // 初始值在配置加载后按 URL 里的稳定标签 id 解析
 
     function syncFilterPressed() {
       getFilters().forEach((f) => {
@@ -1135,7 +1134,7 @@
       try {
         const u = new URL(location.href);
         if (activeFilter === 'all') u.searchParams.delete('tag');
-        else u.searchParams.set('tag', activeFilter);
+        else if (window.YFHome) u.searchParams.set('tag', window.YFHome.tagUrlKey(activeFilter));
         history.replaceState(null, '', u.pathname + u.search + u.hash);
       } catch (e) { /* 忽略 */ }
       updateCards();
@@ -1347,6 +1346,9 @@
       const MAX_TAGS = 20;
       const FAV = FAVORITE;
       const OTHER = '其他';
+      // 默认标签的稳定 id（与 rail.js 侧栏分类 id 保持一致）；URL ?tag= 只使用 id，不用显示名
+      const DEFAULT_TAG_IDS = { 开发: 'dev', 娱乐: 'fun', 学习: 'learn', 办公: 'work', 运营: 'ops', 其他: 'other' };
+      const TAG_ID_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
       const RESERVED = new Set(['全部', FAV]);
       const FIXED_TAGS = new Set(['全部', FAV, OTHER]); // 仅全部/常访问固定最前、其他固定最后
       const BUILTIN_CARD_IDS = new Set((DEFAULTS.cards || []).map((c) => c.id));
@@ -1372,11 +1374,63 @@
       const isEditableTag = (name) => !FIXED_TAGS.has(name);
 
       function blankState() {
+        const tags = (DEFAULTS.tags || []).slice();
         return {
           v: 6, heroTitle: {}, motto: {},
-          tags: (DEFAULTS.tags || []).slice(),
+          tags,
+          tagIds: normTagIds(null, tags),
           cards: (DEFAULTS.cards || []).map((c) => Object.assign({}, c, { tags: (c.tags || []).slice() }))
         };
+      }
+      // 标签稳定 id：改名不变、删除失效；旧配置缺失时按内置映射或名字哈希补齐
+      function hashTagId(name) {
+        let h = 2166136261;
+        for (let i = 0; i < name.length; i++) { h ^= name.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 't_' + (h >>> 0).toString(36);
+      }
+      function normTagIds(raw, tags) {
+        const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+        const used = new Set(['all', 'fav']);
+        const out = {};
+        const claim = (name, id) => {
+          if (!id || !TAG_ID_RE.test(id) || used.has(id)) return false;
+          used.add(id);
+          out[name] = id;
+          return true;
+        };
+        tags.forEach((name) => {
+          if (claim(name, clean(src[name], 32))) return;
+          if (DEFAULT_TAG_IDS[name] && claim(name, DEFAULT_TAG_IDS[name])) return;
+          const base = hashTagId(name);
+          let id = base;
+          let n = 2;
+          while (used.has(id)) id = base + '_' + n++;
+          used.add(id);
+          out[name] = id;
+        });
+        return out;
+      }
+      function allocTagId(name) {
+        const used = Object.values(state.tagIds || {});
+        const base = hashTagId(name);
+        let id = base;
+        let n = 2;
+        while (used.indexOf(id) !== -1) id = base + '_' + n++;
+        return id;
+      }
+      function tagUrlKey(name) {
+        if (name === FAV) return 'fav';
+        return (state.tagIds && state.tagIds[name]) || '';
+      }
+      // URL ?tag= 优先按稳定 id 解析；兼容旧链接或手写的显示名
+      function tagFromUrl(key) {
+        if (!key) return '';
+        if (key === 'fav') return FAV;
+        const ids = state.tagIds || {};
+        const names = Object.keys(ids);
+        for (let i = 0; i < names.length; i++) if (ids[names[i]] === key) return names[i];
+        if (key === FAV || state.tags.indexOf(key) !== -1) return key;
+        return '';
       }
       const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
       // 允许 https 外链与站内相对路径（./、../、/），拒绝 javascript: 与协议相对 //
@@ -1513,7 +1567,7 @@
         }));
         return {
           v: 6, heroTitle: normText(obj.heroTitle), motto: normText(obj.motto),
-          tags, cards
+          tags, tagIds: normTagIds(obj.tagIds, tags), cards
         };
       }
       function load() {
@@ -1700,6 +1754,8 @@
         const otherIdx = state.tags.indexOf(OTHER);
         if (otherIdx === -1) state.tags.push(name);
         else state.tags.splice(otherIdx, 0, name); // 始终插在「其他」之前
+        state.tagIds = state.tagIds || {};
+        state.tagIds[name] = allocTagId(name);
         refreshAll();
         notify(t().custom.catAdded);
         return true;
@@ -1743,6 +1799,7 @@
         if (idx === -1) return;
         if (!skipConfirm && !confirm(t().custom.confirmTagDelete.replace('{name}', name))) return;
         state.tags.splice(idx, 1);
+        if (state.tagIds) delete state.tagIds[name];
         let archived = 0;
         state.cards.forEach((c) => {
           const i = c.tags.indexOf(name);
@@ -1893,11 +1950,12 @@
         const idx = state.tags.indexOf(oldName);
         if (idx === -1) return;
         state.tags[idx] = next;
+        // 标签改名保留原稳定 id，URL ?tag= 无需变化，旧链接继续有效
+        state.tagIds = state.tagIds || {};
+        state.tagIds[next] = state.tagIds[oldName] || allocTagId(next);
+        delete state.tagIds[oldName];
         state.cards.forEach((c) => { c.tags = c.tags.map((x) => x === oldName ? next : x); });
-        if (activeFilter === oldName) {
-          activeFilter = next;
-          try { const u = new URL(location.href); u.searchParams.set('tag', next); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
-        }
+        if (activeFilter === oldName) activeFilter = next;
         refreshAll();
         notify(t().custom.renamed);
       }
@@ -1924,6 +1982,7 @@
           motto: { zh: (state.motto && state.motto.zh) || defaultMotto('zh'), en: (state.motto && state.motto.en) || defaultMotto('en') },
           favorite: FAV,
           tags: state.tags,
+          tagIds: state.tagIds,
           note: lang === 'en'
             ? 'Cards and tag order are editable; tap the heart to toggle favorites.'
             : '卡片与用途标签可自由编辑；点爱心切换「常访问」。',
@@ -1957,9 +2016,19 @@
       });
 
       load();
+      const urlTagKey = urlParams.get('tag');
+      const initialTag = tagFromUrl(urlTagKey);
+      if (initialTag) {
+        activeFilter = initialTag;
+        // 旧链接 / 手写显示名统一改写成稳定 id，后续改名也不失效
+        const key = tagUrlKey(initialTag);
+        if (key && key !== urlTagKey) {
+          try { const u = new URL(location.href); u.searchParams.set('tag', key); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+        }
+      }
       applyBrand();
       window.YFHome = {
-        projects, toggleFavorite,
+        projects, toggleFavorite, tagUrlKey,
         isCardManageMode: () => cardManageMode,
         isTagManageMode: () => tagManageMode,
         onAddCard, onEditCard, onToggleCardManage, onToggleTagManage, onAddTag: inlineAddTag, onTagRename: inlineRenameTag, onTagDelete: deleteTag,

@@ -8,9 +8,9 @@
    当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog）。
    语言/主题从 <html lang> 与 data-theme 读取，随宿主站切换自动同步。
 
-   ★ 侧栏只渲染「品牌 + 一句整体介绍 + 4 个用途入口」，不列任何具体项目。
-     所有具体项目由 yufeng 主页从 SITES 生成预置卡片、按用途标签筛选。
-     新增/调整作品 → 只改下面的 SITES，侧栏永远不用动。
+   ★ 侧栏渲染「行书品牌 + 一句定位 + 主按钮『全部作品』+ 精选作品（自动取 SITES 中 featured）」，
+     不再固定展示抽象分类；点精选作品进入主页 ?tool=<id> 自动定位并高亮对应卡片。
+     新增/调整作品 → 只改下面的 SITES（用 featured: true 指定精选），侧栏结构无需改动。
      主页以 <script src=".../rail.js" data-data-only> 引入，只取数据不渲染侧栏。
    ============================================================ */
 (function () {
@@ -18,37 +18,23 @@
 
   var HOME_URL = 'https://yufeng-8x3.pages.dev/';
 
-  /* ---------- 单一数据源：用途入口（侧栏只显示这 4 个，对应主页用途标签） ----------
-     id 是主页标签的稳定标识（与 index.html 的 DEFAULT_TAG_IDS 对应），
-     不要改成显示名：标签名可由用户改名，URL ?tag= 只认 id。 */
-  var CATEGORIES = [
-    { id: 'dev', zh: '开发', en: 'Dev',
-      zhDesc: '写代码、查文档与部署上线', enDesc: 'Code, docs and shipping',
-      icon: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"></path>' },
-    { id: 'fun', zh: '娱乐', en: 'Fun',
-      zhDesc: '看视频、刷社区与放松一下', enDesc: 'Videos, communities and a break',
-      icon: '<path d="M8 5.5v13l10-6.5z"></path>' },
-    { id: 'learn', zh: '学习', en: 'Learn',
-      zhDesc: '查资料、读文档与积累知识', enDesc: 'Research, docs and reading',
-      icon: '<path d="M5 4.5h9.5L19 9v10.5H5z"></path><path d="M14.5 4.5V9H19"></path><path d="M8 13h8M8 16h6"></path>' },
-    { id: 'work', zh: '办公', en: 'Work',
-      zhDesc: '协作、文档与日常事务', enDesc: 'Collaboration, docs and everyday tasks',
-      icon: '<rect x="3.5" y="7" width="17" height="13" rx="2"></rect><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"></path>' }
-  ];
+  /* 侧栏不再展示固定分类：改为展示「全部作品」+ 从 SITES 自动取出的精选作品，
+     作品增减只需维护下面的 SITES（可用 featured: true 指定精选），侧栏结构无需改动。 */
 
-  /* ---------- 单一数据源：站点 / 作品（仅供 yufeng 主页过滤展示） ----------
+  /* ---------- 单一数据源：站点 / 作品（侧栏精选与主页预置卡片共用） ----------
      字段：id | zh/en 标题 | url | type | icon | color
            tags  用途标签数组（可多值；「常访问」由 defaults.js 自动给自研项目加上）
            status  'online' 在线 / 'pending' 待上线
+           featured  可选；true 表示进入侧栏「精选作品」（最多展示 3 个，缺省取前 3 个在线作品）
            descZh/descEn  引流文案（一句话说清价值）
-     ★ 侧栏不读取这里的条目；新增作品只改这里，侧栏无需改动。
+     ★ 新增作品只改这里，侧栏结构与样式无需改动。
   */
   var SITES = [
     { id: 'yufeng', zh: '全部站点', en: 'All Sites', url: HOME_URL, type: 'internal', home: true, tags: ['home'],
       icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
 
     { id: 'flow-analyzer', zh: '账单分析', en: 'Flow Analyzer', url: 'https://flow-analyzer.pages.dev/',
-      type: 'external', status: 'online', tags: ['办公'], color: '#F09A7A',
+      type: 'external', status: 'online', featured: true, tags: ['办公'], color: '#F09A7A',
       descZh: '导入账单与流水，本地完成分类、去重和对账，数据不上传', descEn: 'Import bills and bank flows — classify, dedupe and reconcile locally, nothing uploaded',
       icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 9h10M7 13h6M7 17h8"></path>' },
 
@@ -58,7 +44,7 @@
       icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
 
     { id: 'qr-art', zh: '艺术二维码生成器', en: 'Art QR Generator', url: 'https://qr-art.pages.dev/',
-      type: 'external', status: 'online', tags: ['开发'], color: '#64D6C1',
+      type: 'external', status: 'online', featured: true, tags: ['开发'], color: '#64D6C1',
       descZh: '给二维码加上艺术背景、动图和 Logo，中英双语', descEn: 'Artistic QR codes — GIF, logo and backgrounds, bilingual UI',
       icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
 
@@ -78,7 +64,7 @@
       icon: '<rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect>' },
 
     { id: 'certificate', zh: '荣誉证书生成器', en: 'Certificate Maker', url: './certificate/index.html',
-      type: 'internal', status: 'online', tags: ['办公'], color: '#8FB4DC',
+      type: 'internal', status: 'online', featured: true, tags: ['办公'], color: '#8FB4DC',
       descZh: '输入文字实时生成荣誉证书，支持 PNG / PDF 导出与一键打印', descEn: 'Type your text to make a certificate — PNG / PDF export and one-click print',
       icon: '<rect x="4" y="3.5" width="16" height="17" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
 
@@ -107,7 +93,7 @@
   ];
 
   /* 暴露给 yufeng 主页（data-data-only 时用） */
-  window.YF_RAIL_DATA = { categories: CATEGORIES, sites: SITES, homeUrl: HOME_URL };
+  window.YF_RAIL_DATA = { sites: SITES, homeUrl: HOME_URL };
 
   /* 主页只需要数据：检测 data-data-only 后立即返回，不注入侧栏 */
   var selfScript = document.currentScript;
@@ -119,11 +105,11 @@
 
   var I18N = {
     zh: { aria: '站点导航', collapse: '收起侧栏', expand: '展开侧栏', open: '打开站点导航',
-          homeAria: '御风 yufeng · 数字生活工作台', intro: '探索数字生活', all: '全部站点',
-          groupAria: '按用途浏览' },
+          homeAria: '御风 · 免费在线小工具集', intro: '免费在线小工具 · 打开即用，数据留本地',
+          all: '全部作品', featured: '精选作品', groupAria: '浏览作品' },
     en: { aria: 'Site navigation', collapse: 'Collapse', expand: 'Expand', open: 'Open site navigation',
-          homeAria: 'yufeng · Digital Workbench', intro: 'Exploring digital life', all: 'All Sites',
-          groupAria: 'Browse by use' }
+          homeAria: 'Yufeng · Free online tools', intro: 'Free online tools — open and use, data stays local',
+          all: 'All works', featured: 'Featured', groupAria: 'Browse works' }
   };
   var RAIL_KEY = 'yf-rail-collapsed';
   var COLLAPSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l-6 6 6 6"></path><path d="M19 6l-6 6 6 6"></path></svg>';
@@ -163,8 +149,16 @@
   function iconSvg(paths) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
   }
-  function catUrl(id) {
-    return HOME_URL + '?tag=' + encodeURIComponent(id);
+  function works() {
+    return SITES.filter(function (s) { return !s.home && s.status !== 'pending' && s.url; });
+  }
+  function featuredWorks() {
+    var list = works();
+    var top = list.filter(function (s) { return s.featured; });
+    return (top.length ? top : list).slice(0, 3);
+  }
+  function workUrl(id) {
+    return HOME_URL + '?tool=' + encodeURIComponent(id);
   }
 
   // 把汉堡按钮放进宿主的顶栏槽位；SPA 里顶栏可能晚于 rail.js 渲染，
@@ -215,23 +209,32 @@
     var L = lang();
     var parts = [];
 
-    // 全部站点：进主页默认态，展示所有卡片
+    var list = works();
+    // 主入口：进主页全量作品（带在线作品数）
     parts.push('<a class="rail-all" data-base="' + HOME_URL + '" href="' + relayUrl(HOME_URL) + '" title="' + t('all') + '">' +
-      '<span class="rail-cat-icon">' + iconSvg(ALL_ICON) + '</span>' +
-      '<span class="rail-label">' + t('all') + '</span></a>');
+      '<span class="rail-all-icon">' + iconSvg(ALL_ICON) + '</span>' +
+      '<span class="rail-label">' + t('all') + '</span>' +
+      '<span class="rail-all-count rail-label">' + list.length + '</span>' +
+      '<span class="rail-all-arrow rail-label" aria-hidden="true">→</span></a>');
 
-    // 仅 4 个用途入口：标题 + 一句整体介绍；主页按 ?tag=<稳定标签 id> 过滤展示
-    CATEGORIES.forEach(function (cat) {
-      var label = L === 'zh' ? cat.zh : cat.en;
-      var desc = L === 'zh' ? cat.zhDesc : cat.enDesc;
-      var url = catUrl(cat.id);
-      parts.push('<a class="rail-cat" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
-        '<span class="rail-cat-icon">' + iconSvg(cat.icon) + '</span>' +
-        '<span class="rail-cat-text">' +
-          '<span class="rail-cat-name">' + label + '<span class="rail-cat-en">' + cat.en + '</span></span>' +
-          '<span class="rail-cat-desc">' + desc + '</span>' +
-        '</span></a>');
-    });
+    // 精选作品：直接展示具体作品名与一句说明，点进主页后自动定位并高亮对应卡片
+    var picks = featuredWorks();
+    if (picks.length) {
+      parts.push('<div class="rail-featured">' +
+        '<div class="rail-featured-title">' + t('featured') + '</div>' +
+        picks.map(function (s) {
+          var title = L === 'zh' ? s.zh : s.en;
+          var desc = L === 'zh' ? (s.descZh || '') : (s.descEn || '');
+          var url = workUrl(s.id);
+          return '<a class="rail-work" data-base="' + url + '" href="' + relayUrl(url) + '" title="' + desc + '">' +
+            '<span class="rail-work-icon" style="--work-color:' + (s.color || 'var(--accent)') + '">' + iconSvg(s.icon || '') + '</span>' +
+            '<span class="rail-work-text">' +
+              '<span class="rail-work-name">' + title + '</span>' +
+              '<span class="rail-work-desc">' + desc + '</span>' +
+            '</span></a>';
+        }).join('') +
+      '</div>');
+    }
 
     nav.innerHTML = parts.join('');
     nav.setAttribute('aria-label', t('groupAria'));
@@ -276,19 +279,11 @@
     collapse.addEventListener('click', function () {
       setCollapsed(!document.body.classList.contains('rail-collapsed'));
     });
-    // 折叠态下点击侧栏任意入口/图标都直接展开，不跳转；展开后再点才进入
-    var rail = document.getElementById('yf-rail');
-    rail.addEventListener('click', function (e) {
-      if (!document.body.classList.contains('rail-collapsed')) return;
-      if (e.target.closest('#yf-rail-collapse')) return;
-      if (e.target.closest('a')) e.preventDefault();
-      setCollapsed(false);
-    });
     open.addEventListener('click', openDrawer);
     scrim.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
     nav.addEventListener('click', function (e) {
-      if (e.target.closest('a.rail-all, a.rail-cat')) closeDrawer();
+      if (e.target.closest('a.rail-all, a.rail-work')) closeDrawer();
     });
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a[data-base]');
@@ -302,11 +297,11 @@
   }
 
   function init() {
-    // 默认折叠；只有用户手动展开过（存 '0'）才保持展开
-    var collapsed = true;
+    // 默认展开；只有用户手动收起过（存 '1'）才保持折叠
+    var collapsed = false;
     try {
       var saved = localStorage.getItem(RAIL_KEY);
-      if (saved === '0') collapsed = false;
+      if (saved === '1') collapsed = true;
     } catch (e) {}
     document.body.classList.toggle('rail-collapsed', collapsed);
     render();

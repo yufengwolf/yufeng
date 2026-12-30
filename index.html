@@ -1346,6 +1346,7 @@
       const MAX_TAGS = 20;
       const FAV = FAVORITE;
       const OTHER = '其他';
+      const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
       // 默认标签的稳定 id（与 rail.js 侧栏分类 id 保持一致）；URL ?tag= 只使用 id，不用显示名
       const DEFAULT_TAG_IDS = { 开发: 'dev', 娱乐: 'fun', 学习: 'learn', 办公: 'work', 运营: 'ops', 其他: 'other' };
       const TAG_ID_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
@@ -1432,7 +1433,6 @@
         if (key === FAV || state.tags.indexOf(key) !== -1) return key;
         return '';
       }
-      const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
       // 允许 https 外链与站内相对路径（./、../、/），拒绝 javascript: 与协议相对 //
       const validUrl = (u) => /^(https?:\/\/|\.?\.?\/)/i.test(u) && !/^\/\//.test(u) && (() => {
         try { new URL(u, location.origin); return true; } catch (e) { return false; }

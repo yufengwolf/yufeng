@@ -84,7 +84,7 @@
 
     { id: 'size-of-space', zh: '宇宙尺度漫游', en: 'Size of Space', url: 'https://size-of-space.pages.dev/',
       type: 'external', status: 'online', tags: ['学习', '娱乐'], color: '#8A7AFF',
-      descZh: '从 490 米小行星到 930 亿光年可观测宇宙，169 个天体实时 3D 尺度漫游与同屏对比', descEn: 'A real-time 3D journey through 169 cosmic objects and 24 orders of magnitude — from an asteroid to the observable universe',
+      descZh: '从夸克到 930 亿光年可观测宇宙，204 个尺度对象横跨 45 个数量级，实时漫游与同屏对比', descEn: 'A real-time 3D journey through 204 objects and 45 orders of magnitude — from quarks to the observable universe',
       icon: '<circle cx="7" cy="15" r="2.5"></circle><circle cx="15" cy="11" r="4.5"></circle><circle cx="21" cy="4.5" r="2.5"></circle>' },
 
     { id: 'cosmic-hanzi', zh: '星辰识字', en: 'Cosmic Hanzi', url: 'https://cosmic-hanzi.pages.dev/',

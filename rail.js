@@ -87,9 +87,8 @@
       descZh: '从 490 米小行星到 930 亿光年可观测宇宙，79 个天体实时 3D 尺度漫游与同屏对比', descEn: 'A real-time 3D journey through 79 cosmic objects and 24 orders of magnitude — from an asteroid to the observable universe',
       icon: '<circle cx="7" cy="15" r="2.5"></circle><circle cx="15" cy="11" r="4.5"></circle><circle cx="21" cy="4.5" r="2.5"></circle>' },
 
-    /* 星辰识字：独立部署后把 status 改为 online 并填上线上 URL，即自动进入侧栏发现池 */
-    { id: 'cosmic-hanzi', zh: '星辰识字', en: 'Cosmic Hanzi', url: '',
-      type: 'external', status: 'pending', tags: ['学习', '娱乐'], color: '#7FF0E4',
+    { id: 'cosmic-hanzi', zh: '星辰识字', en: 'Cosmic Hanzi', url: 'https://cosmic-hanzi.pages.dev/',
+      type: 'external', status: 'online', tags: ['学习', '娱乐'], color: '#7FF0E4',
       descZh: '点字发音、听音识汉字，答对解锁 2037 张天体图鉴卡', descEn: 'Tap to hear characters and unlock 2037 celestial atlas cards',
       icon: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path>' },
 

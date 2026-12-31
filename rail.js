@@ -5,7 +5,7 @@
      <script src="https://yufeng-8x3.pages.dev/rail.js" data-current="qr-art" defer></script>
    外链站只需：① 引入上面两行；② 提供设计令牌（--bg/--text/--accent 等）；
                ③ body 预留 padding-left（rail.css 已处理）。
-   当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog / lottery / cosmic-hanzi）。
+   当前站由 data-current 指定（yufeng / img-cropper / qr-art / raptorqr / astro-blog / lottery / size-of-space / cosmic-hanzi）。
    语言/主题从 <html lang> 与 data-theme 读取，随宿主站切换自动同步。
 
    ★ 侧栏渲染「行书品牌 + 一句定位 + 主按钮『全部作品』+ 精选作品（自动取 SITES 中 featured）」，
@@ -81,6 +81,11 @@
       type: 'external', status: 'online', tags: ['学习', '运营'], color: '#8FB4FF',
       descZh: '1,799 个天体的结构化数据库：质量、直径、密度与温度，可搜索、筛选与对比', descEn: 'A structured database of 1,799 celestial objects — mass, diameter, density and temperature, searchable and comparable',
       icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
+
+    { id: 'size-of-space', zh: '宇宙尺度漫游', en: 'Size of Space', url: 'https://size-of-space.pages.dev/',
+      type: 'external', status: 'online', tags: ['学习', '娱乐'], color: '#8A7AFF',
+      descZh: '从 490 米小行星到 930 亿光年可观测宇宙，79 个天体实时 3D 尺度漫游与同屏对比', descEn: 'A real-time 3D journey through 79 cosmic objects and 24 orders of magnitude — from an asteroid to the observable universe',
+      icon: '<circle cx="7" cy="15" r="2.5"></circle><circle cx="15" cy="11" r="4.5"></circle><circle cx="21" cy="4.5" r="2.5"></circle>' },
 
     /* 星辰识字：独立部署后把 status 改为 online 并填上线上 URL，即自动进入侧栏发现池 */
     { id: 'cosmic-hanzi', zh: '星辰识字', en: 'Cosmic Hanzi', url: '',

@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="带笔锋的手写签名板，支持鼠标、触摸与触控笔压感，导出透明 PNG、裁边与旋转。">
   <title>手写签名 · 御风</title>
   <link rel="stylesheet" href="../rail.css">
@@ -126,9 +126,64 @@
     .canvas-card.white { background: #ffffff; border: 1px solid var(--border); }
     .canvas-card.paper { background: #fbf6ea; border: 1px solid #e8dfc8; }
     .canvas-card.dark { background: #262b33; border: 1px solid rgba(0, 0, 0, .5); }
-    #signCanvas { max-width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; }
+    #signCanvas { max-width: 100%; height: auto !important; display: block; cursor: crosshair; touch-action: none; }
     .draw-tip { margin: 2px 0 0; font-size: .76rem; color: var(--muted); }
     .caption-preview { margin: 0; min-height: 1.1em; font-size: .74rem; color: var(--text-soft); }
+
+    /* 手机端手写闸门：未进入手写区时画布不可点，避免滚动/误触直接落笔 */
+    .enter-gate, .write-overlay, .phone-enter-btn { display: none; }
+    body.is-phone:not(.is-writing) .phone-enter-btn { display: inline-block; padding: 7px 12px; font-size: .8rem; }
+    body.is-phone .canvas-card { position: relative; min-height: 220px; }
+    body.is-phone:not(.is-writing) #signCanvas { pointer-events: none; }
+    body.is-phone:not(.is-writing) .enter-gate {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: absolute; inset: 0; gap: 8px; padding: 18px; text-align: center; z-index: 2;
+      background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(4px);
+      border-radius: 12px;
+    }
+    body.is-phone:not(.is-writing) .preview-box .actions,
+    body.is-phone:not(.is-writing) .preview-box .draw-tip,
+    body.is-phone:not(.is-writing) .preview-box .caption-preview,
+    body.is-phone:not(.is-writing) .preview-box .hint { display: none; }
+    .gate-icon { font-size: 1.7rem; line-height: 1; }
+    .gate-title { font-size: 1rem; font-weight: 700; }
+    .gate-sub { margin: 0; font-size: .76rem; color: var(--muted); line-height: 1.5; max-width: 280px; }
+
+    /* 手机端全屏横屏手写层 */
+    body.is-phone.is-writing .write-overlay {
+      display: flex; position: fixed; inset: 0; z-index: 100;
+      flex-direction: column; background: var(--bg);
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+               max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+    .write-bar, .write-foot { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .write-bar { justify-content: space-between; }
+    .write-bar-title { font-size: .84rem; font-weight: 700; color: var(--text-soft); white-space: nowrap; }
+    .write-bar-actions { display: flex; gap: 6px; }
+    .write-overlay .btn { padding: 8px 13px; font-size: .8rem; white-space: nowrap; }
+    .write-stage {
+      flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      padding: 10px 4px; overflow: hidden;
+    }
+    .write-stage > .canvas-card {
+      max-width: 100%; max-height: 100%; padding: 6px; display: flex;
+      align-items: center; justify-content: center; border-radius: 10px;
+    }
+    .write-stage #signCanvas {
+      width: auto !important; height: auto !important;
+      max-width: 100%; max-height: calc(100dvh - 140px);
+    }
+    .write-foot { justify-content: center; }
+    .rotate-hint {
+      display: none; position: absolute; inset: 0; z-index: 110;
+      flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: var(--bg); text-align: center; padding: 24px;
+    }
+    @media (orientation: portrait) {
+      body.is-phone.is-writing .rotate-hint { display: flex; }
+    }
+    .rotate-icon { font-size: 2.8rem; line-height: 1; }
+    .rotate-text { font-size: 1rem; font-weight: 700; }
 
     .actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
     .btn {
@@ -182,6 +237,7 @@
         <p data-i18n="subtitle">带笔锋的手写签名板，支持鼠标 / 触摸 / 触控笔与压感，导出透明 PNG</p>
       </div>
       <div class="head-actions">
+        <button class="btn is-primary phone-enter-btn" id="phoneEnterBtn" type="button" data-i18n="enterWrite">进入手写区</button>
         <button class="mini-btn" id="lang-toggle" type="button" aria-label="Switch to English">EN</button>
         <button class="mini-btn" id="theme-toggle" type="button" aria-label="切换明暗"></button>
       </div>
@@ -214,6 +270,12 @@
         </div>
         <div class="canvas-card checker" id="canvasCard">
           <canvas id="signCanvas" width="900" height="320" aria-label="手写签名画布"></canvas>
+          <div class="enter-gate" id="enterGate">
+            <div class="gate-icon">✍</div>
+            <div class="gate-title" data-i18n="enterTitle">准备手写签名</div>
+            <p class="gate-sub" data-i18n="enterSub">点击进入全屏手写区，自动横屏，避免误触</p>
+            <button class="btn is-primary" id="enterBtn" type="button" data-i18n="enterWrite">进入手写区</button>
+          </div>
         </div>
         <p class="draw-tip" data-i18n="drawTip">在此处手写签名 · 鼠标、手指或触控笔均可</p>
         <p class="caption-preview" id="captionPreview"></p>
@@ -238,6 +300,30 @@
       <p class="gal-sub" data-i18n="gallerySub">展示不同笔锋 / 墨色 / 做旧参数的示意，点击任意示例载入参数后手写</p>
       <div class="gal-grid" id="galleryGrid"></div>
     </section>
+  </div>
+
+  <div class="write-overlay" id="writeOverlay" aria-hidden="true">
+    <div class="write-bar">
+      <button class="btn" id="exitWriteBtn" type="button" data-i18n="exitWrite">退出手写区</button>
+      <span class="write-bar-title" data-i18n="preview">手写区</span>
+      <div class="write-bar-actions">
+        <button class="btn" id="wUndoBtn" type="button" data-i18n="undo">撤销</button>
+        <button class="btn" id="wRedoBtn" type="button" data-i18n="redo">重做</button>
+        <button class="btn" id="wClearBtn" type="button" data-i18n="clear">清空</button>
+      </div>
+    </div>
+    <div class="write-stage" id="writeStage">
+      <div class="canvas-card checker" id="writeCanvasCard"></div>
+    </div>
+    <div class="write-foot">
+      <button class="btn is-primary" id="wDownloadBtn" type="button" data-i18n="png">下载 PNG</button>
+      <button class="btn" id="wTrimBtn" type="button" data-i18n="trim">裁边导出</button>
+    </div>
+    <div class="rotate-hint" id="rotateHint">
+      <div class="rotate-icon">📱↻</div>
+      <div class="rotate-text" data-i18n="rotateTip">请将手机横过来手写</div>
+      <button class="btn" id="rotateExitBtn" type="button" data-i18n="exitWrite">退出手写区</button>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status"></div>

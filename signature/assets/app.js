@@ -19,6 +19,14 @@
   var clearBtn = document.getElementById('clearBtn');
   var statusEl = document.getElementById('status');
   var captionPreview = document.getElementById('captionPreview');
+  var enterBtn = document.getElementById('enterBtn');
+  var exitWriteBtn = document.getElementById('exitWriteBtn');
+  var rotateExitBtn = document.getElementById('rotateExitBtn');
+  var writeOverlay = document.getElementById('writeOverlay');
+  var writeCanvasCard = document.getElementById('writeCanvasCard');
+  var wUndoBtn = document.getElementById('wUndoBtn');
+  var wRedoBtn = document.getElementById('wRedoBtn');
+  var wClearBtn = document.getElementById('wClearBtn');
 
   function t(key, vars) {
     var val = C.t(I18N, lang, key, vars);
@@ -51,6 +59,9 @@
       showCaption: '显示落款', captionText: '落款文字', showDate: '加日期',
       bgChecker: '透明', bgWhite: '白色', bgPaper: '米纸', bgDark: '深色',
       preview: '手写区', drawTip: '在此处手写签名 · 鼠标、手指或触控笔均可',
+      enterTitle: '准备手写签名', enterSub: '点击进入全屏手写区，自动横屏，避免误触',
+      enterWrite: '进入手写区', exitWrite: '退出手写区',
+      rotateTip: '请将手机横过来手写',
       undo: '撤销', redo: '重做', clear: '清空',
       png: '下载 PNG', copy: '复制图片', trim: '裁边导出',
       jpg: '导出 JPG', rotate: '旋转 90° 导出',
@@ -80,6 +91,9 @@
       showCaption: 'Add caption', captionText: 'Caption text', showDate: 'Add date',
       bgChecker: 'Transparent', bgWhite: 'White', bgPaper: 'Paper', bgDark: 'Dark',
       preview: 'Write here', drawTip: 'Sign here with mouse, finger or stylus',
+      enterTitle: 'Ready to sign', enterSub: 'Tap to open the fullscreen writing area — auto landscape, no accidental touches',
+      enterWrite: 'Start writing', exitWrite: 'Exit writing',
+      rotateTip: 'Rotate your phone to landscape to sign',
       undo: 'Undo', redo: 'Redo', clear: 'Clear',
       png: 'Download PNG', copy: 'Copy image', trim: 'Trim & export',
       jpg: 'Export JPG', rotate: 'Rotate 90° & export',
@@ -387,25 +401,37 @@
   }
 
   function updateButtons() {
-    undoBtn.disabled = !pad.canUndo();
-    redoBtn.disabled = !pad.canRedo();
-    clearBtn.disabled = pad.isEmpty();
+    var canUndo = !pad.canUndo(), canRedo = !pad.canRedo(), empty = pad.isEmpty();
+    undoBtn.disabled = wUndoBtn.disabled = canUndo;
+    redoBtn.disabled = wRedoBtn.disabled = canRedo;
+    clearBtn.disabled = wClearBtn.disabled = empty;
   }
 
   /* ---------- 预览背景 ---------- */
+  function syncCardBg() {
+    var cls = 'canvas-card ' + (state.bgKey === 'paper' ? 'white paper' : state.bgKey);
+    canvasCard.className = cls;
+    writeCanvasCard.className = cls;
+  }
   document.getElementById('bgSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
     document.querySelectorAll('#bgSeg button').forEach(function (x) { x.classList.toggle('is-active', x === b); });
     state.bgKey = b.dataset.bg;
-    canvasCard.className = 'canvas-card ' + (state.bgKey === 'paper' ? 'white paper' : state.bgKey);
+    syncCardBg();
     applyState();
   });
 
   /* ---------- 操作与导出 ---------- */
-  undoBtn.addEventListener('click', function () { pad.undo(); });
-  redoBtn.addEventListener('click', function () { pad.redo(); });
-  clearBtn.addEventListener('click', function () { pad.clear(); });
+  function doUndo() { pad.undo(); }
+  function doRedo() { pad.redo(); }
+  function doClear() { pad.clear(); }
+  undoBtn.addEventListener('click', doUndo);
+  wUndoBtn.addEventListener('click', doUndo);
+  redoBtn.addEventListener('click', doRedo);
+  wRedoBtn.addEventListener('click', doRedo);
+  clearBtn.addEventListener('click', doClear);
+  wClearBtn.addEventListener('click', doClear);
 
   function downloadCanvas(cv, name) {
     cv.toBlob(function (blob) {
@@ -421,14 +447,18 @@
     if (pad.isEmpty()) { toast(t('drawTip')); return false; }
     return true;
   }
-  document.getElementById('downloadBtn').addEventListener('click', function () {
+  function doDownload() {
     if (!guardEmpty()) return;
     downloadCanvas(pad.getExportCanvas({ transparent: !BGS[state.bgKey] }), 'signature-' + Date.now() + '.png');
-  });
-  document.getElementById('trimBtn').addEventListener('click', function () {
+  }
+  function doTrim() {
     if (!guardEmpty()) return;
     downloadCanvas(pad.getExportCanvas({ trim: true, transparent: true, padding: 20 }), 'signature-trim-' + Date.now() + '.png');
-  });
+  }
+  document.getElementById('downloadBtn').addEventListener('click', doDownload);
+  document.getElementById('wDownloadBtn').addEventListener('click', doDownload);
+  document.getElementById('trimBtn').addEventListener('click', doTrim);
+  document.getElementById('wTrimBtn').addEventListener('click', doTrim);
   document.getElementById('rotateBtn').addEventListener('click', function () {
     if (!guardEmpty()) return;
     downloadCanvas(pad.getExportCanvas({ rotate: 90 }), 'signature-rot90-' + Date.now() + '.png');
@@ -559,9 +589,78 @@
     document.querySelectorAll('#bgSeg button').forEach(function (x) {
       x.classList.toggle('is-active', x.dataset.bg === state.bgKey);
     });
-    canvasCard.className = 'canvas-card ' + (state.bgKey === 'paper' ? 'white paper' : state.bgKey);
+    syncCardBg();
   }
-  if (qs.has('debug')) window.__sig = pad;
+
+  /* ---------- 手机端手写区闸门 + 自动横屏（桌面端不启用） ---------- */
+  var writeMode = false;
+  var hadFullscreen = false;
+  function isPhone() {
+    var coarse = window.matchMedia('(pointer: coarse)').matches
+      || (navigator.maxTouchPoints > 0 && window.matchMedia('(hover: none)').matches);
+    return coarse && Math.min(window.innerWidth, window.innerHeight) <= 820;
+  }
+  function syncPhone() {
+    document.body.classList.toggle('is-phone', isPhone());
+  }
+  function lockLandscape() {
+    var req = null;
+    if (writeOverlay.requestFullscreen) {
+      try { req = writeOverlay.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+    } else if (writeOverlay.webkitRequestFullscreen) {
+      try { req = writeOverlay.webkitRequestFullscreen(); } catch (e) {}
+    }
+    Promise.resolve(req).then(function () {
+      hadFullscreen = !!document.fullscreenElement;
+      if (screen.orientation && screen.orientation.lock) {
+        return Promise.resolve(screen.orientation.lock('landscape')).catch(function () {});
+      }
+    }).catch(function () {});
+  }
+  function enterWrite() {
+    if (writeMode) return;
+    writeMode = true;
+    document.body.classList.add('is-writing');
+    writeOverlay.setAttribute('aria-hidden', 'false');
+    writeCanvasCard.appendChild(canvas);
+    syncCardBg();
+    updateButtons();
+    void writeOverlay.offsetWidth;
+    lockLandscape();
+  }
+  function exitWrite() {
+    if (!writeMode) return;
+    writeMode = false;
+    document.body.classList.remove('is-writing');
+    writeOverlay.setAttribute('aria-hidden', 'true');
+    canvasCard.insertBefore(canvas, document.getElementById('enterGate'));
+    if (document.exitFullscreen) {
+      try { var p = document.exitFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (e) {}
+    }
+    hadFullscreen = false;
+    syncCardBg();
+  }
+  document.getElementById('phoneEnterBtn').addEventListener('click', enterWrite);
+  enterBtn.addEventListener('click', enterWrite);
+  exitWriteBtn.addEventListener('click', exitWrite);
+  rotateExitBtn.addEventListener('click', exitWrite);
+  window.addEventListener('resize', syncPhone);
+  window.addEventListener('orientationchange', syncPhone);
+  document.addEventListener('fullscreenchange', function () {
+    if (writeMode && hadFullscreen && !document.fullscreenElement) exitWrite();
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    if (writeMode && hadFullscreen && !document.webkitFullscreenElement) exitWrite();
+  });
+  syncPhone();
+
+  if (qs.has('debug')) {
+    window.__sig = pad;
+    window.__sigWrite = { enter: enterWrite, exit: exitWrite, isPhone: isPhone, isWriting: function () { return writeMode; } };
+  }
   syncBgButtons();
   applyTheme();
   applyLang();

@@ -173,7 +173,8 @@
       width: auto !important; height: auto !important;
       max-width: 100%; max-height: calc(100dvh - 140px);
     }
-    .write-foot { justify-content: center; }
+    .write-foot { justify-content: center; flex-wrap: wrap; }
+    .write-foot .btn { padding: 7px 11px; font-size: .76rem; }
     .rotate-hint {
       display: none; position: absolute; inset: 0; z-index: 110;
       flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -318,6 +319,9 @@
     <div class="write-foot">
       <button class="btn is-primary" id="wDownloadBtn" type="button" data-i18n="png">下载 PNG</button>
       <button class="btn" id="wTrimBtn" type="button" data-i18n="trim">裁边导出</button>
+      <button class="btn" id="wCopyBtn" type="button" data-i18n="copy">复制图片</button>
+      <button class="btn" id="wRotateBtn" type="button" data-i18n="rotate">旋转 90° 导出</button>
+      <button class="btn" id="wJpgBtn" type="button" data-i18n="jpg">导出 JPG</button>
     </div>
     <div class="rotate-hint" id="rotateHint">
       <div class="rotate-icon">📱↻</div>

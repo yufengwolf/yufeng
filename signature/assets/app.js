@@ -459,19 +459,19 @@
   document.getElementById('wDownloadBtn').addEventListener('click', doDownload);
   document.getElementById('trimBtn').addEventListener('click', doTrim);
   document.getElementById('wTrimBtn').addEventListener('click', doTrim);
-  document.getElementById('rotateBtn').addEventListener('click', function () {
+  function doRotate() {
     if (!guardEmpty()) return;
     downloadCanvas(pad.getExportCanvas({ rotate: 90 }), 'signature-rot90-' + Date.now() + '.png');
-  });
-  document.getElementById('jpgBtn').addEventListener('click', function () {
+  }
+  function doJpg() {
     if (!guardEmpty()) return;
     var url = pad.getJPG(0.92);
     var a = document.createElement('a');
     a.href = url;
     a.download = 'signature-' + Date.now() + '.jpg';
     a.click();
-  });
-  document.getElementById('copyBtn').addEventListener('click', function () {
+  }
+  function doCopy() {
     if (!guardEmpty()) return;
     var cv = pad.getExportCanvas({ transparent: !BGS[state.bgKey] });
     var done = function () { toast(t('copied')); };
@@ -483,7 +483,13 @@
     } else {
       fail(new Error('ClipboardItem unavailable'));
     }
-  });
+  }
+  document.getElementById('rotateBtn').addEventListener('click', doRotate);
+  document.getElementById('wRotateBtn').addEventListener('click', doRotate);
+  document.getElementById('jpgBtn').addEventListener('click', doJpg);
+  document.getElementById('wJpgBtn').addEventListener('click', doJpg);
+  document.getElementById('copyBtn').addEventListener('click', doCopy);
+  document.getElementById('wCopyBtn').addEventListener('click', doCopy);
 
   /* ---------- 画廊：真实笔锋渲染的笔触示例 ---------- */
   var galleryNodes = [];

@@ -57,13 +57,6 @@
     }
     .mini-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
     .mini-btn.is-active { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-    .seal-sel {
-      padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--bg); color: var(--text); font-family: inherit; font-size: .78rem;
-      outline: 0; cursor: pointer; transition: border-color .2s ease;
-    }
-    .seal-sel:focus { border-color: var(--accent); }
-    .seal-sel:disabled { opacity: .5; cursor: not-allowed; }
 
     .layout { display: flex; flex-direction: column; gap: 16px; align-items: stretch; width: min(100%, 1200px); margin: 0 auto; }
     .panel {
@@ -233,8 +226,6 @@
         </div>
         <div class="check-lines">
           <label class="check-row"><input id="f-seal" type="checkbox" checked><span data-i18n="sealLabel">显示红色印章</span></label>
-          <span class="check-row"><span data-i18n="sealStyleLabel">印章样式</span><select id="f-seal-style" class="seal-sel"></select></span>
-          <span class="check-row"><span data-i18n="sealSizeLabel">印章大小</span><select id="f-seal-size" class="seal-sel"></select></span>
           <label class="check-row"><input id="f-batch" type="checkbox"><span data-i18n="batchLabel">批量生成</span></label>
         </div>
         <div class="field batch-box" id="batch-box" hidden>
@@ -300,9 +291,6 @@
           fontsLabel: '文字排版', sizeName: '获奖人', sizeBody: '正文', sizeFooter: '落款',
           sizeAuto: '自动', layoutReset: '重置排版', layoutResetDone: '排版已重置',
           boldBody: '正文加粗', boldFooter: '落款加粗',
-          sealStyleLabel: '印章样式', sealSizeLabel: '印章大小',
-          sealRound: '圆形・五角星', sealRoundC: '圆形・居中字', sealSquare: '方形章', sealEllipse: '椭圆章',
-          sealS: '小', sealM: '中（默认）', sealL: '大',
           layoutHint: '提示：按住文字块可拖动位置（自动限制在证书边界内）；拖右端手柄可调获奖人名字宽、下划线长度、正文换行宽度；「加粗」按钮切换字重。排版按模板分别保存，正文字号留空为自动适配。'
         },
         en: {
@@ -330,9 +318,6 @@
           fontsLabel: 'Typography', sizeName: 'Name', sizeBody: 'Body', sizeFooter: 'Footer',
           sizeAuto: 'auto', layoutReset: 'Reset layout', layoutResetDone: 'Layout reset',
           boldBody: 'Bold body', boldFooter: 'Bold footer',
-          sealStyleLabel: 'Seal style', sealSizeLabel: 'Seal size',
-          sealRound: 'Round · star', sealRoundC: 'Round · center text', sealSquare: 'Square', sealEllipse: 'Ellipse',
-          sealS: 'Small', sealM: 'Medium (default)', sealL: 'Large',
           layoutHint: 'Tip: drag blocks to reposition (kept inside the canvas); drag end handles to resize the name width, line length or body wrap width; bold toggles switch font weight. Saved per template; leave body size empty for auto-fit.'
         }
       };
@@ -413,7 +398,6 @@
         document.title = t('title') + ' · 御风';
         if (presetSel) renderPresets();
         if (tplList) renderTemplates();
-        renderSealOpts();
         window.dispatchEvent(new Event('langchange'));
       }
       function applyTheme() {
@@ -469,16 +453,13 @@
 
       // ===== 排版自定义：拖动 + 尺寸（name 获奖人 / line 下划线 / body 正文 / footer 落款） =====
       // dx/dy 为相对默认布局的偏移；w 为宽度增量（name/line 端点拖宽度，body 右缘拖换行宽度）
-      // size 0 = 默认；bold 0/1 加粗；sealStyle/sealSize 为印章样式与大小（0 = 按模板默认）
-      var SEAL_STYLES = [['round', 'sealRound'], ['roundCenter', 'sealRoundC'], ['square', 'sealSquare'], ['ellipse', 'sealEllipse']];
+      // size 0 = 默认；bold 0/1 加粗
       function freshLayout() {
         return {
           name: { dx: 0, dy: 0, size: 26, w: 0 },
           line: { dx: 0, dy: 0, w: 0 },
           body: { dx: 0, dy: 0, size: 0, w: 0, bold: 0 },
-          footer: { dx: 0, dy: 0, size: 14, bold: 0 },
-          sealStyle: 'round',
-          sealSize: 0
+          footer: { dx: 0, dy: 0, size: 14, bold: 0 }
         };
       }
       var layout = freshLayout();
@@ -497,12 +478,9 @@
               if (layout[k].size !== undefined) layout[k].size = Math.min(64, Math.max(0, +saved[k].size || 0));
               if (layout[k].bold !== undefined) layout[k].bold = saved[k].bold ? 1 : 0;
             });
-            if (saved.sealStyle && SEAL_STYLES.some(function (x) { return x[0] === saved.sealStyle; })) layout.sealStyle = saved.sealStyle;
-            if (saved.sealSize) layout.sealSize = Math.min(140, Math.max(60, Math.round(+saved.sealSize || 0)));
           }
         } catch (e) {}
         syncFontInputs();
-        renderSealOpts();
       }
       function saveLayout() { try { localStorage.setItem(layoutKey(), JSON.stringify(layout)); } catch (e) {} }
       function clampSize(v, min, max, def) {
@@ -523,20 +501,6 @@
           bb.classList.toggle('is-active', !!layout.body.bold);
           document.getElementById('btn-bold-footer').classList.toggle('is-active', !!layout.footer.bold);
         }
-      }
-      function renderSealOpts() {
-        // applyLang 在 SEAL_STYLES 赋值前有一次早期调用，未就绪时跳过（loadLayout 会补渲染）
-        var s = document.getElementById('f-seal-style');
-        if (!s || !SEAL_STYLES || !layout) return;
-        s.innerHTML = SEAL_STYLES.map(function (o) {
-          return '<option value="' + o[0] + '">' + t(o[1]) + '</option>';
-        }).join('');
-        s.value = layout.sealStyle;
-        var z = document.getElementById('f-seal-size');
-        z.innerHTML = [[80, 'sealS'], [0, 'sealM'], [120, 'sealL']].map(function (o) {
-          return '<option value="' + o[0] + '">' + t(o[1]) + '</option>';
-        }).join('');
-        z.value = String(layout.sealSize || 0);
       }
 
       function setStatus(msg) { statusEl.textContent = msg || ''; }
@@ -570,77 +534,15 @@
         return lines;
       }
 
-      // 印章：200×200 画布（绘制时按所选大小缩放），四种样式可选
-      // round = 外框 + 五角星 + 环形大字（原版样式）；roundCenter = 圆框居中字；
-      // square = 圆角方框 + 多行居中字；ellipse = 椭圆框 + 居中字
-      function makeSealCanvas(rawText, style) {
+      // 印章：复刻原版 022.证书生成器.html 的 200×200 红章（外框 + 五角星 + 环形大字）
+      function makeSealCanvas(rawText) {
         var s = Array.from(String(rawText || '').trim()).slice(0, 14);
         if (!s.length) return null;
-        style = style || 'round';
         var c = document.createElement('canvas');
         c.width = 200; c.height = 200;
         var x = c.getContext('2d');
         x.fillStyle = 'rgb(196,38,29)';
         x.strokeStyle = 'rgb(196,38,29)';
-        var text = s.join('');
-
-        if (style === 'square') {
-          x.lineWidth = 5;
-          var r = 14, a = 10, b = 190;
-          x.beginPath();
-          x.moveTo(a + r, a);
-          x.arcTo(b, a, b, b, r); x.arcTo(b, b, a, b, r);
-          x.arcTo(a, b, a, a, r); x.arcTo(a, a, b, a, r);
-          x.closePath(); x.stroke();
-          // 分行：≤4 字单行，否则均分为 2–3 行（每行 ≤4 字）
-          var rows;
-          if (s.length <= 4) rows = [text];
-          else {
-            var nRows = Math.min(3, Math.ceil(s.length / 4));
-            var per = Math.ceil(s.length / nRows);
-            rows = [];
-            for (var ri = 0; ri < s.length; ri += per) rows.push(s.slice(ri, ri + per).join(''));
-          }
-          var fs = rows.length === 1 ? 44 : rows.length === 2 ? 34 : 26;
-          x.textAlign = 'center'; x.textBaseline = 'middle';
-          for (var i = 0; i < rows.length; i++) {
-            x.font = fs + 'px ' + FONT;
-            while (x.measureText(rows[i]).width > 156 && fs > 10) { fs--; x.font = fs + 'px ' + FONT; }
-          }
-          var lh = Math.round(fs * 1.3);
-          while (rows.length * lh > 170 && fs > 10) { fs--; lh = Math.round(fs * 1.3); x.font = fs + 'px ' + FONT; }
-          for (var i2 = 0; i2 < rows.length; i2++) {
-            x.fillText(rows[i2], 100, 100 - (rows.length - 1) * lh / 2 + i2 * lh);
-          }
-          return c;
-        }
-        if (style === 'ellipse' || style === 'roundCenter') {
-          var rx = style === 'ellipse' ? 94 : 96, ry = style === 'ellipse' ? 68 : 96;
-          var maxW = style === 'ellipse' ? 148 : 158;
-          x.lineWidth = 4;
-          x.beginPath();
-          if (style === 'ellipse') x.ellipse(100, 100, rx, ry, 0, 0, 2 * Math.PI);
-          else x.arc(100, 100, rx, 0, 2 * Math.PI);
-          x.stroke();
-          // 分行：>7 字拆成上下两行，避免横向溢出
-          var lines2 = s.length > 7
-            ? [s.slice(0, Math.ceil(s.length / 2)).join(''), s.slice(Math.ceil(s.length / 2)).join('')]
-            : [text];
-          var ef = lines2.length === 1 ? (s.length > 6 ? 24 : 30) : 22;
-          x.textAlign = 'center'; x.textBaseline = 'middle';
-          for (var li = 0; li < lines2.length; li++) {
-            x.font = ef + 'px ' + FONT;
-            while (x.measureText(lines2[li]).width > maxW && ef > 10) { ef--; x.font = ef + 'px ' + FONT; }
-          }
-          var elh = Math.round(ef * 1.25);
-          var midY = style === 'ellipse' ? 101 : 100;
-          for (var li2 = 0; li2 < lines2.length; li2++) {
-            x.fillText(lines2[li2], 100, midY - (lines2.length - 1) * elh / 2 + li2 * elh);
-          }
-          return c;
-        }
-
-        // round：外框 + 五角星 + 环形大字（复刻原版 022.证书生成器.html）
         x.beginPath(); x.lineWidth = 4; x.arc(100, 100, 96, 0, 2 * Math.PI); x.stroke();
         x.beginPath(); x.lineWidth = 1;
         var sx = 76, sy = 88;
@@ -745,13 +647,12 @@
         if (date) ctx.fillText(date, footerX, dateY, 240);
 
         if (showSeal) {
-          // 印章垂直居中覆盖整个落款块，形成直接盖章压字的叠压效果；样式与大小可选
-          var sealSizePx = layout.sealSize || cfg.sealSize;
-          var sealY = (footerBaseY + dateY + 18 - sealSizePx) / 2;
-          var sealX = footerX - sealSizePx - 18;
+          // 印章垂直居中覆盖整个落款块，形成直接盖章压字的叠压效果
+          var sealY = (footerBaseY + dateY + 18 - cfg.sealSize) / 2;
+          var sealX = footerX - cfg.sealSize - 18;
           for (var k = 0; k < orgLines.length; k++) {
-            var seal = makeSealCanvas(orgLines[k], layout.sealStyle);
-            if (seal) ctx.drawImage(seal, sealX - k * cfg.sealStep, sealY, sealSizePx, sealSizePx);
+            var seal = makeSealCanvas(orgLines[k]);
+            if (seal) ctx.drawImage(seal, sealX - k * cfg.sealStep, sealY, cfg.sealSize, cfg.sealSize);
           }
         }
 
@@ -885,28 +786,11 @@
       }
       bindBold('btn-bold-body', 'body');
       bindBold('btn-bold-footer', 'footer');
-      var sealStyleEl = document.getElementById('f-seal-style');
-      var sealSizeEl = document.getElementById('f-seal-size');
-      sealStyleEl.addEventListener('change', function () {
-        layout.sealStyle = this.value;
-        saveLayout(); draw();
-      });
-      sealSizeEl.addEventListener('change', function () {
-        layout.sealSize = +this.value || 0;
-        saveLayout(); draw();
-      });
-      function syncSealUI() {
-        var on = document.getElementById('f-seal').checked;
-        sealStyleEl.disabled = !on;
-        sealSizeEl.disabled = !on;
-      }
-      document.getElementById('f-seal').addEventListener('change', function () { syncSealUI(); draw(); });
-      syncSealUI();
+      document.getElementById('f-seal').addEventListener('change', draw);
       document.getElementById('btn-layout-reset').addEventListener('click', function () {
         layout = freshLayout();
         try { localStorage.removeItem(layoutKey()); } catch (e) {}
         syncFontInputs();
-        renderSealOpts();
         draw();
         setStatus(t('layoutResetDone'));
       });

@@ -347,7 +347,7 @@
       ],
     },
     {
-      title: L('边框与行距', 'Border & spacing'), hint: L('每行文字水平居中，留空的行不绘制', 'Lines are centered; empty lines are skipped'), fields: [
+      title: L('边框与行距', 'Border & spacing'), hint: L('每行文字左对齐，留空的行不绘制', 'Lines are left-aligned; empty lines are skipped'), fields: [
         { key: 'width', label: L('宽(px)', 'Width (px)'), type: 'number' },
         { key: 'height', label: L('高(px)', 'Height (px)'), type: 'number' },
         { key: 'lineSize', label: L('线粗', 'Line width'), type: 'number' },

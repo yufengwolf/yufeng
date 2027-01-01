@@ -471,7 +471,7 @@ function fitLine(ctx, text, size, family, bold, avail) {
   return { css: css, w: m.width, asc: m.ascent, h: m.height, size: s };
 }
 
-/* 长方形多行章：每行文字水平居中，纵向均布，超宽自动缩字 */
+/* 长方形多行章：每行文字左对齐，纵向均布，超宽自动缩字 */
 function buildRectSeal(canvas, conf) {
   const PAD = 10;
   const w = conf.width || 420;
@@ -487,15 +487,16 @@ function buildRectSeal(canvas, conf) {
 
   const lines = (conf.lines || []).filter(function (l) { return l && l.text; });
   if (!lines.length) return;
+  const leftX = PAD + ls + 8;
   const metas = lines.map(function (l) {
-    return fitLine(ctx, l.text, l.size || 20, l.family, l.bold !== false, w - ls * 2 - 10);
+    return fitLine(ctx, l.text, l.size || 20, l.family, l.bold !== false, w - ls * 2 - 12);
   });
   const gap = conf.gap == null ? Math.max(6, h * 0.05) : conf.gap;
   const total = metas.reduce(function (s, m) { return s + m.h; }, 0) + gap * (metas.length - 1);
   let yy = PAD + Math.max(ls, (h - total) / 2);
-  lines.filter(function (l) { return l && l.text; }).forEach(function (l, i) {
+  lines.forEach(function (l, i) {
     ctx.font = metas[i].css;
-    ctx.fillText(l.text, PAD + (w - metas[i].w) / 2, yy + metas[i].asc);
+    ctx.fillText(l.text, leftX, yy + metas[i].asc);
     yy += metas[i].h + gap;
   });
 }

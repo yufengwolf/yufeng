@@ -104,14 +104,9 @@
     .mini-seg { display: inline-flex; gap: 6px; }
     .mini-seg .mini-btn { padding: 4px 11px; font-size: .72rem; }
 
-    .seg { display: flex; gap: 8px; margin: 0; }
-    .seg .mini-btn {
-      flex: 1; text-align: center; white-space: nowrap;
-      padding: 11px 14px; font-size: .92rem; font-weight: 600; border-radius: 12px;
-    }
-    .seg .mini-btn.is-active {
-      background: var(--grad); color: var(--on-grad); border-color: transparent;
-    }
+    .type-row { display: flex; gap: 12px; }
+    .type-row .preset-row { flex: 1; min-width: 0; }
+    .type-sel { font-weight: 600; }
 
     .preset-row { display: flex; align-items: center; gap: 10px; margin: 0; }
     .preset-row label { margin-bottom: 0; white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--text-soft); }
@@ -193,10 +188,15 @@
 
     <div class="layout">
       <aside class="panel" aria-label="印章参数">
-        <div class="seg" id="typeSeg"></div>
-        <div class="preset-row">
-          <label for="presetSel" data-i18n="presetLabel">示例预设</label>
-          <select id="presetSel"></select>
+        <div class="type-row">
+          <div class="preset-row">
+            <label for="typeSel" data-i18n="typeLabel">章类型</label>
+            <select id="typeSel" class="type-sel"></select>
+          </div>
+          <div class="preset-row">
+            <label for="presetSel" data-i18n="presetLabel">示例预设</label>
+            <select id="presetSel"></select>
+          </div>
         </div>
         <form id="ctrlForm" autocomplete="off" onsubmit="return false"></form>
       </aside>

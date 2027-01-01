@@ -5,7 +5,7 @@
   var canvas = document.getElementById('sealCanvas');
   var canvasCard = document.getElementById('canvasCard');
   var errEl = document.getElementById('err');
-  var typeSeg = document.getElementById('typeSeg');
+  var typeSel = document.getElementById('typeSel');
   var presetSel = document.getElementById('presetSel');
   var ctrlForm = document.getElementById('ctrlForm');
   var galleryGrid = document.getElementById('galleryGrid');
@@ -25,7 +25,8 @@
       errName: '请输入姓名', errNameLen: '姓名需为 2-4 个字',
       auto: '自动',
       typeSealCircle: '圆形公章', typeSealOval: '椭圆公章', typeRect: '长方形章',
-      typeTriangle: '三角章', typeDiamond: '菱形章', typePerson: '私章',
+      typeTriangle: '三角章', typeDiamond: '菱形章', typePerson: '私章', typeTable: '表格章（竣工图）',
+      typeLabel: '章类型',
       galleryTitle: '全部样式示例', gallerySub: '以下为支持的印章样式一览（御风系列示例），点击任意示例可载入上方编辑器继续修改',
     },
     en: {
@@ -37,7 +38,8 @@
       errName: 'Please enter a name', errNameLen: 'Name must be 2-4 characters',
       auto: 'auto',
       typeSealCircle: 'Round Seal', typeSealOval: 'Oval Seal', typeRect: 'Rect Seal',
-      typeTriangle: 'Triangle Seal', typeDiamond: 'Diamond Seal', typePerson: 'Name Seal',
+      typeTriangle: 'Triangle Seal', typeDiamond: 'Diamond Seal', typePerson: 'Name Seal', typeTable: 'Table Seal',
+      typeLabel: 'Seal type',
       galleryTitle: 'Style Gallery', gallerySub: 'All supported seal styles (Yufeng brand examples) — click any example to load it into the editor',
     }
   };
@@ -59,7 +61,7 @@
       color: '#ff0000',
       imageSize: 300,
       mainFont: sealFont({ text: '御风网络科技有限公司', family: '宋体', size: 26, space: 36, marginSize: 10 }),
-      mainFont2: sealFont({ text: '', family: '宋体', size: 14, space: 8, marginSize: null }),
+      mainFont2: sealFont({ text: '', family: '宋体', size: 14, space: null, marginSize: null }),
       viceFont: sealFont({ text: '', family: '宋体', size: 16, space: 22, marginSize: 6 }),
       centerFont: sealFont({ text: '★', family: '宋体', size: 100 }),
       titleFont: Object.assign(sealFont({ text: '', family: '宋体', size: 22, marginSize: 27 }), { enabled: false }),
@@ -75,7 +77,7 @@
       color: '#ff0000',
       imageSize: 300,
       mainFont: sealFont({ text: '御风电子商务有限公司', family: '楷体', size: 25, space: 12, marginSize: 10 }),
-      mainFont2: sealFont({ text: '', family: '宋体', size: 14, space: 8, marginSize: null }),
+      mainFont2: sealFont({ text: '', family: '宋体', size: 14, space: null, marginSize: null }),
       viceFont: sealFont({ text: '正版认证', family: '宋体', size: 22, space: 12, marginSize: 5 }),
       centerFont: sealFont({ text: '发货专用', family: '宋体', size: 25 }),
       titleFont: Object.assign(sealFont({ text: '', family: '宋体', size: 22, marginSize: 27 }), { enabled: false }),
@@ -124,6 +126,21 @@
     }), p);
   }
 
+  function tableState(p) {
+    return Object.assign(clone({
+      kind: 'table',
+      color: '#ff0000',
+      width: 440, height: 300, lineSize: 4, innerLineSize: null,
+      rows: [
+        { cells: [{ text: '御风建设工程有限公司', size: 22, span: 2 }] },
+        { cells: [{ text: '编 制 人', size: 18 }, { text: '', size: 18 }] },
+        { cells: [{ text: '技术负责人', size: 18 }, { text: '张御风', size: 18 }] },
+        { cells: [{ text: '御风工程监理咨询有限公司', size: 20, span: 2 }] },
+        { cells: [{ text: '总监理工程师', size: 18 }, { text: '', size: 18 }] },
+      ],
+    }), p);
+  }
+
   function personState(p) {
     return Object.assign(clone({
       kind: 'person',
@@ -146,7 +163,7 @@
         make: function () {
           return circleState({
             mainFont: sealFont({ text: '御风网络科技有限公司', family: '宋体', size: 24, space: 36, marginSize: 10 }),
-            mainFont2: sealFont({ text: 'YUFENG NETWORK TECHNOLOGY', family: '宋体', size: 13, space: 6 }),
+            mainFont2: sealFont({ text: 'YUFENG NETWORK TECHNOLOGY', family: '宋体', size: 13, space: null }),
             viceFont: sealFont({ text: '1234567890123', family: '宋体', size: 12, space: 14, marginSize: 6 }),
             centerFont: sealFont({ text: '★', family: '宋体', size: 78 }),
             borderInnerCircle: border({ enabled: false, lineSize: 1, width: 135, height: 135 }),
@@ -159,7 +176,7 @@
         make: function () {
           return circleState({
             mainFont: sealFont({ text: '御风软件设计工作室', family: '宋体', size: 26, space: 26, marginSize: 10 }),
-            mainFont2: sealFont({ text: '广东省御风产业服务有限公司', family: '宋体', size: 14, space: 5 }),
+            mainFont2: sealFont({ text: '广东省御风产业服务有限公司', family: '宋体', size: 14, space: null }),
             viceFont: sealFont({ text: '', family: '宋体', size: 14 }),
             centerFont: sealFont({ text: '北方分公司\n样品专用章', family: '宋体', size: 26 }),
             innerCircle: border({ enabled: false, lineSize: 2, width: 105, height: 105 }),
@@ -206,6 +223,23 @@
       { name: { zh: '合格 · 单行', en: 'Passed · Single' }, make: function () { return diamondState(); } },
       { name: { zh: '检验合格 · 双行', en: 'Two lines' }, make: function () { return diamondState({ lines: [{ text: '检验', size: 44 }, { text: '合格', size: 44 }] }); } },
     ],
+    'seal-table': [
+      { name: { zh: '竣工图审核章', en: 'As-built review' }, make: function () { return tableState(); } },
+      {
+        name: { zh: '变更洽商记录章', en: 'Change record' },
+        make: function () {
+          return tableState({
+            color: '#c2483c', height: 240,
+            rows: [
+              { cells: [{ text: '御风装饰工程有限公司', size: 20, span: 2 }] },
+              { cells: [{ text: '工程名称', size: 16 }, { text: '御风大厦三层办公室装修', size: 16 }] },
+              { cells: [{ text: '变更内容', size: 16 }, { text: '隔墙位置按现场调整', size: 16 }] },
+              { cells: [{ text: '经 办 人', size: 16 }, { text: '李御风', size: 16 }] },
+            ],
+          });
+        },
+      },
+    ],
     'person': [
       { name: { zh: '竖排 · 二字名', en: 'Columns · 2 chars' }, make: function () { return personState(); } },
       { name: { zh: '竖排 · 三字名 + 印', en: 'Columns · 3 chars + 印' }, make: function () { return personState({ name: '王小明', add: '印' }); } },
@@ -220,6 +254,7 @@
     { id: 'seal-rect', kind: 'rect', labelKey: 'typeRect' },
     { id: 'seal-triangle', kind: 'triangle', labelKey: 'typeTriangle' },
     { id: 'seal-diamond', kind: 'diamond', labelKey: 'typeDiamond' },
+    { id: 'seal-table', kind: 'table', labelKey: 'typeTable' },
     { id: 'person', kind: 'person', labelKey: 'typePerson' },
   ];
 
@@ -403,7 +438,32 @@
     },
   ];
 
-  var SCHEMA_BY_KIND = { seal: SEAL_SCHEMA, rect: RECT_SCHEMA, triangle: TRIANGLE_SCHEMA, diamond: DIAMOND_SCHEMA, person: PERSON_SCHEMA };
+  /* 表格章：按当前行数/格数动态生成表单 */
+  function tableSchema(state) {
+    var sections = [
+      {
+        title: L('基本', 'Basic'), hint: L('每格文字格内居中，留空的格不填字（打印后可手写）', 'Cell text is centered; empty cells stay blank for handwriting'), fields: [
+          { key: 'color', label: L('印章颜色', 'Seal color'), type: 'color' },
+          { key: 'width', label: L('宽(px)', 'Width (px)'), type: 'number' },
+          { key: 'height', label: L('高(px)', 'Height (px)'), type: 'number' },
+          { key: 'lineSize', label: L('外框线粗', 'Border width'), type: 'number' },
+          { key: 'innerLineSize', label: L('内格线粗', 'Inner line'), type: 'number', optional: true },
+        ],
+      },
+    ];
+    (state.rows || []).forEach(function (row, r) {
+      var fields = [];
+      (row.cells || []).forEach(function (c, ci) {
+        var tag = L('格' + (ci + 1), 'Cell ' + (ci + 1));
+        fields.push({ key: 'rows.' + r + '.cells.' + ci + '.text', label: tag, type: 'text', wide: true, ph: L('可留空', 'Optional') });
+        fields.push({ key: 'rows.' + r + '.cells.' + ci + '.size', label: L('格' + (ci + 1) + '字号', 'Cell ' + (ci + 1) + ' size'), type: 'number' });
+      });
+      sections.push({ title: L('行' + (r + 1), 'Row ' + (r + 1)), fields: fields });
+    });
+    return sections;
+  }
+
+  var SCHEMA_BY_KIND = { seal: SEAL_SCHEMA, rect: RECT_SCHEMA, triangle: TRIANGLE_SCHEMA, diamond: DIAMOND_SCHEMA, person: PERSON_SCHEMA, table: tableSchema };
 
   /* ---------- 示例画廊（御风品牌） ---------- */
 
@@ -451,6 +511,14 @@
     {
       label: L('菱形章 · 合格', 'Diamond · passed'), type: 'seal-diamond',
       make: function () { return diamondState(); },
+    },
+    {
+      label: L('表格章 · 竣工图审核', 'Table · as-built review'), type: 'seal-table',
+      make: function () { return tableState(); },
+    },
+    {
+      label: L('表格章 · 变更洽商', 'Table · change record'), type: 'seal-table',
+      make: function () { return PRESETS['seal-table'][1].make(); },
     },
     {
       label: L('私章 · 竖排三字 + 印', 'Name seal · columns + 印'), type: 'person',
@@ -529,6 +597,14 @@
         lineSize: state.lineSize,
         lines: state.lines,
       });
+    } else if (state.kind === 'table') {
+      window.SealLib.buildTableSeal(target, {
+        color: state.color,
+        width: state.width, height: state.height,
+        lineSize: state.lineSize,
+        innerLineSize: state.innerLineSize,
+        rows: state.rows,
+      });
     } else {
       window.SealLib.buildSeal(target, {
         imageSize: state.imageSize || 300,
@@ -553,7 +629,8 @@
   function buildForm() {
     var state = typeStates[currentType];
     var kind = TYPES.filter(function (x) { return x.id === currentType; })[0].kind;
-    var schema = SCHEMA_BY_KIND[kind];
+    var schemaDef = SCHEMA_BY_KIND[kind];
+    var schema = typeof schemaDef === 'function' ? schemaDef(state) : schemaDef;
     ctrlForm.innerHTML = '';
 
     schema.forEach(function (section) {
@@ -667,22 +744,20 @@
 
   /* ---------- 类型切换 / 预设 ---------- */
 
-  function renderTypeSeg() {
-    typeSeg.innerHTML = '';
+  function renderTypeSel() {
+    typeSel.innerHTML = '';
     TYPES.forEach(function (ty) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mini-btn' + (ty.id === currentType ? ' is-active' : '');
-      b.textContent = t(ty.labelKey);
-      b.dataset.type = ty.id;
-      b.addEventListener('click', function () { switchType(ty.id); });
-      typeSeg.appendChild(b);
+      var o = document.createElement('option');
+      o.value = ty.id;
+      o.textContent = t(ty.labelKey);
+      typeSel.appendChild(o);
     });
+    typeSel.value = currentType;
   }
 
   function switchType(id) {
     currentType = id;
-    renderTypeSeg();
+    renderTypeSel();
     if (!typeStates[id]) typeStates[id] = PRESETS[id][0].make();
     rebuildPresetSel();
     buildForm();
@@ -710,6 +785,8 @@
     buildForm();
     draw();
   });
+
+  typeSel.addEventListener('change', function () { switchType(typeSel.value); });
 
   /* ---------- 示例画廊 ---------- */
 
@@ -795,7 +872,7 @@
     btn.textContent = lang === 'en' ? '中' : 'EN';
     btn.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
     document.title = t('title') + ' · 御风';
-    renderTypeSeg();
+    renderTypeSel();
     renderGalleryLabels();
     if (typeStates[currentType]) { rebuildPresetSel(); buildForm(); draw(); }
   }

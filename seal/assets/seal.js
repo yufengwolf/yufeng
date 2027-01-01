@@ -233,14 +233,27 @@ function buildSeal(canvas, conf) {
       INIT_BEGIN + bh - conf.innerCircle.height);
   }
 
-  /* 主文字第二行（上弧内圈）：marginSize 留空时自动排到第一行内侧 */
+  /* 主文字第二行（上弧内圈）：marginSize/inset 留空时按主文字字高自动排到第一行内侧 */
   let mf2 = null;
   if (conf.mainFont2 && conf.mainFont2.text) {
     mf2 = Object.assign({}, conf.mainFont2);
+    const mf = conf.mainFont || {};
+    const mfSize = mf.size == null ? 28 : mf.size;
+    const mfCss = fontCss(mf, mfSize);
+    ctx.font = mfCss;
+    const mfMet = metrics(ctx, '中', mfCss, mfSize);
     if (mf2.marginSize == null) {
-      const mf = conf.mainFont || {};
-      mf2.marginSize = (mf.marginSize == null ? INIT_BEGIN : mf.marginSize)
-        + (mf.size == null ? 28 : mf.size) * 0.88 + 4;
+      /* 圆形：第二行离边距 > 主文字离边距 + 主文字上延，才能不压主弧 */
+      mf2.marginSize = (mf.marginSize == null ? INIT_BEGIN : mf.marginSize) + mfMet.ascent + 6;
+    }
+    if (mf2.inset == null) {
+      /* 椭圆：第二行外移量 ≤ 主文字基线外移量 - 第二行字高，保证两行弧不重叠 */
+      const f2Size = mf2.size == null ? 14 : mf2.size;
+      const f2Css = fontCss(mf2, f2Size);
+      ctx.font = f2Css;
+      const m2 = metrics(ctx, '中', f2Css, f2Size);
+      const insetAuto = mfMet.height * 0.9 - m2.height * 0.9 - m2.ascent - 4;
+      mf2.inset = insetAuto > 0 ? insetAuto : 0;
     }
   }
 
@@ -443,7 +456,22 @@ function drawPersonFlat(canvas, imageSize, lineSize, font, text, color, layout) 
   }
 }
 
-/* 长方形多行章：每行文字水平居中，纵向均布 */
+/* 单行文字度量，超宽自动缩小字号以适配可用宽度 */
+function fitLine(ctx, text, size, family, bold, avail) {
+  let s = size;
+  let css = (bold === false ? '' : 'bold ') + s + 'px ' + (FONT_STACKS[family] || FONT_STACKS['宋体']);
+  ctx.font = css;
+  let m = metrics(ctx, text, css, s);
+  if (m.width > avail && m.width > 0) {
+    s = Math.max(10, Math.floor(s * avail / m.width));
+    css = (bold === false ? '' : 'bold ') + s + 'px ' + (FONT_STACKS[family] || FONT_STACKS['宋体']);
+    ctx.font = css;
+    m = metrics(ctx, text, css, s);
+  }
+  return { css: css, w: m.width, asc: m.ascent, h: m.height, size: s };
+}
+
+/* 长方形多行章：每行文字水平居中，纵向均布，超宽自动缩字 */
 function buildRectSeal(canvas, conf) {
   const PAD = 10;
   const w = conf.width || 420;
@@ -460,12 +488,7 @@ function buildRectSeal(canvas, conf) {
   const lines = (conf.lines || []).filter(function (l) { return l && l.text; });
   if (!lines.length) return;
   const metas = lines.map(function (l) {
-    const size = l.size || 20;
-    const css = (l.bold === false ? '' : 'bold ') + size + 'px '
-      + (FONT_STACKS[l.family] || FONT_STACKS['宋体']);
-    ctx.font = css;
-    const m = metrics(ctx, l.text, css, size);
-    return { css: css, w: m.width, asc: m.ascent, h: m.height };
+    return fitLine(ctx, l.text, l.size || 20, l.family, l.bold !== false, w - ls * 2 - 10);
   });
   const gap = conf.gap == null ? Math.max(6, h * 0.05) : conf.gap;
   const total = metas.reduce(function (s, m) { return s + m.h; }, 0) + gap * (metas.length - 1);
@@ -511,13 +534,12 @@ function buildTriangleSeal(canvas, conf) {
   const zoneT = lines.length === 1 ? [0.58] : [0.34, 0.76];
   const cx = PAD + w / 2;
   lines.forEach(function (l, i) {
-    const size = l.size || 40;
-    const css = (l.bold === false ? '' : 'bold ') + size + 'px '
-      + (FONT_STACKS[l.family] || FONT_STACKS['宋体']);
-    ctx.font = css;
-    const m = metrics(ctx, l.text, css, size);
     const t = zoneT[i] != null ? zoneT[i] : 0.5;
-    ctx.fillText(l.text, cx - m.width / 2, PAD + h * t + (m.ascent - m.descent) / 2);
+    /* 该高度处三角宽度 × 安全系数作为可用宽度 */
+    const avail = w * Math.min(0.85, t + 0.25) * 0.9;
+    const fit = fitLine(ctx, l.text, l.size || 40, l.family, l.bold !== false, avail);
+    ctx.font = fit.css;
+    ctx.fillText(l.text, cx - fit.w / 2, PAD + h * t + (fit.asc - (fit.h - fit.asc)) / 2);
   });
 }
 
@@ -547,14 +569,76 @@ function buildDiamondSeal(canvas, conf) {
   if (!lines.length) return;
   const zoneT = lines.length === 1 ? [0.5] : [0.34, 0.66];
   lines.forEach(function (l, i) {
-    const size = l.size || 56;
-    const css = (l.bold === false ? '' : 'bold ') + size + 'px '
-      + (FONT_STACKS[l.family] || FONT_STACKS['宋体']);
-    ctx.font = css;
-    const m = metrics(ctx, l.text, css, size);
     const t = zoneT[i] != null ? zoneT[i] : 0.5;
-    ctx.fillText(l.text, cx - m.width / 2, PAD + h * t + (m.ascent - m.descent) / 2);
+    /* 该高度处菱形水平宽度 × 安全系数作为可用宽度 */
+    const avail = w * (1 - 2 * Math.abs(t - 0.5)) * 0.85;
+    const fit = fitLine(ctx, l.text, l.size || 56, l.family, l.bold !== false, avail);
+    ctx.font = fit.css;
+    ctx.fillText(l.text, cx - fit.w / 2, PAD + h * t + (fit.asc - (fit.h - fit.asc)) / 2);
   });
 }
 
-window.SealLib = { buildSeal, buildPersonSeal, buildRectSeal, buildTriangleSeal, buildDiamondSeal };
+/* 表格章：行×列网格 + 单元格文字（竣工图审核章等），span 跨列 */
+function buildTableSeal(canvas, conf) {
+  const PAD = 10;
+  const w = conf.width || 440;
+  const h = conf.height || 300;
+  const ls = conf.lineSize == null ? 4 : conf.lineSize;
+  const inner = conf.innerLineSize == null ? Math.max(2, Math.round(ls * 0.7)) : conf.innerLineSize;
+  canvas.width = w + PAD * 2;
+  canvas.height = h + PAD * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = conf.color;
+  ctx.fillStyle = conf.color;
+
+  const rows = (conf.rows || []).filter(function (r) { return r && r.cells && r.cells.length; });
+  if (!rows.length) return;
+  const totalCols = rows.reduce(function (m, r) {
+    return Math.max(m, r.cells.reduce(function (s, c) { return s + (c.span || 1); }, 0));
+  }, 1);
+  const rowH = h / rows.length;
+
+  /* 外框 */
+  ctx.lineWidth = ls;
+  ctx.strokeRect(PAD + ls / 2, PAD + ls / 2, w - ls, h - ls);
+  /* 行间横线 */
+  ctx.lineWidth = inner;
+  for (let r = 1; r < rows.length; r++) {
+    const y = PAD + r * rowH;
+    ctx.beginPath();
+    ctx.moveTo(PAD, y);
+    ctx.lineTo(PAD + w, y);
+    ctx.stroke();
+  }
+  /* 行内竖线（按各格 span 累计比例定位） */
+  rows.forEach(function (row, r) {
+    let acc = 0;
+    for (let k = 0; k < row.cells.length - 1; k++) {
+      acc += row.cells[k].span || 1;
+      const x = PAD + w * acc / totalCols;
+      ctx.beginPath();
+      ctx.moveTo(x, PAD + r * rowH);
+      ctx.lineTo(x, PAD + (r + 1) * rowH);
+      ctx.stroke();
+    }
+  });
+  /* 单元格文字：格内水平垂直居中，超宽自动缩字 */
+  rows.forEach(function (row, r) {
+    let before = 0;
+    row.cells.forEach(function (c) {
+      const span = c.span || 1;
+      if (c.text) {
+        const cx0 = PAD + w * before / totalCols;
+        const cw = w * span / totalCols;
+        const avail = cw - ls * 2 - 10;
+        const fit = fitLine(ctx, c.text, c.size || 18, c.family, c.bold !== false, avail);
+        ctx.font = fit.css;
+        ctx.fillText(c.text, cx0 + (cw - fit.w) / 2,
+          PAD + r * rowH + rowH / 2 + (fit.asc - (fit.h - fit.asc)) / 2);
+      }
+      before += span;
+    });
+  });
+}
+
+window.SealLib = { buildSeal, buildPersonSeal, buildRectSeal, buildTriangleSeal, buildDiamondSeal, buildTableSeal };

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="带笔锋的手写签名板，支持鼠标、触摸与触控笔压感，导出透明 PNG、裁边与旋转。">
+  <title>手写签名 · 御风</title>
+  <link rel="stylesheet" href="../rail.css">
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: rgba(255, 255, 255, .78);
+      --surface-hover: rgba(255, 255, 255, .95);
+      --border: rgba(20, 30, 55, .10);
+      --border-strong: rgba(20, 30, 55, .20);
+      --text: #172033;
+      --text-soft: #4a5468;
+      --muted: #7a8496;
+      --accent: #2f5f96;
+      --grad: linear-gradient(120deg, #4c83c4, #2f5f96);
+      --on-grad: #ffffff;
+      --shadow: 0 18px 48px rgba(25, 40, 70, .12);
+      --font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1018;
+      --surface: rgba(255, 255, 255, .045);
+      --surface-hover: rgba(255, 255, 255, .08);
+      --border: rgba(255, 255, 255, .10);
+      --border-strong: rgba(255, 255, 255, .18);
+      --text: #e9ecf3;
+      --text-soft: #a8b0c0;
+      --muted: #737d8f;
+      --accent: #7fb0e8;
+      --grad: linear-gradient(120deg, #7fb0e8, #4a82bf);
+      --on-grad: #0d1018;
+      --shadow: 0 18px 48px rgba(0, 0, 0, .4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: background .25s ease, color .25s ease;
+    }
+    .wrap { width: 90%; max-width: 1440px; margin: 0 auto; padding: 18px 0 16px; }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+    .head h1 { margin: 0; font-family: var(--font-display); font-size: 1.4rem; letter-spacing: -.01em; }
+    .head p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+    .head-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+      border-radius: 9px; padding: 7px 13px; font-size: .78rem; font-family: inherit; cursor: pointer;
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .mini-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
+    .mini-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .mini-btn.is-active { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+    .layout { display: flex; flex-direction: column; gap: 14px; width: min(100%, 1400px); margin: 0 auto; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #ctrlForm { margin-top: 4px; }
+    .group-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 8px 2px; border-top: 1px dashed var(--border);
+    }
+    .group-row:first-child { border-top: 0; padding-top: 4px; }
+    .row-label {
+      flex: 0 0 138px; display: flex; flex-direction: column; gap: 2px;
+      padding-top: 5px; font-weight: 600; font-size: .8rem; user-select: none;
+    }
+    .row-label .ttl { display: flex; align-items: center; gap: 7px; }
+    .row-hint { font-weight: 400; font-size: .68rem; color: var(--muted); line-height: 1.4; }
+    .row-fields { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+    .group-row.disabled .row-fields { opacity: .35; pointer-events: none; }
+
+    .field {
+      margin-bottom: 0; display: flex; flex-direction: row; align-items: center; gap: 8px;
+      flex: 1 1 118px; min-width: 104px; max-width: 250px;
+    }
+    .field.wide { flex: 2.6 1 240px; max-width: 580px; }
+    .field label { display: block; margin-bottom: 0; font-size: .72rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; flex: 0 0 auto; }
+    .field input[type="text"], .field input[type="number"] {
+      width: 100%; min-width: 0; flex: 1; padding: 6px 9px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: .8rem; outline: 0;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .field input[type="color"] {
+      width: 100%; flex: 1; min-width: 0; height: 30px; padding: 2px 4px; border: 1px solid var(--border);
+      border-radius: 9px; background: var(--bg); cursor: pointer;
+    }
+    .field input[type="range"] { flex: 1; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
+    .range-val { flex: 0 0 32px; text-align: right; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .row-label input[type="checkbox"], .field input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex: 0 0 auto; }
+
+    .type-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .type-row .preset-row { flex: 1; min-width: 220px; }
+    .type-sel { font-weight: 600; }
+    .preset-row { display: flex; align-items: center; gap: 10px; margin: 0; }
+    .preset-row label { margin-bottom: 0; white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--text-soft); }
+    .preset-row select {
+      flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: .84rem; outline: 0; cursor: pointer;
+    }
+    .preset-row select:focus { border-color: var(--accent); }
+
+    .preview-box { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
+    .mini-seg { display: inline-flex; gap: 6px; }
+    .mini-seg .mini-btn { padding: 4px 11px; font-size: .72rem; }
+
+    .canvas-card {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 320px; max-width: 100%; padding: 8px;
+      border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .canvas-card.checker {
+      background: repeating-conic-gradient(rgba(120, 130, 145, .16) 0 25%, var(--surface-hover) 0 50%) 0 0 / 24px 24px;
+      border: 1px solid var(--border);
+    }
+    .canvas-card.white { background: #ffffff; border: 1px solid var(--border); }
+    .canvas-card.paper { background: #fbf6ea; border: 1px solid #e8dfc8; }
+    .canvas-card.dark { background: #262b33; border: 1px solid rgba(0, 0, 0, .5); }
+    #signCanvas { max-width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; }
+    .draw-tip { margin: 2px 0 0; font-size: .76rem; color: var(--muted); }
+    .caption-preview { margin: 0; min-height: 1.1em; font-size: .74rem; color: var(--text-soft); }
+
+    .actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 18px;
+      background: var(--surface-hover); color: var(--text); font-family: inherit; font-size: .84rem; font-weight: 600;
+      cursor: pointer; transition: transform .18s ease, filter .18s ease, border-color .18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--border-strong); }
+    .btn:active { transform: none; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.is-primary { border-color: transparent; background: var(--grad); color: var(--on-grad); }
+    .btn.is-primary:hover:not(:disabled) { filter: brightness(1.06); border-color: transparent; }
+    .hint { margin: 4px 0 0; color: var(--muted); font-size: .72rem; max-width: 560px; text-align: center; }
+
+    .gallery { width: min(100%, 1400px); margin: 28px auto 8px; }
+    .gallery h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.05rem; }
+    .gal-sub { margin: 0 0 14px; color: var(--muted); font-size: .76rem; }
+    .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .gal-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      cursor: pointer; transition: border-color .2s ease, transform .18s ease, box-shadow .2s ease;
+    }
+    .gal-item:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .gal-item canvas { max-width: 100%; border-radius: 8px; }
+    .gal-label { font-size: .74rem; color: var(--text-soft); text-align: center; line-height: 1.4; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 10px;
+      font-size: .78rem; box-shadow: var(--shadow); opacity: 0; transition: opacity .25s;
+      pointer-events: none; z-index: 10;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 959px) {
+      /* 避开左上角固定的侧栏展开按钮 */
+      .wrap { width: 90%; padding: 56px 0 36px; }
+      .group-row { flex-direction: column; gap: 6px; }
+      .row-label { flex: none; padding-top: 0; }
+      .field, .field.wide { max-width: none; }
+      .preview-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1 data-i18n="title">手写签名</h1>
+        <p data-i18n="subtitle">带笔锋的手写签名板，支持鼠标 / 触摸 / 触控笔与压感，导出透明 PNG</p>
+      </div>
+      <div class="head-actions">
+        <button class="mini-btn" id="lang-toggle" type="button" aria-label="Switch to English">EN</button>
+        <button class="mini-btn" id="theme-toggle" type="button" aria-label="切换明暗"></button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel" aria-label="签名参数">
+        <div class="type-row">
+          <div class="preset-row">
+            <label for="presetSel" data-i18n="presetLabel">笔触预设</label>
+            <select id="presetSel" class="type-sel"></select>
+          </div>
+          <div class="preset-row">
+            <label for="sizeSel" data-i18n="sizeLabel">画布尺寸</label>
+            <select id="sizeSel"></select>
+          </div>
+        </div>
+        <form id="ctrlForm" autocomplete="off" onsubmit="return false"></form>
+      </aside>
+
+      <section class="preview-box">
+        <div class="preview-meta">
+          <span data-i18n="preview">手写区</span>
+          <div class="mini-seg" id="bgSeg">
+            <button class="mini-btn is-active" type="button" data-bg="checker" data-i18n="bgChecker">透明</button>
+            <button class="mini-btn" type="button" data-bg="white" data-i18n="bgWhite">白色</button>
+            <button class="mini-btn" type="button" data-bg="paper" data-i18n="bgPaper">米纸</button>
+            <button class="mini-btn" type="button" data-bg="dark" data-i18n="bgDark">深色</button>
+          </div>
+        </div>
+        <div class="canvas-card checker" id="canvasCard">
+          <canvas id="signCanvas" width="900" height="320" aria-label="手写签名画布"></canvas>
+        </div>
+        <p class="draw-tip" data-i18n="drawTip">在此处手写签名 · 鼠标、手指或触控笔均可</p>
+        <p class="caption-preview" id="captionPreview"></p>
+        <div class="actions">
+          <button class="btn" id="undoBtn" type="button" data-i18n="undo">撤销</button>
+          <button class="btn" id="redoBtn" type="button" data-i18n="redo">重做</button>
+          <button class="btn" id="clearBtn" type="button" data-i18n="clear">清空</button>
+        </div>
+        <div class="actions">
+          <button class="btn is-primary" id="downloadBtn" type="button" data-i18n="png">下载 PNG</button>
+          <button class="btn" id="copyBtn" type="button" data-i18n="copy">复制图片</button>
+          <button class="btn" id="trimBtn" type="button" data-i18n="trim">裁边导出</button>
+          <button class="btn" id="rotateBtn" type="button" data-i18n="rotate">旋转 90° 导出</button>
+          <button class="btn" id="jpgBtn" type="button" data-i18n="jpg">导出 JPG</button>
+        </div>
+        <p class="hint" data-i18n="legal">所有书写均在浏览器本地完成，不上传任何数据。仅供学习与平面设计用途。</p>
+      </section>
+    </div>
+
+    <section class="gallery">
+      <h2 data-i18n="galleryTitle">笔触效果示例</h2>
+      <p class="gal-sub" data-i18n="gallerySub">展示不同笔锋 / 墨色 / 做旧参数的示意，点击任意示例载入参数后手写</p>
+      <div class="gal-grid" id="galleryGrid"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="../common.js"></script>
+  <script src="assets/signature.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="../rail.js" data-current="signature"></script>
+</body>
+</html>

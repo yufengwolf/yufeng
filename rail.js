@@ -72,6 +72,11 @@
       descZh: '圆形/椭圆公章与个人私章在线生成，参数可调，导出透明 PNG', descEn: 'Generate round/oval official seals and personal name seals — adjustable, transparent PNG export',
       icon: '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"></path>' },
 
+    { id: 'signature', zh: '手写签名', en: 'Signature Pad', url: './signature/index.html',
+      type: 'internal', status: 'online', tags: ['办公'], color: '#5B8CC4',
+      descZh: '带笔锋的手写签名板，支持压感、撤销重做、做旧墨迹与透明 PNG 导出', descEn: 'Handwritten signature pad with speed/pressure-sensitive strokes, undo/redo and transparent PNG export',
+      icon: '<path d="M3 17c3-1 5-9 8-9 1.5 0 1 6 2.5 6 1.2 0 2.5-4 4-4 1 0 1 2 3.5 2"></path><path d="M3 20h18"></path>' },
+
     { id: 'companion-survey', zh: '情侣关系健康度测评', en: 'Relationship Check', url: 'https://romantic-survey.pages.dev/',
       type: 'external', status: 'online', tags: ['娱乐'], color: '#F29EBE',
       descZh: '25 道题、5 个维度，各自作答后看看你们的默契差在哪', descEn: '25 questions, 5 dimensions — answer separately and see where you two differ',

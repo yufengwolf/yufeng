@@ -1,0 +1,571 @@
+/* 手写签名页面 UI：笔触预设、参数整行布局、签名交互、导出、御风笔触示例画廊 */
+(function () {
+  'use strict';
+
+  var C = window.YufengCommon;
+  var L = window.YufengSignatureLib;
+  var qs = new URLSearchParams(location.search);
+  var lang = C.resolveLang();
+  var theme = C.resolveThemeMode(qs.get('theme'), 'light');
+
+  var canvas = document.getElementById('signCanvas');
+  var canvasCard = document.getElementById('canvasCard');
+  var ctrlForm = document.getElementById('ctrlForm');
+  var presetSel = document.getElementById('presetSel');
+  var sizeSel = document.getElementById('sizeSel');
+  var galleryGrid = document.getElementById('galleryGrid');
+  var undoBtn = document.getElementById('undoBtn');
+  var redoBtn = document.getElementById('redoBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var statusEl = document.getElementById('status');
+  var captionPreview = document.getElementById('captionPreview');
+
+  function t(key, vars) {
+    var val = C.t(I18N, lang, key, vars);
+    if (val === key && key.indexOf('.') > 0) {
+      var parts = key.split('.');
+      var dict = I18N[lang] || I18N.zh;
+      var sub = dict[parts[0]] || (I18N.zh[parts[0]] || {});
+      val = sub[parts[1]] !== undefined ? sub[parts[1]] : key;
+      if (vars) {
+        val = String(val).replace(/\{(\w+)\}/g, function (m, k) {
+          return vars[k] === undefined ? m : String(vars[k]);
+        });
+      }
+    }
+    return val;
+  }
+  function pick(v) { return v && v[lang] ? v[lang] : (v && v.zh ? v.zh : ''); }
+
+  var I18N = {
+    zh: {
+      title: '手写签名', subtitle: '带笔锋的手写签名板，支持鼠标 / 触摸 / 触控笔与压感，导出透明 PNG',
+      presetLabel: '笔触预设', sizeLabel: '画布尺寸',
+      rowBasic: '基本', rowBasicHint: '墨色与印泥做旧',
+      rowStroke: '笔锋', rowStrokeHint: '速度决定粗细，快写变细出锋',
+      rowCaption: '落款', rowCaptionHint: '导出时叠加在签名右下',
+      color: '墨色', distress: '做旧', distressHint: '0-100，模拟纸面吃墨斑驳',
+      openSmooth: '开启笔锋', minWidth: '最细(px)', maxWidth: '最粗(px)',
+      minSpeed: '最小速度', maxWidthDiffRate: '过渡%', pressure: '压感权重',
+      pressureHint: '触控笔有效；0 为纯速度',
+      showCaption: '显示落款', captionText: '落款文字', showDate: '加日期',
+      bgChecker: '透明', bgWhite: '白色', bgPaper: '米纸', bgDark: '深色',
+      preview: '手写区', drawTip: '在此处手写签名 · 鼠标、手指或触控笔均可',
+      undo: '撤销', redo: '重做', clear: '清空',
+      png: '下载 PNG', copy: '复制图片', trim: '裁边导出',
+      jpg: '导出 JPG', rotate: '旋转 90° 导出',
+      copied: '已复制到剪贴板', copyFail: '复制失败：{msg}',
+      sizeWarn: '画布尺寸已变更，请重新手写',
+      presetApplied: '已载入「{name}」笔触参数，请在画布上手写',
+      galleryTitle: '笔触效果示例',
+      gallerySub: '以下为不同笔锋 / 墨色 / 做旧参数的示意为御风品牌风格，点击任意示例载入参数后手写',
+      legal: '所有书写均在浏览器本地完成，不上传任何数据。仅供学习与平面设计用途。',
+      sizes: { wide: '横版 900×320', banner: '宽幅 1100×260', tall: '竖版 600×850', square: '方形 520×520' },
+      presets: {
+        classic: '经典钢笔', marker: '顺滑签字笔', fine: '细尖钢笔',
+        brush: '重压毛笔', flat: '无笔锋', faded: '做旧墨迹',
+      },
+      rowLabelHint: '（勾选启用）',
+    },
+    en: {
+      title: 'Handwritten Signature', subtitle: 'Pressure- and speed-sensitive pen strokes for mouse, touch and stylus — export transparent PNG',
+      presetLabel: 'Pen preset', sizeLabel: 'Canvas size',
+      rowBasic: 'Basic', rowBasicHint: 'Ink color & aged stamp effect',
+      rowStroke: 'Pen stroke', rowStrokeHint: 'Speed controls width: faster = thinner with tapered ends',
+      rowCaption: 'Caption', rowCaptionHint: 'Added at bottom-right on export',
+      color: 'Ink color', distress: 'Distress', distressHint: '0-100, paper grain & ink gaps',
+      openSmooth: 'Tapered strokes', minWidth: 'Min (px)', maxWidth: 'Max (px)',
+      minSpeed: 'Min speed', maxWidthDiffRate: 'Transition %', pressure: 'Pressure weight',
+      pressureHint: 'Stylus only; 0 = speed only',
+      showCaption: 'Add caption', captionText: 'Caption text', showDate: 'Add date',
+      bgChecker: 'Transparent', bgWhite: 'White', bgPaper: 'Paper', bgDark: 'Dark',
+      preview: 'Write here', drawTip: 'Sign here with mouse, finger or stylus',
+      undo: 'Undo', redo: 'Redo', clear: 'Clear',
+      png: 'Download PNG', copy: 'Copy image', trim: 'Trim & export',
+      jpg: 'Export JPG', rotate: 'Rotate 90° & export',
+      copied: 'Copied to clipboard', copyFail: 'Copy failed: {msg}',
+      sizeWarn: 'Canvas resized — please sign again',
+      presetApplied: 'Loaded "{name}" pen settings — sign on the canvas above',
+      galleryTitle: 'Stroke Examples',
+      gallerySub: 'Sample strokes showing different pen / ink / distress settings. Click any example to load its settings and sign',
+      legal: 'Everything is drawn locally in your browser — no data is uploaded. For learning and graphic design only.',
+      sizes: { wide: 'Wide 900×320', banner: 'Banner 1100×260', tall: 'Tall 600×850', square: 'Square 520×520' },
+      presets: {
+        classic: 'Classic pen', marker: 'Smooth marker', fine: 'Fine nib',
+        brush: 'Heavy brush', flat: 'No taper', faded: 'Aged ink',
+      },
+      rowLabelHint: '(toggle)',
+    },
+  };
+
+  var SIZES = {
+    wide: { w: 900, h: 320 },
+    banner: { w: 1100, h: 260 },
+    tall: { w: 600, h: 850 },
+    square: { w: 520, h: 520 },
+  };
+
+  var PRESETS = {
+    classic: { color: '#1a1a1a', distress: 0, openSmooth: true, minWidth: 2, maxWidth: 7, minSpeed: 1.5, maxWidthDiffRate: 20, pressureWeight: 0.35 },
+    marker: { color: '#153d7a', distress: 0, openSmooth: true, minWidth: 3.5, maxWidth: 11, minSpeed: 1.2, maxWidthDiffRate: 22, pressureWeight: 0.3 },
+    fine: { color: '#222222', distress: 0, openSmooth: true, minWidth: 0.8, maxWidth: 3.6, minSpeed: 1.8, maxWidthDiffRate: 18, pressureWeight: 0.25 },
+    brush: { color: '#111111', distress: 8, openSmooth: true, minWidth: 1.5, maxWidth: 15, minSpeed: 1.0, maxWidthDiffRate: 16, pressureWeight: 0.55 },
+    flat: { color: '#c23b2b', distress: 0, openSmooth: false, minWidth: 4, maxWidth: 4, minSpeed: 1.5, maxWidthDiffRate: 20, pressureWeight: 0 },
+    faded: { color: '#8f2d24', distress: 52, openSmooth: true, minWidth: 2, maxWidth: 8, minSpeed: 1.4, maxWidthDiffRate: 20, pressureWeight: 0.35 },
+  };
+
+  var state = Object.assign(
+    {
+      preset: 'classic',
+      size: 'wide',
+      bgKey: theme === 'dark' ? 'white' : 'checker',
+      caption: '御风软件设计工作室',
+      showCaption: false,
+      showDate: false,
+    },
+    PRESETS.classic
+  );
+
+  var BGS = {
+    checker: '', white: '#ffffff', paper: '#fbf6ea', dark: '#262b33',
+  };
+
+  var pad = new window.YufengSignature(canvas, {
+    width: SIZES.wide.w, height: SIZES.wide.h,
+    color: state.color, bgColor: BGS[state.bgKey],
+    openSmooth: state.openSmooth, minWidth: state.minWidth, maxWidth: state.maxWidth,
+    minSpeed: state.minSpeed, maxWidthDiffRate: state.maxWidthDiffRate,
+    pressureWeight: state.pressureWeight, distress: state.distress,
+    caption: state.showCaption ? state.caption : '',
+    showDate: state.showDate,
+    onChange: updateButtons,
+  });
+
+  /* ---------- 示例笔迹路径（用于画廊，非真实用户签名） ---------- */
+  function cubic(p0, p1, p2, p3, n, t0, t1) {
+    var out = [];
+    for (var i = 0; i <= n; i++) {
+      var u = i / n, v = 1 - u;
+      var x = v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0];
+      var y = v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1];
+      /* 缓入快出：起笔慢 → 收笔快，笔锋自然 */
+      var e = u * u * 0.75 + u * 0.25;
+      out.push({ x: x, y: y, t: t0 + (t1 - t0) * e });
+    }
+    return out;
+  }
+  function join() {
+    var out = [];
+    for (var i = 0; i < arguments.length; i++) {
+      var seg = arguments[i];
+      out = out.concat(i === 0 ? seg : seg.slice(1));
+    }
+    return out;
+  }
+  function cnDemoPaths() {
+    /* 抽象中文连笔签名轮廓 */
+    return [
+      cubic([52, 62], [70, 30], [96, 32], [108, 68], 22, 0, 210),
+      cubic([108, 68], [78, 92], [62, 84], [56, 112], 20, 210, 350),
+      cubic([132, 44], [162, 34], [184, 52], [170, 76], 18, 360, 490),
+      cubic([170, 76], [154, 96], [188, 104], [214, 80], 18, 490, 610),
+      cubic([226, 36], [236, 82], [258, 110], [292, 56], 24, 620, 800),
+      cubic([292, 56], [306, 36], [322, 74], [338, 104], 16, 800, 890),
+      cubic([96, 128], [164, 114], [242, 118], [338, 106], 28, 900, 1040),
+      cubic([338, 106], [366, 96], [382, 66], [372, 42], 16, 1040, 1140),
+    ];
+  }
+  function enDemoPaths() {
+    /* 抽象英文花体连笔轮廓 */
+    return [
+      cubic([48, 34], [62, 70], [86, 82], [96, 56], 18, 0, 180),
+      cubic([96, 56], [104, 36], [92, 104], [112, 108], 18, 180, 340),
+      cubic([112, 108], [132, 48], [148, 44], [150, 96], 20, 340, 520),
+      cubic([150, 96], [166, 106], [184, 66], [196, 88], 18, 520, 680),
+      cubic([196, 88], [210, 104], [226, 62], [238, 92], 18, 680, 840),
+      cubic([238, 92], [258, 108], [276, 58], [292, 86], 18, 840, 1000),
+      cubic([292, 86], [320, 104], [348, 66], [382, 74], 22, 1000, 1200),
+      join(cubic([60, 128], [150, 116], [260, 124], [360, 108], 26, 1210, 1380)),
+    ];
+  }
+
+  var GALLERY = [
+    { label: { zh: '经典钢笔 · 中文连笔', en: 'Classic pen · Chinese' }, preset: 'classic', path: cnDemoPaths },
+    { label: { zh: '顺滑签字笔 · 蓝墨', en: 'Smooth marker · Blue' }, preset: 'marker', path: cnDemoPaths },
+    { label: { zh: '细尖钢笔 · 英文花体', en: 'Fine nib · Script' }, preset: 'fine', path: enDemoPaths },
+    { label: { zh: '重压毛笔 · 粗锋', en: 'Heavy brush' }, preset: 'brush', path: cnDemoPaths },
+    { label: { zh: '无笔锋 · 朱红', en: 'No taper · Vermilion' }, preset: 'flat', path: enDemoPaths },
+    { label: { zh: '做旧墨迹 · 斑驳', en: 'Aged ink · Distressed' }, preset: 'faded', path: cnDemoPaths },
+    { label: { zh: '御风蓝 · 英文签名', en: 'Yufeng blue · Script' }, preset: 'marker', color: '#1857a4', distress: 12, path: enDemoPaths },
+    { label: { zh: '墨黑做旧 · 中文', en: 'Ink black · Aged' }, preset: 'brush', color: '#2a2a2a', distress: 35, path: cnDemoPaths },
+  ];
+
+  /* ---------- 参数表单（整行布局，同 seal 风格） ---------- */
+  function L2(zh, en) { return { zh: zh, en: en }; }
+
+  function fText(key, label, opts) {
+    opts = opts || {};
+    return {
+      key: key, label: label, type: opts.type || 'text',
+      wide: opts.wide, ph: opts.ph, min: opts.min, max: opts.max, step: opts.step,
+    };
+  }
+
+  var ROWS = [
+    {
+      title: L2('基本', 'Basic'), hint: L2('墨色与做旧', 'Ink color & distress'),
+      fields: [
+        fText('color', L2('墨色', 'Ink color'), { type: 'color' }),
+        fText('distress', L2('做旧', 'Distress'), { type: 'range', min: 0, max: 100, step: 1 }),
+      ],
+    },
+    {
+      title: L2('笔锋', 'Pen stroke'), hint: L2('速度决定粗细，快写出锋', 'Speed controls width'),
+      check: 'openSmooth',
+      fields: [
+        fText('minWidth', L2('最细', 'Min px'), { type: 'number', min: 0.5, max: 30, step: 0.5 }),
+        fText('maxWidth', L2('最粗', 'Max px'), { type: 'number', min: 1, max: 40, step: 0.5 }),
+        fText('minSpeed', L2('最小速度', 'Min speed'), { type: 'number', min: 1, max: 10, step: 0.1 }),
+        fText('maxWidthDiffRate', L2('过渡%', 'Transition %'), { type: 'number', min: 1, max: 100, step: 1 }),
+        fText('pressureWeight', L2('压感权重', 'Pressure'), { type: 'range', min: 0, max: 1, step: 0.05 }),
+      ],
+    },
+    {
+      title: L2('落款', 'Caption'), hint: L2('导出时叠加右下', 'Added on export'),
+      check: 'showCaption',
+      fields: [
+        fText('caption', L2('落款文字', 'Caption text'), { wide: true, ph: L2('如：御风软件设计工作室', 'e.g. Yufeng Studio') }),
+        { key: 'showDate', label: L2('加日期', 'Add date'), type: 'checkbox' },
+      ],
+    },
+  ];
+
+  function buildForm() {
+    ctrlForm.innerHTML = '';
+    ROWS.forEach(function (row) {
+      var div = document.createElement('div');
+      div.className = 'group-row';
+      var lbl = document.createElement('div');
+      lbl.className = 'row-label';
+      var ttl = document.createElement('div');
+      ttl.className = 'ttl';
+      if (row.check) {
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!state[row.check];
+        cb.addEventListener('change', function () {
+          state[row.check] = cb.checked;
+          div.classList.toggle('disabled', !cb.checked);
+          applyState();
+        });
+        ttl.appendChild(cb);
+      }
+      var name = document.createElement('span');
+      name.textContent = pick(row.title);
+      ttl.appendChild(name);
+      lbl.appendChild(ttl);
+      var hint = document.createElement('div');
+      hint.className = 'row-hint';
+      hint.textContent = pick(row.hint);
+      lbl.appendChild(hint);
+      div.appendChild(lbl);
+
+      var fields = document.createElement('div');
+      fields.className = 'row-fields';
+      if (row.check) div.classList.toggle('disabled', !state[row.check]);
+      row.fields.forEach(function (f) {
+        var wrap = document.createElement('div');
+        wrap.className = 'field' + (f.wide ? ' wide' : '');
+        var el, val = state[f.key];
+        if (f.type === 'checkbox') {
+          el = document.createElement('input');
+          el.type = 'checkbox';
+          el.checked = !!val;
+          el.addEventListener('change', function () {
+            state[f.key] = el.checked;
+            applyState();
+          });
+          wrap.appendChild(el);
+          var lb = document.createElement('label');
+          lb.textContent = pick(f.label);
+          wrap.appendChild(lb);
+        } else {
+          var lab = document.createElement('label');
+          lab.textContent = pick(f.label);
+          wrap.appendChild(lab);
+          el = document.createElement('input');
+          el.type = f.type === 'range' ? 'range' : f.type;
+          if (f.type === 'number') {
+            el.min = f.min; el.max = f.max; el.step = f.step;
+          } else if (f.type === 'range') {
+            el.min = f.min; el.max = f.max; el.step = f.step;
+          }
+          if (f.type === 'text') el.placeholder = pick(f.ph || L2('', ''));
+          if (f.type === 'color') el.value = val || '#1a1a1a';
+          else el.value = val == null ? '' : val;
+          el.addEventListener('input', function () {
+            var v = el.value;
+            if (f.type === 'number' || f.type === 'range') {
+              v = Number(v);
+              if (!isFinite(v)) return;
+              if (f.min != null) v = Math.max(f.min, v);
+              if (f.max != null) v = Math.min(f.max, v);
+            }
+            state[f.key] = v;
+            applyState();
+            if (f.type === 'range') {
+              var out = wrap.querySelector('.range-val');
+              if (out) out.textContent = f.type === 'range' && f.max === 1 ? v.toFixed(2) : String(v);
+            }
+          });
+          wrap.appendChild(el);
+          if (f.type === 'range') {
+            var out = document.createElement('span');
+            out.className = 'range-val';
+            out.textContent = f.max === 1 ? Number(val).toFixed(2) : String(val);
+            wrap.appendChild(out);
+          }
+        }
+        fields.appendChild(wrap);
+      });
+      div.appendChild(fields);
+      ctrlForm.appendChild(div);
+    });
+  }
+
+  function renderPresets() {
+    presetSel.innerHTML = '';
+    Object.keys(PRESETS).forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = t('presets.' + k);
+      if (k === state.preset) o.selected = true;
+      presetSel.appendChild(o);
+    });
+  }
+  function renderSizes() {
+    sizeSel.innerHTML = '';
+    Object.keys(SIZES).forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = t('sizes.' + k);
+      if (k === state.size) o.selected = true;
+      sizeSel.appendChild(o);
+    });
+  }
+
+  presetSel.addEventListener('change', function () {
+    state.preset = presetSel.value;
+    Object.assign(state, PRESETS[state.preset]);
+    buildForm();
+    applyState();
+    toast(t('presetApplied', { name: t('presets.' + state.preset) }));
+  });
+  sizeSel.addEventListener('change', function () {
+    state.size = sizeSel.value;
+    var sz = SIZES[state.size];
+    pad.setOptions({ width: sz.w, height: sz.h });
+    toast(t('sizeWarn'));
+  });
+
+  function applyState() {
+    pad.setOptions({
+      color: state.color,
+      bgColor: BGS[state.bgKey],
+      openSmooth: state.openSmooth,
+      minWidth: state.minWidth,
+      maxWidth: state.maxWidth,
+      minSpeed: state.minSpeed,
+      maxWidthDiffRate: state.maxWidthDiffRate,
+      pressureWeight: state.pressureWeight,
+      distress: state.distress,
+      caption: state.showCaption ? state.caption : '',
+      showDate: state.showDate,
+    });
+    captionPreview.textContent = state.showCaption ? state.caption : '';
+    updateButtons();
+  }
+
+  function updateButtons() {
+    undoBtn.disabled = !pad.canUndo();
+    redoBtn.disabled = !pad.canRedo();
+    clearBtn.disabled = pad.isEmpty();
+  }
+
+  /* ---------- 预览背景 ---------- */
+  document.getElementById('bgSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    document.querySelectorAll('#bgSeg button').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+    state.bgKey = b.dataset.bg;
+    canvasCard.className = 'canvas-card ' + (state.bgKey === 'paper' ? 'white paper' : state.bgKey);
+    applyState();
+  });
+
+  /* ---------- 操作与导出 ---------- */
+  undoBtn.addEventListener('click', function () { pad.undo(); });
+  redoBtn.addEventListener('click', function () { pad.redo(); });
+  clearBtn.addEventListener('click', function () { pad.clear(); });
+
+  function downloadCanvas(cv, name) {
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }, 'image/png');
+  }
+  function guardEmpty() {
+    if (pad.isEmpty()) { toast(t('drawTip')); return false; }
+    return true;
+  }
+  document.getElementById('downloadBtn').addEventListener('click', function () {
+    if (!guardEmpty()) return;
+    downloadCanvas(pad.getExportCanvas({ transparent: !BGS[state.bgKey] }), 'signature-' + Date.now() + '.png');
+  });
+  document.getElementById('trimBtn').addEventListener('click', function () {
+    if (!guardEmpty()) return;
+    downloadCanvas(pad.getExportCanvas({ trim: true, transparent: true, padding: 20 }), 'signature-trim-' + Date.now() + '.png');
+  });
+  document.getElementById('rotateBtn').addEventListener('click', function () {
+    if (!guardEmpty()) return;
+    downloadCanvas(pad.getExportCanvas({ rotate: 90 }), 'signature-rot90-' + Date.now() + '.png');
+  });
+  document.getElementById('jpgBtn').addEventListener('click', function () {
+    if (!guardEmpty()) return;
+    var url = pad.getJPG(0.92);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'signature-' + Date.now() + '.jpg';
+    a.click();
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    if (!guardEmpty()) return;
+    var cv = pad.getExportCanvas({ transparent: !BGS[state.bgKey] });
+    var done = function () { toast(t('copied')); };
+    var fail = function (e) { toast(t('copyFail', { msg: e && e.message || e })); };
+    if (navigator.clipboard && window.ClipboardItem) {
+      cv.toBlob(function (blob) {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(done, fail);
+      }, 'image/png');
+    } else {
+      fail(new Error('ClipboardItem unavailable'));
+    }
+  });
+
+  /* ---------- 画廊：真实笔锋渲染的笔触示例 ---------- */
+  var galleryNodes = [];
+  function buildGallery() {
+    galleryGrid.innerHTML = '';
+    galleryNodes = [];
+    GALLERY.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'gal-item';
+      var cv = document.createElement('canvas');
+      cv.style.width = '100%';
+      cv.style.height = 'auto';
+      try {
+        var opts = Object.assign({}, PRESETS[item.preset], {
+          width: 400, height: 176, scale: 1.5, bgColor: '#ffffff',
+          color: item.color || PRESETS[item.preset].color,
+        });
+        var paths = item.path();
+        var strokes = paths.map(function (p) { return L.makeStroke(p, opts); });
+        L.renderStrokes(cv, strokes, opts);
+        var sc = cv.width / 400;
+        var gctx = cv.getContext('2d');
+        gctx.save();
+        gctx.setTransform(1, 0, 0, 1, 0, 0);
+        gctx.strokeStyle = 'rgba(90, 100, 120, .28)';
+        gctx.lineWidth = sc;
+        gctx.beginPath();
+        gctx.moveTo(24 * sc, 140 * sc);
+        gctx.lineTo(376 * sc, 140 * sc);
+        gctx.stroke();
+        gctx.fillStyle = 'rgba(80, 92, 112, .78)';
+        gctx.font = (13 * sc) + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+        gctx.textAlign = 'right';
+        gctx.fillText('御风 · YUFENG', 376 * sc, 166 * sc);
+        gctx.restore();
+      } catch (e) {}
+      var cap = document.createElement('div');
+      cap.className = 'gal-label';
+      cap.textContent = pick(item.label);
+      card.appendChild(cv);
+      card.appendChild(cap);
+      card.addEventListener('click', function () {
+        state.preset = item.preset;
+        Object.assign(state, PRESETS[item.preset]);
+        if (item.color) state.color = item.color;
+        if (item.distress != null) state.distress = item.distress;
+        presetSel.value = state.preset;
+        buildForm();
+        applyState();
+        toast(t('presetApplied', { name: pick(item.label) }));
+      });
+      galleryGrid.appendChild(card);
+      galleryNodes.push({ item: item, cap: cap });
+    });
+    renderGalleryLabels();
+  }
+  function renderGalleryLabels() {
+    galleryNodes.forEach(function (n) { n.cap.textContent = pick(n.item.label); });
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 语言 / 主题 ---------- */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-mode', theme);
+    document.getElementById('theme-toggle').textContent = theme === 'dark' ? '☀' : '☾';
+  }
+  function applyLang() {
+    C.applyI18n(I18N, lang);
+    var btn = document.getElementById('lang-toggle');
+    btn.textContent = lang === 'en' ? '中' : 'EN';
+    btn.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
+    document.title = t('title') + ' · 御风';
+    renderPresets();
+    renderSizes();
+    buildForm();
+    renderGalleryLabels();
+    updateButtons();
+  }
+  document.getElementById('lang-toggle').addEventListener('click', function () {
+    lang = C.saveLang(lang === 'en' ? 'zh' : 'en');
+    applyLang();
+  });
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+  });
+
+  var pParam = qs.get('preset');
+  if (pParam && PRESETS[pParam]) {
+    state.preset = pParam;
+    Object.assign(state, PRESETS[pParam]);
+  }
+  function syncBgButtons() {
+    document.querySelectorAll('#bgSeg button').forEach(function (x) {
+      x.classList.toggle('is-active', x.dataset.bg === state.bgKey);
+    });
+    canvasCard.className = 'canvas-card ' + (state.bgKey === 'paper' ? 'white paper' : state.bgKey);
+  }
+  if (qs.has('debug')) window.__sig = pad;
+  syncBgButtons();
+  applyTheme();
+  applyLang();
+  applyState();
+  updateButtons();
+  buildGallery();
+})();

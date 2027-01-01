@@ -147,6 +147,19 @@
     .status { margin: 6px 0 0; min-height: 1.2em; font-size: .76rem; color: var(--accent); text-align: center; }
     .hint { margin: 0; color: var(--muted); font-size: .72rem; max-width: 460px; text-align: center; }
 
+    .gallery { width: min(100%, 1400px); margin: 28px auto 8px; }
+    .gallery h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.05rem; }
+    .gal-sub { margin: 0 0 14px; color: var(--muted); font-size: .76rem; }
+    .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .gal-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      cursor: pointer; transition: border-color .2s ease, transform .18s ease, box-shadow .2s ease;
+    }
+    .gal-item:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .gal-item canvas { max-width: 100%; }
+    .gal-label { font-size: .74rem; color: var(--text-soft); text-align: center; line-height: 1.4; }
+
     .toast {
       position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
       background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 10px;
@@ -208,6 +221,12 @@
         <p class="hint" data-i18n="legal">PNG 为透明背景，可直接叠加到文档或图片上。仅供学习与平面设计用途，请勿用于伪造印章等违法行为。</p>
       </section>
     </div>
+
+    <section class="gallery">
+      <h2 data-i18n="galleryTitle">全部样式示例</h2>
+      <p class="gal-sub" data-i18n="gallerySub">以下为支持的印章样式一览（御风系列示例），点击任意示例可载入上方编辑器继续修改</p>
+      <div class="gal-grid" id="galleryGrid"></div>
+    </section>
   </div>
 
   <script src="../common.js"></script>

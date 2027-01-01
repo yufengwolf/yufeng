@@ -104,6 +104,7 @@
     .font-item input[type="number"]:focus { border-color: var(--accent); }
     #cert-canvas { cursor: default; touch-action: none; }
     #cert-canvas.is-grab { cursor: grab; }
+    #cert-canvas.is-ew { cursor: ew-resize; }
     #cert-canvas.is-dragging { cursor: grabbing; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-soft); }
     .check-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
@@ -286,7 +287,7 @@
           batchZipName: '荣誉证书批量包',
           fontsLabel: '文字排版', sizeName: '获奖人', sizeBody: '正文', sizeFooter: '落款',
           sizeAuto: '自动', layoutReset: '重置排版', layoutResetDone: '排版已重置',
-          layoutHint: '提示：在预览图上按住获奖人、下划线、正文或落款可直接拖动位置；排版按模板分别保存，正文字号留空为自动适配。'
+          layoutHint: '提示：按住获奖人、下划线、正文或落款拖动位置；拖下划线端点调长度，拖正文右边缘调换行宽度。排版按模板分别保存，正文字号留空为自动适配。'
         },
         en: {
           title: 'Certificate Maker', subtitle: 'Type your text, preview live, export PNG / PDF or print',
@@ -312,7 +313,7 @@
           batchZipName: 'certificates_batch',
           fontsLabel: 'Typography', sizeName: 'Name', sizeBody: 'Body', sizeFooter: 'Footer',
           sizeAuto: 'auto', layoutReset: 'Reset layout', layoutResetDone: 'Layout reset',
-          layoutHint: 'Tip: drag the name, underline, body or footer directly on the preview to reposition; sizes are saved per template. Leave body size empty for auto-fit.'
+          layoutHint: 'Tip: drag blocks to reposition; drag the line end to resize it, or the body right edge to adjust wrap width. Saved per template; leave body size empty for auto-fit.'
         }
       };
       // 10 套文案场景：选中即填入正文与颁发机构，之后可任意修改
@@ -445,12 +446,12 @@
       var tpl = TEMPLATES[0];
       function currentTpl() { return tpl; }
 
-      // ===== 排版自定义：四个可拖块（name 获奖人 / line 下划线 / body 正文 / footer 落款） =====
-      // dx/dy 为相对默认布局的偏移；size 0 = 默认（body 为自动适配）
+      // ===== 排版自定义：拖动 + 尺寸（name 获奖人 / line 下划线 / body 正文 / footer 落款） =====
+      // dx/dy 为相对默认布局的偏移；w 为宽度增量（line 端点拖长度，body 右缘拖换行宽度）；size 0 = 默认
       var layout = {
         name: { dx: 0, dy: 0, size: 26 },
-        line: { dx: 0, dy: 0 },
-        body: { dx: 0, dy: 0, size: 0 },
+        line: { dx: 0, dy: 0, w: 0 },
+        body: { dx: 0, dy: 0, size: 0, w: 0 },
         footer: { dx: 0, dy: 0, size: 14 }
       };
       var LAYOUT_KEY = 'yf-cert-layout';
@@ -458,17 +459,18 @@
       function loadLayout() {
         layout = {
           name: { dx: 0, dy: 0, size: 26 },
-          line: { dx: 0, dy: 0 },
-          body: { dx: 0, dy: 0, size: 0 },
+          line: { dx: 0, dy: 0, w: 0 },
+          body: { dx: 0, dy: 0, size: 0, w: 0 },
           footer: { dx: 0, dy: 0, size: 14 }
         };
         try {
           var saved = JSON.parse(localStorage.getItem(layoutKey()) || 'null');
           if (saved && saved.name && saved.body && saved.footer) {
             ['name', 'line', 'body', 'footer'].forEach(function (k) {
-              if (!saved[k]) return;  // 旧数据无 line，保持默认
+              if (!saved[k]) return;  // 旧数据缺 line/宽度字段，保持默认
               layout[k].dx = +saved[k].dx || 0;
               layout[k].dy = +saved[k].dy || 0;
+              if (layout[k].w !== undefined) layout[k].w = +saved[k].w || 0;
               if (layout[k].size !== undefined) layout[k].size = Math.min(64, Math.max(0, +saved[k].size || 0));
             });
           }
@@ -569,6 +571,9 @@
         var showSeal = document.getElementById('f-seal').checked;
 
         var cfg = currentTpl();
+        // 宽度：line 默认 245（端点可拖 40–620），body 默认 cfg.bodyW（右缘可拖 120–585）
+        var lineW = Math.max(40, Math.min(620, 245 + (layout.line.w || 0)));
+        var bodyW = Math.max(120, Math.min(585, cfg.bodyW + (layout.body.w || 0)));
         ctx.setTransform(S, 0, 0, S, 0, 0);
         ctx.clearRect(0, 0, W, H);
         ctx.drawImage(bg, 0, 0, W, H);
@@ -581,11 +586,11 @@
         if (manualBodySize) {
           size = manualBodySize;
           ctx.font = size + 'px ' + FONT;
-          lines = wrapText(ctx, detail, cfg.bodyW);
+          lines = wrapText(ctx, detail, bodyW);
         } else {
           for (size = 22; size >= 14; size -= 2) {
             ctx.font = size + 'px ' + FONT;
-            lines = wrapText(ctx, detail, cfg.bodyW);
+            lines = wrapText(ctx, detail, bodyW);
             if (lines.length <= cfg.maxLines) break;
           }
         }
@@ -607,7 +612,7 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(name, 102 + 255 / 2 + layout.name.dx, nameY, 245);
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(102 + layout.line.dx, lineY); ctx.lineTo(347 + layout.line.dx, lineY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(102 + layout.line.dx, lineY); ctx.lineTo(102 + layout.line.dx + lineW, lineY); ctx.stroke();
 
         ctx.font = bodySize + 'px ' + FONT;
         ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -638,11 +643,14 @@
           }
         }
 
-        // 记录四个可拖块的包围盒，供预览拖动命中测试
+        // 记录可拖块包围盒：四块本体 + line 端点 / body 右缘两个宽度手柄
+        var bodyH = Math.max(1, lines.length) * bodyLineH;
         layoutBoxes = {
           name: { x: 102 + layout.name.dx, y: nameY - 4, w: 245, h: nameH + 8 },
-          line: { x: 102 + layout.line.dx, y: lineY - 6, w: 245, h: 12 },
-          body: { x: 115 + layout.body.dx, y: bodyY, w: cfg.bodyW, h: Math.max(1, lines.length) * bodyLineH },
+          line: { x: 102 + layout.line.dx, y: lineY - 6, w: lineW, h: 12 },
+          lineEnd: { x: 102 + layout.line.dx + lineW - 10, y: lineY - 11, w: 20, h: 22 },
+          body: { x: 115 + layout.body.dx, y: bodyY, w: bodyW, h: bodyH },
+          bodyEnd: { x: 115 + layout.body.dx + bodyW - 6, y: bodyY - 6, w: 18, h: bodyH + 12 },
           footer: { x: footerX - 270, y: footerBaseY - 8, w: 300, h: (dateY - footerBaseY) + fLineH + 16 }
         };
       }
@@ -671,16 +679,22 @@
       });
       document.getElementById('f-seal').addEventListener('change', draw);
 
-      // ===== 预览拖动：按住获奖人 / 下划线 / 正文 / 落款直接改位置，松手保存 =====
+      // ===== 预览拖动：拖块改位置，拖 line 端点 / body 右缘改宽度，松手保存 =====
       var dragTarget = null, dragStart = null;
+      // 宽度手柄映射：目标 → [layout 键, 默认宽, 最小宽, 最大宽]
+      function handleSpec(target) {
+        if (target === 'lineEnd') return ['line', 245, 40, 620];
+        if (target === 'bodyEnd') return ['body', currentTpl().bodyW, 120, 585];
+        return null;
+      }
       function canvasPos(ev) {
         var rect = canvas.getBoundingClientRect();
         return { x: (ev.clientX - rect.left) * W / rect.width, y: (ev.clientY - rect.top) * H / rect.height };
       }
       function hitTest(p) {
         if (!layoutBoxes) return null;
-        // 命中优先级：细长元素在前（下划线 > 获奖人 > 正文 > 落款），外扩 6px 更易点中
-        var order = ['line', 'name', 'body', 'footer'];
+        // 命中优先级：宽度手柄 > 细长块 > 大块，外扩 6px 更易点中
+        var order = ['lineEnd', 'bodyEnd', 'line', 'name', 'body', 'footer'];
         for (var i = 0; i < order.length; i++) {
           var b = layoutBoxes[order[i]];
           if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) return order[i];
@@ -692,7 +706,9 @@
         var p = canvasPos(ev), target = hitTest(p);
         if (!target) return;
         dragTarget = target;
-        dragStart = { x: p.x, y: p.y, dx: layout[target].dx, dy: layout[target].dy };
+        var spec = handleSpec(target);
+        var lk = spec ? spec[0] : target;  // 手柄目标从映射的 layout 键取 dx/dy/w
+        dragStart = { x: p.x, y: p.y, dx: layout[lk].dx, dy: layout[lk].dy, w: spec ? layout[lk].w : 0 };
         canvas.setPointerCapture(ev.pointerId);
         canvas.classList.add('is-dragging');
         ev.preventDefault();
@@ -700,11 +716,19 @@
       canvas.addEventListener('pointermove', function (ev) {
         var p = canvasPos(ev);
         if (dragTarget) {
-          layout[dragTarget].dx = Math.round(dragStart.dx + p.x - dragStart.x);
-          layout[dragTarget].dy = Math.round(dragStart.dy + p.y - dragStart.y);
+          var spec = handleSpec(dragTarget);
+          if (spec) {
+            // 宽度手柄：水平拖动改宽度增量
+            layout[spec[0]].w = Math.round(Math.max(spec[2] - spec[1], Math.min(spec[3] - spec[1], dragStart.w + p.x - dragStart.x)));
+          } else {
+            layout[dragTarget].dx = Math.round(dragStart.dx + p.x - dragStart.x);
+            layout[dragTarget].dy = Math.round(dragStart.dy + p.y - dragStart.y);
+          }
           draw();
         } else if (bgReady) {
-          canvas.classList.toggle('is-grab', !!hitTest(p));
+          var t = hitTest(p);
+          canvas.classList.toggle('is-ew', !!(t && handleSpec(t)));
+          canvas.classList.toggle('is-grab', !!t && !(t && handleSpec(t)));
         }
       });
       function endDrag() {
@@ -731,7 +755,7 @@
         syncFontInputs(); saveLayout(); scheduleDraw();
       });
       document.getElementById('btn-layout-reset').addEventListener('click', function () {
-        ['name', 'line', 'body', 'footer'].forEach(function (k) { layout[k].dx = 0; layout[k].dy = 0; });
+        ['name', 'line', 'body', 'footer'].forEach(function (k) { layout[k].dx = 0; layout[k].dy = 0; if (layout[k].w !== undefined) layout[k].w = 0; });
         layout.name.size = 26; layout.body.size = 0; layout.footer.size = 14;
         try { localStorage.removeItem(layoutKey()); } catch (e) {}
         syncFontInputs();

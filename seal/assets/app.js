@@ -16,44 +16,24 @@
 
   var I18N = {
     zh: {
-      title: '印章生成器', subtitle: '圆形公章、椭圆公章与个人私章，实时预览，导出透明 PNG',
+      title: '印章生成器', subtitle: '选类型 → 改文字即实时预览；主文字沿上弧排列，副文字沿下弧排列，导出透明 PNG',
       presetLabel: '示例预设', preview: '实时预览',
       bgChecker: '透明', bgWhite: '白色', bgDark: '深色',
       png: '下载 PNG', copy: '复制图片', copied: '已复制到剪贴板', copyFail: '复制失败：{msg}',
       legal: 'PNG 为透明背景，可直接叠加到文档或图片上。仅供学习与平面设计用途，请勿用于伪造印章等违法行为。',
-      typeName: '姓名（2-4 字）', namePh: '例如：张三',
       errName: '请输入姓名', errNameLen: '姓名需为 2-4 个字',
       auto: '自动',
       typeSealCircle: '圆形公章', typeSealOval: '椭圆公章', typePerson: '私章',
-      gBasic: '基本', gMain: '主文字（上弧排列）', gVice: '副文字（下弧排列）',
-      gCenter: '中心文字（支持换行）', gTitle: '抬头文字',
-      gBorder: '外圈边线（半径X = 半径Y 时为正圆）', gBorderInner: '内边线圈', gInner: '内环线',
-      gName: '姓名与边框',
-      color: '印章颜色', imageSize: '图片尺寸(px)',
-      mainText: '内容', viceText: '内容', centerText: '内容', titleText: '内容',
-      family: '字体', size: '字号', space: '字距（空=自动）', margin: '离边线距离',
-      titleOffset: '向下偏移', lineSize: '线粗', radiusX: '半径X', radiusY: '半径Y',
-      name: '姓名（2-4 字）', add: '附加字（可选，如：印）', borderLine: '边框线粗'
     },
     en: {
-      title: 'Seal Maker', subtitle: 'Round & oval official seals and personal name seals — live preview, transparent PNG export',
+      title: 'Seal Maker', subtitle: 'Pick a type, edit the text — preview updates live. Main text follows the top arc, vice text the bottom arc. Transparent PNG export',
       presetLabel: 'Preset', preview: 'Live preview',
       bgChecker: 'Checker', bgWhite: 'White', bgDark: 'Dark',
       png: 'Download PNG', copy: 'Copy image', copied: 'Copied to clipboard', copyFail: 'Copy failed: {msg}',
       legal: 'The PNG has a transparent background and can be layered onto documents or images. For learning and graphic design only — do not use to counterfeit official seals.',
-      typeName: 'Name (2-4 characters)', namePh: 'e.g. Alex Chen',
       errName: 'Please enter a name', errNameLen: 'Name must be 2-4 characters',
       auto: 'auto',
       typeSealCircle: 'Round Seal', typeSealOval: 'Oval Seal', typePerson: 'Name Seal',
-      gBasic: 'Basic', gMain: 'Main text (top arc)', gVice: 'Vice text (bottom arc)',
-      gCenter: 'Center text (multi-line)', gTitle: 'Title text',
-      gBorder: 'Outer border (round when X = Y)', gBorderInner: 'Inner border ring', gInner: 'Inner ring',
-      gName: 'Name & border',
-      color: 'Seal color', imageSize: 'Image size (px)',
-      mainText: 'Text', viceText: 'Text', centerText: 'Text', titleText: 'Text',
-      family: 'Font', size: 'Font size', space: 'Spacing (empty = auto)', margin: 'Margin to border',
-      titleOffset: 'Offset down', lineSize: 'Line width', radiusX: 'Radius X', radiusY: 'Radius Y',
-      name: 'Name (2-4 characters)', add: 'Extra character (optional, e.g. 印)', borderLine: 'Border width'
     }
   };
   function t(k, vars) { return C.t(I18N, lang, k, vars); }
@@ -74,7 +54,7 @@
       color: '#ff0000',
       imageSize: 300,
       mainFont: sealFont({ text: '欢乐无敌制图网淘宝店专用章', family: '宋体', size: 28, space: 38, marginSize: 10 }),
-      viceFont: sealFont({ text: '', family: '宋体', size: 16, space: 12, marginSize: 6 }),
+      viceFont: sealFont({ text: '', family: '宋体', size: 16, space: 22, marginSize: 6 }),
       centerFont: sealFont({ text: '★', family: '宋体', size: 100 }),
       titleFont: Object.assign(sealFont({ text: '', family: '宋体', size: 22, marginSize: 27 }), { enabled: false }),
       borderCircle: { lineSize: 3, width: 140, height: 140 },
@@ -177,40 +157,40 @@
       ],
     },
     {
-      title: L('主文字（上弧排列）', 'Main text (top arc)'), fields: [
-        { key: 'mainFont.text', label: L('内容', 'Text'), type: 'text', span: 2 },
+      title: L('主文字（上弧）', 'Main text (top arc)'), fields: [
+        { key: 'mainFont.text', label: L('内容', 'Text'), type: 'text', wide: true, ph: L('如：某某科技有限公司', 'e.g. ACME Tech Co., Ltd.') },
         { key: 'mainFont.family', label: L('字体', 'Font'), type: 'select', options: FONT_FAMILIES },
         { key: 'mainFont.size', label: L('字号', 'Font size'), type: 'number' },
-        { key: 'mainFont.space', label: L('字距（空=自动）', 'Spacing (empty = auto)'), type: 'number', optional: true },
-        { key: 'mainFont.marginSize', label: L('离边线距离', 'Margin to border'), type: 'number', optional: true },
+        { key: 'mainFont.space', label: L('字距', 'Spacing'), type: 'number', optional: true },
+        { key: 'mainFont.marginSize', label: L('离边距', 'Margin'), type: 'number', optional: true },
       ],
     },
     {
-      title: L('副文字（下弧排列）', 'Vice text (bottom arc)'), fields: [
-        { key: 'viceFont.text', label: L('内容', 'Text'), type: 'text', span: 2 },
+      title: L('副文字（下弧）', 'Vice text (bottom arc)'), fields: [
+        { key: 'viceFont.text', label: L('内容', 'Text'), type: 'text', wide: true, ph: L('可留空，如：合同专用章', 'Optional, e.g. Contract Seal') },
         { key: 'viceFont.family', label: L('字体', 'Font'), type: 'select', options: FONT_FAMILIES },
         { key: 'viceFont.size', label: L('字号', 'Font size'), type: 'number' },
-        { key: 'viceFont.space', label: L('字距（空=自动）', 'Spacing (empty = auto)'), type: 'number', optional: true },
-        { key: 'viceFont.marginSize', label: L('离边线距离', 'Margin to border'), type: 'number', optional: true },
+        { key: 'viceFont.space', label: L('字距', 'Spacing'), type: 'number', optional: true },
+        { key: 'viceFont.marginSize', label: L('离边距', 'Margin'), type: 'number', optional: true },
       ],
     },
     {
-      title: L('中心文字（支持换行）', 'Center text (multi-line)'), fields: [
-        { key: 'centerFont.text', label: L('内容', 'Text'), type: 'textarea', span: 2 },
+      title: L('中心文字', 'Center text'), fields: [
+        { key: 'centerFont.text', label: L('内容', 'Text'), type: 'textarea', wide: true, ph: L('印章中间的文字，可换行，如：★ 或 发货专用', 'Center of the seal, line breaks OK, e.g. ★') },
         { key: 'centerFont.family', label: L('字体', 'Font'), type: 'select', options: FONT_FAMILIES },
         { key: 'centerFont.size', label: L('字号', 'Font size'), type: 'number' },
       ],
     },
     {
       title: L('抬头文字', 'Title text'), check: 'titleFont.enabled', fields: [
-        { key: 'titleFont.text', label: L('内容', 'Text'), type: 'text', span: 2 },
+        { key: 'titleFont.text', label: L('内容', 'Text'), type: 'text', wide: true, ph: L('中心上方的附加小字，可留空', 'Small text above center, optional') },
         { key: 'titleFont.family', label: L('字体', 'Font'), type: 'select', options: FONT_FAMILIES },
         { key: 'titleFont.size', label: L('字号', 'Font size'), type: 'number' },
         { key: 'titleFont.marginSize', label: L('向下偏移', 'Offset down'), type: 'number', optional: true },
       ],
     },
     {
-      title: L('外圈边线（半径X = 半径Y 时为正圆）', 'Outer border (round when X = Y)'), fields: [
+      title: L('外圈边线', 'Outer border'), hint: L('半径X = 半径Y 时为正圆', 'Round when Radius X = Radius Y'), fields: [
         { key: 'borderCircle.lineSize', label: L('线粗', 'Line width'), type: 'number' },
         { key: 'borderCircle.width', label: L('半径X', 'Radius X'), type: 'number' },
         { key: 'borderCircle.height', label: L('半径Y', 'Radius Y'), type: 'number' },
@@ -241,8 +221,8 @@
     },
     {
       title: L('姓名与边框', 'Name & border'), fields: [
-        { key: 'name', label: L('姓名（2-4 字）', 'Name (2-4 characters)'), type: 'text', span: 2, ph: { zh: '例如：张三', en: 'e.g. Alex Chen' } },
-        { key: 'add', label: L('附加字（可选，如：印）', 'Extra character (optional, e.g. 印)'), type: 'text', span: 2 },
+        { key: 'name', label: L('姓名（2-4 字）', 'Name (2-4 chars)'), type: 'text', wide: true, ph: { zh: '例如：张三', en: 'e.g. 陈小明 (2-4 chars)' } },
+        { key: 'add', label: L('附加字', 'Extra char'), type: 'text', wide: true, ph: L('可留空，如：印', 'Optional, e.g. 印') },
         { key: 'family', label: L('字体', 'Font'), type: 'select', options: FONT_FAMILIES },
         { key: 'size', label: L('字号', 'Font size'), type: 'number' },
         { key: 'lineSize', label: L('边框线粗', 'Border width'), type: 'number' },
@@ -280,7 +260,7 @@
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
   }
 
-  /* ---------- 表单渲染 ---------- */
+  /* ---------- 表单渲染（每类一行） ---------- */
 
   var currentType = 'seal-circle';
   var typeStates = {}; // type -> state
@@ -292,41 +272,46 @@
     ctrlForm.innerHTML = '';
 
     schema.forEach(function (section) {
-      var details = document.createElement('details');
-      details.className = 'group';
-      details.open = section.check && !getPath(state, section.check) ? false : true;
+      var row = document.createElement('div');
+      row.className = 'group-row';
 
-      var summary = document.createElement('summary');
-      var titleSpan = document.createElement('span');
-      titleSpan.textContent = pick(section.title);
-      summary.appendChild(titleSpan);
+      var label = document.createElement('div');
+      label.className = 'row-label';
+      var ttl = document.createElement('span');
+      ttl.className = 'ttl';
       if (section.check) {
         var cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = !!getPath(state, section.check);
-        cb.addEventListener('click', function (e) { e.stopPropagation(); });
         cb.addEventListener('change', function () {
           setPath(state, section.check, cb.checked);
-          details.classList.toggle('disabled', !cb.checked);
+          row.classList.toggle('disabled', !cb.checked);
           draw();
         });
-        summary.insertBefore(cb, titleSpan);
-        details.classList.add('check-group');
-        if (!cb.checked) details.classList.add('disabled');
+        ttl.appendChild(cb);
+        if (!cb.checked) row.classList.add('disabled');
       }
-      details.appendChild(summary);
+      ttl.appendChild(document.createTextNode(pick(section.title)));
+      label.appendChild(ttl);
+      if (section.hint) {
+        var hint = document.createElement('span');
+        hint.className = 'row-hint';
+        hint.textContent = pick(section.hint);
+        label.appendChild(hint);
+      }
+      row.appendChild(label);
 
       var fields = document.createElement('div');
-      fields.className = 'fields';
+      fields.className = 'row-fields';
       section.fields.forEach(function (f) { fields.appendChild(createField(f, state)); });
-      details.appendChild(fields);
-      ctrlForm.appendChild(details);
+      row.appendChild(fields);
+      ctrlForm.appendChild(row);
     });
   }
 
   function createField(f, state) {
     var wrap = document.createElement('div');
-    wrap.className = 'field' + (f.span ? ' span2' : '');
+    wrap.className = 'field' + (f.wide ? ' wide' : '');
     var label = document.createElement('label');
     label.textContent = pick(f.label);
     wrap.appendChild(label);
@@ -345,15 +330,22 @@
     } else if (f.type === 'textarea') {
       input = document.createElement('textarea');
       input.value = getPath(state, f.key) || '';
+      if (f.ph) input.placeholder = pick(f.ph);
       input.addEventListener('input', function () { setPath(state, f.key, input.value); draw(); });
     } else if (f.type === 'color') {
       input = document.createElement('input');
       input.type = 'color';
       input.value = getPath(state, f.key) || '#ff0000';
       input.addEventListener('input', function () { setPath(state, f.key, input.value); draw(); });
-    } else {
+    } else if (f.type === 'text') {
       input = document.createElement('input');
-      input.type = 'text'; // text 便于留空表示“自动”
+      input.type = 'text';
+      input.value = getPath(state, f.key) == null ? '' : getPath(state, f.key);
+      if (f.ph) input.placeholder = pick(f.ph);
+      input.addEventListener('input', function () { setPath(state, f.key, input.value); draw(); });
+    } else { // number：留空 = 自动（optional）或 0
+      input = document.createElement('input');
+      input.type = 'text';
       input.inputMode = 'decimal';
       input.value = getPath(state, f.key) == null ? '' : getPath(state, f.key);
       if (f.optional) input.placeholder = t('auto');

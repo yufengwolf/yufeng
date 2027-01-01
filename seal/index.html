@@ -61,50 +61,28 @@
     .panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 12px 14px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
-      display: grid; grid-template-columns: auto 1fr;
-      gap: 8px 14px; align-items: center;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .panel > form { grid-column: 1 / -1; }
-    #ctrlForm {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 6px 14px; align-items: start;
+    #ctrlForm { margin-top: 4px; }
+    .group-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 8px 2px; border-top: 1px dashed var(--border);
     }
-    .preview-box {
-      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    .group-row:first-child { border-top: 0; padding-top: 4px; }
+    .row-label {
+      flex: 0 0 138px; display: flex; flex-direction: column; gap: 2px;
+      padding-top: 5px; font-weight: 600; font-size: .8rem; user-select: none;
     }
-    .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
-    .mini-seg { display: inline-flex; gap: 6px; }
-    .mini-seg .mini-btn { padding: 4px 11px; font-size: .72rem; }
+    .row-label .ttl { display: flex; align-items: center; gap: 7px; }
+    .row-hint { font-weight: 400; font-size: .68rem; color: var(--muted); line-height: 1.4; }
+    .row-fields { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    .group-row.disabled .row-fields { opacity: .35; pointer-events: none; }
 
-    .seg { display: flex; gap: 6px; margin: 0; }
-    .seg .mini-btn { flex: 1; text-align: center; white-space: nowrap; }
-
-    .preset-row { display: flex; align-items: center; gap: 10px; margin: 0; max-width: 460px; }
-    .preset-row label { margin-bottom: 0; white-space: nowrap; }
-    .preset-row select {
-      flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--bg); color: var(--text); font-family: inherit; font-size: .84rem; outline: 0; cursor: pointer;
+    .field {
+      margin-bottom: 0; display: flex; flex-direction: row; align-items: center; gap: 8px;
+      flex: 1 1 118px; min-width: 104px; max-width: 250px;
     }
-    .preset-row select:focus { border-color: var(--accent); }
-
-    .group { border: 0; margin: 0; padding: 0; }
-    .group > summary {
-      list-style: none; cursor: pointer; padding: 6px 2px; font-weight: 600; font-size: .8rem;
-      display: flex; align-items: center; justify-content: space-between; user-select: none;
-      transition: color .2s ease;
-    }
-    .group > summary:hover { color: var(--accent); }
-    .group > summary::after { content: "▾"; color: var(--muted); font-size: .68rem; }
-    .group:not([open]) > summary::after { content: "▸"; }
-    .group > summary::-webkit-details-marker { display: none; }
-    .group .fields { padding: 0 2px 6px; }
-    .group.check-group > summary { gap: 8px; }
-    .group.check-group .fields { border-top: 1px dashed var(--border); margin-top: 2px; padding-top: 8px; }
-    .group.disabled .fields { opacity: .4; pointer-events: none; }
-
-    .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px 10px; }
-    .field { margin-bottom: 0; display: flex; flex-direction: row; align-items: center; gap: 8px; }
-    .field.span2 { grid-column: 1 / -1; }
+    .field.wide { flex: 2.6 1 240px; max-width: 580px; }
     .field label { display: block; margin-bottom: 0; font-size: .72rem; font-weight: 600; color: var(--text-soft); white-space: nowrap; flex: 0 0 auto; }
     .field input[type="text"], .field input[type="number"], .field select, .field textarea {
       width: 100%; min-width: 0; flex: 1; padding: 6px 9px; border: 1px solid var(--border); border-radius: 9px;
@@ -118,7 +96,30 @@
       width: 100%; flex: 1; min-width: 0; height: 30px; padding: 2px 4px; border: 1px solid var(--border);
       border-radius: 9px; background: var(--bg); cursor: pointer;
     }
-    .field input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+    .row-label input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex: 0 0 auto; }
+    .preview-box {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
+    .mini-seg { display: inline-flex; gap: 6px; }
+    .mini-seg .mini-btn { padding: 4px 11px; font-size: .72rem; }
+
+    .seg { display: flex; gap: 8px; margin: 0; }
+    .seg .mini-btn {
+      flex: 1; text-align: center; white-space: nowrap;
+      padding: 11px 14px; font-size: .92rem; font-weight: 600; border-radius: 12px;
+    }
+    .seg .mini-btn.is-active {
+      background: var(--grad); color: var(--on-grad); border-color: transparent;
+    }
+
+    .preset-row { display: flex; align-items: center; gap: 10px; margin: 0; }
+    .preset-row label { margin-bottom: 0; white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--text-soft); }
+    .preset-row select {
+      flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: .84rem; outline: 0; cursor: pointer;
+    }
+    .preset-row select:focus { border-color: var(--accent); }
 
     .canvas-card {
       display: flex; align-items: center; justify-content: center;
@@ -157,8 +158,9 @@
     @media (max-width: 959px) {
       /* 避开左上角固定的侧栏展开按钮 */
       .wrap { width: 90%; padding: 56px 0 36px; }
-      .panel { display: flex; flex-direction: column; align-items: stretch; }
-      #ctrlForm { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+      .group-row { flex-direction: column; gap: 6px; }
+      .row-label { flex: none; padding-top: 0; }
+      .field, .field.wide { max-width: none; }
       .preview-box { width: 100%; }
     }
   </style>

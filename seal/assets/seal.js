@@ -34,15 +34,102 @@ function metrics(ctx, text, css, fallbackSize) {
   };
 }
 
-/* 画圆/椭圆（描边跨线居中） */
+/* 画圆/椭圆（描边跨线居中）；style: solid 实线 / dashed 虚线 / wave 波纹 / serrated 齿纹 */
 function strokeEllipse(ctx, circle, x, y) {
   const lineSize = circle.lineSize == null ? Math.floor(circle.height * 2 / 35) : circle.lineSize;
+  const style = circle.style || 'solid';
+  const cx = x + circle.width;
+  const cy = y + circle.height;
+  const rx = circle.width;
+  const ry = circle.height;
   ctx.save();
   ctx.lineWidth = lineSize;
+  if (style === 'dashed') ctx.setLineDash([lineSize * 2.6, lineSize * 1.6]);
   ctx.beginPath();
-  ctx.ellipse(x + circle.width, y + circle.height, circle.width, circle.height, 0, 0, Math.PI * 2);
+  if (style === 'wave' || style === 'serrated') {
+    const steps = Math.max(180, Math.round((rx + ry) * 2));
+    const amp = style === 'wave' ? lineSize * 0.55 : lineSize * 1.1;
+    const cycles = style === 'wave' ? 42 : 96;
+    const half = Math.max(1, Math.round(steps / cycles / 2));
+    for (let i = 0; i <= steps; i++) {
+      const th = i / steps * Math.PI * 2;
+      const d = style === 'wave'
+        ? Math.sin(th * cycles) * amp
+        : ((Math.floor(i / half) % 2 === 0) ? amp : -amp);
+      const px = cx + (rx + d) * Math.cos(th);
+      const py = cy + (ry + d) * Math.sin(th);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else {
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  }
   ctx.stroke();
   ctx.restore();
+}
+
+/* 印泥做旧：确定性伪随机噪点遮罩，强度 0-100；同一参数每次重绘结果一致 */
+function applyDistress(canvas, amount) {
+  const strength = Math.max(0, Math.min(100, Number(amount) || 0));
+  if (strength <= 0) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  if (!w || !h) return;
+  const mask = document.createElement('canvas');
+  mask.width = w;
+  mask.height = h;
+  const g = mask.getContext('2d');
+  let seed = 2166136261;
+  const key = String(strength) + ':' + w + 'x' + h;
+  for (let i = 0; i < key.length; i++) {
+    seed ^= key.charCodeAt(i);
+    seed = Math.imul(seed, 16777619);
+  }
+  function rnd() {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const k = strength / 100;
+  g.fillStyle = '#000';
+  /* 细碎斑驳：擦除小点 */
+  const dots = Math.floor(w * h / 55 * k);
+  for (let i = 0; i < dots; i++) {
+    const r = 0.35 + rnd() * (1.4 + k * 1.4);
+    g.beginPath();
+    g.arc(rnd() * w, rnd() * h, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  /* 较大 ink-gap 斑块 */
+  const blobs = Math.floor(18 * k);
+  for (let i = 0; i < blobs; i++) {
+    const x = rnd() * w;
+    const y = rnd() * h;
+    const r = (6 + rnd() * 18) * (0.5 + k);
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, 'rgba(0,0,0,' + (0.35 + 0.45 * k) + ')');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#000';
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.globalAlpha = 0.45 + 0.55 * k;
+  ctx.drawImage(mask, 0, 0);
+  ctx.restore();
+}
+
+/* 统一入口包装：所有章型绘制完成后叠加印泥做旧 */
+function withDistress(fn) {
+  return function (canvas, conf) {
+    fn(canvas, conf || {});
+    applyDistress(canvas, conf && conf.distress);
+  };
 }
 
 /* 圆形弧形文字（isTop 上弧正读，否则下弧倒读） */
@@ -257,14 +344,29 @@ function buildSeal(canvas, conf) {
     }
   }
 
+  /* 副文字第二行（下弧内圈）：inset 为正表示向内移 */
+  let vf2 = null;
+  if (conf.viceFont2 && conf.viceFont2.text) {
+    vf2 = Object.assign({}, conf.viceFont2);
+    const vf = conf.viceFont || {};
+    const vSize = vf.size == null ? 16 : vf.size;
+    const vCss = fontCss(vf, vSize);
+    ctx.font = vCss;
+    const vAsc = metrics(ctx, '中', vCss, vSize).ascent;
+    if (vf2.marginSize == null) vf2.marginSize = vf.marginSize == null ? INIT_BEGIN : vf.marginSize;
+    if (vf2.inset == null) vf2.inset = vAsc + 12;
+  }
+
   if (bh !== bw) {
     drawArcFont4Oval(ctx, B, conf.mainFont, true);
     drawArcFont4Oval(ctx, B, mf2, true);
     drawArcFont4Oval(ctx, B, conf.viceFont, false);
+    if (vf2) drawArcFont4Oval(ctx, B, Object.assign({}, vf2, { inset: -(vf2.inset || 0) }), false);
   } else {
     drawArcFont4Circle(ctx, bh, conf.mainFont, true);
     drawArcFont4Circle(ctx, bh, mf2, true);
     drawArcFont4Circle(ctx, bh, conf.viceFont, false);
+    drawArcFont4Circle(ctx, bh, vf2, false);
   }
 
   drawCenterFont(ctx, (bw + INIT_BEGIN) * 2, (bh + INIT_BEGIN) * 2, conf.centerFont);
@@ -642,4 +744,151 @@ function buildTableSeal(canvas, conf) {
   });
 }
 
-window.SealLib = { buildSeal, buildPersonSeal, buildRectSeal, buildTriangleSeal, buildDiamondSeal, buildTableSeal };
+/* 授权签字条章：抬头多行 + 虚线分隔 + 签字行 + 底部小字 */
+function buildSignatureSeal(canvas, conf) {
+  const PAD = 10;
+  const w = conf.width || 480;
+  const h = conf.height || 280;
+  const ls = conf.lineSize == null ? 4 : conf.lineSize;
+  canvas.width = w + PAD * 2;
+  canvas.height = h + PAD * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = conf.color;
+  ctx.fillStyle = conf.color;
+  if (conf.border !== false) {
+    ctx.lineWidth = ls;
+    ctx.strokeRect(PAD + ls / 2, PAD + ls / 2, w - ls, h - ls);
+  }
+
+  function drawBlock(list, top, bottom, fallbackSize) {
+    const lines = (list || []).filter(function (l) { return l && l.text; });
+    if (!lines.length) return;
+    const metas = lines.map(function (l) {
+      return fitLine(ctx, l.text, l.size || fallbackSize, l.family, true, w - ls * 2 - 16);
+    });
+    const zone = bottom - top;
+    const gap = Math.max(4, (zone - metas.reduce(function (s, m) { return s + m.h; }, 0)) / Math.max(1, lines.length + 1));
+    const total = metas.reduce(function (s, m) { return s + m.h; }, 0) + gap * (lines.length - 1);
+    let y = PAD + top + Math.max(0, (zone - total) / 2);
+    metas.forEach(function (m, i) {
+      ctx.font = m.css;
+      ctx.fillText(lines[i].text, PAD + (w - m.w) / 2, y + m.asc);
+      y += m.h + gap;
+    });
+    return metas;
+  }
+
+  drawBlock(conf.headLines, h * 0.04, h * 0.46, 20);
+
+  if (conf.dotted !== false) {
+    ctx.save();
+    ctx.lineWidth = Math.max(1.5, ls * 0.6);
+    ctx.setLineDash([Math.max(3, ls), Math.max(3, ls)]);
+    ctx.beginPath();
+    ctx.moveTo(PAD + ls + 4, PAD + h * 0.52);
+    ctx.lineTo(PAD + w - ls - 4, PAD + h * 0.52);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (conf.signText) {
+    const fit = fitLine(ctx, conf.signText, conf.signSize || 18, conf.family, true, w * 0.85);
+    ctx.font = fit.css;
+    ctx.fillText(conf.signText, PAD + (w - fit.w) / 2, PAD + h * 0.68);
+  }
+  if (conf.signLine !== false) {
+    ctx.save();
+    ctx.lineWidth = Math.max(1.5, ls * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(PAD + w * 0.13, PAD + h * 0.78);
+    ctx.lineTo(PAD + w * 0.87, PAD + h * 0.78);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawBlock(conf.footLines, h * 0.80, h * 0.97, 14);
+}
+
+/* 整圈环形文字章：分段文字沿 360° 均布（四象限/环绕排字），可配中心字 */
+function buildRingSeal(canvas, conf) {
+  const size = conf.imageSize || 300;
+  const PAD = 10;
+  const cx = size / 2;
+  const cy = size / 2;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = conf.color;
+  ctx.fillStyle = conf.color;
+
+  const R = conf.radius == null ? size / 2 - PAD - 3 : conf.radius;
+  const ls = conf.lineSize == null ? 4 : conf.lineSize;
+  ctx.lineWidth = ls;
+  if (conf.borderStyle === 'dashed') ctx.setLineDash([ls * 2.6, ls * 1.6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (conf.innerCircle) {
+    ctx.lineWidth = conf.innerCircle.lineSize == null ? 2 : conf.innerCircle.lineSize;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - (conf.innerCircle.gap || 10), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const segs = (conf.segments || []).filter(function (s) { return s && s.text; });
+  const totalChars = segs.reduce(function (s, x) { return s + x.text.length; }, 0);
+  if (totalChars > 0) {
+    const startDeg = conf.startAngle == null ? -90 : conf.startAngle;
+    const gapDeg = conf.gapDeg == null ? 3 : conf.gapDeg;
+    const usable = 360 - gapDeg * segs.length;
+    let cursor = startDeg;
+    segs.forEach(function (seg) {
+      const chars = seg.text.split('');
+      const span = usable * chars.length / totalChars;
+      const step = span / chars.length;
+      const fSize = seg.size || conf.size || 26;
+      const css = fontCss({ family: seg.family || conf.family, bold: seg.bold !== false }, fSize);
+      ctx.font = css;
+      const m = metrics(ctx, '中', css, fSize);
+      const rad = R - (conf.inset == null ? m.ascent + 6 : conf.inset);
+      chars.forEach(function (c, i) {
+        const th = (cursor + step * (i + 0.5)) * Math.PI / 180;
+        ctx.save();
+        ctx.translate(cx + rad * Math.cos(th), cy + rad * Math.sin(th));
+        ctx.rotate(th + Math.PI / 2);
+        const cw = ctx.measureText(c).width;
+        ctx.fillText(c, -cw / 2, 0);
+        ctx.restore();
+      });
+      cursor += span + gapDeg;
+    });
+  }
+
+  const centerLines = (conf.centerText || '').split('\n').filter(function (l) { return l; });
+  if (centerLines.length) {
+    const cSize = conf.centerSize || 80;
+    const css = fontCss({ family: conf.centerFamily || conf.family, bold: true }, cSize);
+    ctx.font = css;
+    const met = centerLines.map(function (l) { return metrics(ctx, l, css, cSize); });
+    const gap = 8;
+    const totalH = met.reduce(function (s, m) { return s + m.height; }, 0) + gap * (centerLines.length - 1);
+    let y = cy - totalH / 2;
+    centerLines.forEach(function (l, i) {
+      ctx.fillText(l, cx - met[i].centerX, y + met[i].ascent);
+      y += met[i].height + gap;
+    });
+  }
+}
+
+window.SealLib = {
+  buildSeal: withDistress(buildSeal),
+  buildPersonSeal: withDistress(buildPersonSeal),
+  buildRectSeal: withDistress(buildRectSeal),
+  buildTriangleSeal: withDistress(buildTriangleSeal),
+  buildDiamondSeal: withDistress(buildDiamondSeal),
+  buildTableSeal: withDistress(buildTableSeal),
+  buildSignatureSeal: withDistress(buildSignatureSeal),
+  buildRingSeal: withDistress(buildRingSeal),
+};

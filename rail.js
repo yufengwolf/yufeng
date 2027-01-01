@@ -67,6 +67,11 @@
       descZh: '输入文字实时生成荣誉证书，支持 PNG / PDF 导出与一键打印', descEn: 'Type your text to make a certificate — PNG / PDF export and one-click print',
       icon: '<rect x="4" y="3.5" width="16" height="17" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path>' },
 
+    { id: 'seal', zh: '印章生成器', en: 'Seal Maker', url: './seal/index.html',
+      type: 'internal', status: 'online', tags: ['办公'], color: '#E4695E',
+      descZh: '圆形/椭圆公章与个人私章在线生成，参数可调，导出透明 PNG', descEn: 'Generate round/oval official seals and personal name seals — adjustable, transparent PNG export',
+      icon: '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"></path>' },
+
     { id: 'companion-survey', zh: '情侣关系健康度测评', en: 'Relationship Check', url: 'https://romantic-survey.pages.dev/',
       type: 'external', status: 'online', tags: ['娱乐'], color: '#F29EBE',
       descZh: '25 道题、5 个维度，各自作答后看看你们的默契差在哪', descEn: '25 questions, 5 dimensions — answer separately and see where you two differ',

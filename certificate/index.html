@@ -93,6 +93,18 @@
     .tpl img { display: block; width: 100%; aspect-ratio: 768 / 531; object-fit: cover; }
     .tpl span { display: block; padding: 4px 7px; font-size: .7rem; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .check-lines { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 2px 0 0; }
+    .f-fonts { grid-column: 1 / -1; }
+    .font-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .font-item { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-soft); }
+    .font-item input[type="number"] {
+      width: 64px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: .82rem; outline: 0;
+      transition: border-color .2s ease;
+    }
+    .font-item input[type="number"]:focus { border-color: var(--accent); }
+    #cert-canvas { cursor: default; touch-action: none; }
+    #cert-canvas.is-grab { cursor: grab; }
+    #cert-canvas.is-dragging { cursor: grabbing; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-soft); }
     .check-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
     .batch-box { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
@@ -197,6 +209,16 @@
             <textarea id="f-orgs" maxlength="120" rows="2" placeholder="每行一个机构，可自动生成印章" data-i18n-placeholder="orgsPh"></textarea>
             <p class="hint" data-i18n="orgsHint">每行一个机构名称，最多显示 2 枚印章</p>
           </div>
+          <div class="field f-fonts">
+            <label data-i18n="fontsLabel">文字排版</label>
+            <div class="font-row">
+              <span class="font-item"><span data-i18n="sizeName">获奖人</span><input id="f-size-name" type="number" min="10" max="60" step="1"></span>
+              <span class="font-item"><span data-i18n="sizeBody">正文</span><input id="f-size-body" type="number" min="10" max="44" step="1" data-i18n-placeholder="sizeAuto" placeholder="自动"></span>
+              <span class="font-item"><span data-i18n="sizeFooter">落款</span><input id="f-size-footer" type="number" min="8" max="32" step="1"></span>
+              <button class="mini-btn" id="btn-layout-reset" type="button" data-i18n="layoutReset">重置排版</button>
+            </div>
+            <p class="hint" data-i18n="layoutHint">提示：在预览图上按住文字可直接拖动位置；排版按模板分别保存，正文字号留空为自动适配。</p>
+          </div>
         </div>
         <div class="check-lines">
           <label class="check-row"><input id="f-seal" type="checkbox" checked><span data-i18n="sealLabel">显示红色印章</span></label>
@@ -261,7 +283,10 @@
           batchRunning: '正在生成 {i} / {n}…', batchDone: '已打包 {n} 份证书',
           batchPrinting: '正在准备 {n} 页打印内容…', batchPrintDone: '已打开打印对话框（{n} 页）',
           batchPdfDone: '合并 PDF 已下载（{n} 页）',
-          batchZipName: '荣誉证书批量包'
+          batchZipName: '荣誉证书批量包',
+          fontsLabel: '文字排版', sizeName: '获奖人', sizeBody: '正文', sizeFooter: '落款',
+          sizeAuto: '自动', layoutReset: '重置排版', layoutResetDone: '排版已重置',
+          layoutHint: '提示：在预览图上按住文字可直接拖动位置；排版按模板分别保存，正文字号留空为自动适配。'
         },
         en: {
           title: 'Certificate Maker', subtitle: 'Type your text, preview live, export PNG / PDF or print',
@@ -284,7 +309,10 @@
           batchRunning: 'Generating {i} / {n}…', batchDone: 'Packed {n} certificates',
           batchPrinting: 'Preparing {n} print pages…', batchPrintDone: 'Print dialog opened ({n} pages)',
           batchPdfDone: 'Combined PDF downloaded ({n} pages)',
-          batchZipName: 'certificates_batch'
+          batchZipName: 'certificates_batch',
+          fontsLabel: 'Typography', sizeName: 'Name', sizeBody: 'Body', sizeFooter: 'Footer',
+          sizeAuto: 'auto', layoutReset: 'Reset layout', layoutResetDone: 'Layout reset',
+          layoutHint: 'Tip: drag text directly on the preview to reposition; sizes are saved per template. Leave body size empty for auto-fit.'
         }
       };
       // 10 套文案场景：选中即填入正文与颁发机构，之后可任意修改
@@ -379,6 +407,7 @@
       var W = 768, H = 531, S = 2;
       var canvas = document.getElementById('cert-canvas');
       var ctx = canvas.getContext('2d');
+      var layoutBoxes = null;
       var printSheet = document.getElementById('print-sheet');
       var statusEl = document.getElementById('status');
       var bg = new Image();
@@ -415,6 +444,49 @@
       try { var saved = localStorage.getItem(TPL_KEY); if (saved && TEMPLATES.some(function (x) { return x.id === saved; })) tplId = saved; } catch (e) {}
       var tpl = TEMPLATES[0];
       function currentTpl() { return tpl; }
+
+      // ===== 排版自定义：三个文字块（name/body/footer）支持拖动与字号 =====
+      // dx/dy 为相对默认布局的偏移；size 0 = 默认（body 为自动适配）
+      var layout = {
+        name: { dx: 0, dy: 0, size: 26 },
+        body: { dx: 0, dy: 0, size: 0 },
+        footer: { dx: 0, dy: 0, size: 14 }
+      };
+      var LAYOUT_KEY = 'yf-cert-layout';
+      function layoutKey() { return LAYOUT_KEY + ':' + tplId; }
+      function loadLayout() {
+        layout = {
+          name: { dx: 0, dy: 0, size: 26 },
+          body: { dx: 0, dy: 0, size: 0 },
+          footer: { dx: 0, dy: 0, size: 14 }
+        };
+        try {
+          var saved = JSON.parse(localStorage.getItem(layoutKey()) || 'null');
+          if (saved && saved.name && saved.body && saved.footer) {
+            ['name', 'body', 'footer'].forEach(function (k) {
+              layout[k].dx = +saved[k].dx || 0;
+              layout[k].dy = +saved[k].dy || 0;
+              layout[k].size = Math.min(64, Math.max(0, +saved[k].size || 0));
+            });
+          }
+        } catch (e) {}
+        syncFontInputs();
+      }
+      function saveLayout() { try { localStorage.setItem(layoutKey(), JSON.stringify(layout)); } catch (e) {} }
+      function clampSize(v, min, max, def) {
+        var n = parseFloat(v);
+        if (isNaN(n)) n = def;
+        return Math.min(max, Math.max(min, Math.round(n)));
+      }
+      var sizeNameEl = document.getElementById('f-size-name');
+      var sizeBodyEl = document.getElementById('f-size-body');
+      var sizeFooterEl = document.getElementById('f-size-footer');
+      function syncFontInputs() {
+        if (!sizeNameEl) return;
+        sizeNameEl.value = layout.name.size || 26;
+        sizeBodyEl.value = layout.body.size || '';
+        sizeFooterEl.value = layout.footer.size || 14;
+      }
 
       function setStatus(msg) { statusEl.textContent = msg || ''; }
 
@@ -500,52 +572,74 @@
         ctx.fillStyle = cfg.color;
         ctx.strokeStyle = cfg.line;
 
-        // 正文：按宽度自动换行，超长时自动缩小字号
-        var lines = [], size = 22;
-        for (; size >= 14; size -= 2) {
+        // 正文：手动字号优先，否则按宽度自动换行、超长自动缩小
+        var manualBodySize = layout.body.size;
+        var lines = [], size;
+        if (manualBodySize) {
+          size = manualBodySize;
           ctx.font = size + 'px ' + FONT;
           lines = wrapText(ctx, detail, cfg.bodyW);
-          if (lines.length <= cfg.maxLines) break;
+        } else {
+          for (size = 22; size >= 14; size -= 2) {
+            ctx.font = size + 'px ' + FONT;
+            lines = wrapText(ctx, detail, cfg.bodyW);
+            if (lines.length <= cfg.maxLines) break;
+          }
         }
-        // 「获奖人 + 下划线 + 正文」整体在标题与落款之间垂直居中，下边界贴近落款
-        var nameH = 30, nameToLine = 14, lineToBody = 16, bodyLineH = size + 12;
-        var blockH = nameH + nameToLine + lineToBody + lines.length * bodyLineH;
+        var bodySize = size;
+        var nameSize = layout.name.size || 26;
+        var footerSize = layout.footer.size || 14;
+        // 「获奖人 + 下划线 + 正文」整体默认在标题与落款之间垂直居中；
+        // 三个文字块（获奖人/正文/落款）各自支持拖动偏移，互不影响
+        var nameH = Math.round(nameSize * 1.15), nameToLine = Math.round(nameSize * .54), lineToBody = 16, bodyLineH = bodySize + 12;
+        var blockH = nameH + nameToLine + lineToBody + Math.max(1, lines.length) * bodyLineH;
         var blockY = cfg.contentTop + (cfg.contentBottom - cfg.contentTop - blockH) / 2;
         if (blockY + blockH > cfg.contentBottom) blockY = cfg.contentBottom - blockH;
         if (blockY < cfg.contentTop - 20) blockY = cfg.contentTop - 20;
-        var nameY = blockY, lineY = blockY + nameH + nameToLine, bodyY = lineY + lineToBody;
+        var nameY = blockY + layout.name.dy, lineY = blockY + nameH + nameToLine + layout.name.dy;
+        var bodyY = blockY + nameH + nameToLine + lineToBody + layout.body.dy;
 
-        ctx.font = 'bold 26px ' + FONT;
+        ctx.font = 'bold ' + nameSize + 'px ' + FONT;
         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(name, 102 + 255 / 2, nameY, 245);
+        ctx.fillText(name, 102 + 255 / 2 + layout.name.dx, nameY, 245);
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(102, lineY); ctx.lineTo(347, lineY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(102 + layout.name.dx, lineY); ctx.lineTo(347 + layout.name.dx, lineY); ctx.stroke();
 
-        ctx.font = size + 'px ' + FONT;
+        ctx.font = bodySize + 'px ' + FONT;
         ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         for (var i = 0; i < lines.length; i++) {
-          ctx.fillText(lines[i], 115, bodyY + i * bodyLineH);
+          ctx.fillText(lines[i], 115 + layout.body.dx, bodyY + i * bodyLineH);
         }
 
         // 右下角落款：机构行与日期行紧挨同右对齐，红章直接压在两行文字之上
         var orgLines = orgs.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
-        var dateY = cfg.orgY + Math.max(1, orgLines.length) * cfg.lineH;
-        ctx.font = '14px ' + FONT;
+        var footerX = cfg.orgRight + layout.footer.dx;
+        var footerBaseY = cfg.orgY + layout.footer.dy;
+        var fLineH = Math.round(footerSize * 2);
+        var dateY = footerBaseY + Math.max(1, orgLines.length) * fLineH;
+        ctx.font = footerSize + 'px ' + FONT;
         ctx.textAlign = 'right';
         for (var j = 0; j < orgLines.length; j++) {
-          ctx.fillText(orgLines[j], cfg.orgRight, cfg.orgY + j * cfg.lineH, 240);
+          ctx.fillText(orgLines[j], footerX, footerBaseY + j * fLineH, 240);
         }
-        if (date) ctx.fillText(date, cfg.orgRight, dateY, 240);
+        if (date) ctx.fillText(date, footerX, dateY, 240);
 
         if (showSeal) {
           // 印章垂直居中覆盖整个落款块，形成直接盖章压字的叠压效果
-          var sealY = (cfg.orgY + dateY + 18 - cfg.sealSize) / 2;
-          var sealX = cfg.orgRight - cfg.sealSize - 18;
+          var sealY = (footerBaseY + dateY + 18 - cfg.sealSize) / 2;
+          var sealX = footerX - cfg.sealSize - 18;
           for (var k = 0; k < orgLines.length; k++) {
             var seal = makeSealCanvas(orgLines[k]);
             if (seal) ctx.drawImage(seal, sealX - k * cfg.sealStep, sealY, cfg.sealSize, cfg.sealSize);
           }
         }
+
+        // 记录三个文字块的包围盒，供预览拖动命中测试
+        layoutBoxes = {
+          name: { x: 102 + layout.name.dx, y: blockY + layout.name.dy - 4, w: 245, h: nameH + nameToLine + 8 },
+          body: { x: 115 + layout.body.dx, y: bodyY, w: cfg.bodyW, h: Math.max(1, lines.length) * bodyLineH },
+          footer: { x: footerX - 270, y: footerBaseY - 8, w: 300, h: (dateY - footerBaseY) + fLineH + 16 }
+        };
       }
 
       var timer = null;
@@ -572,6 +666,74 @@
       });
       document.getElementById('f-seal').addEventListener('change', draw);
 
+      // ===== 预览拖动：按住获奖人 / 正文 / 落款直接改位置，松手保存 =====
+      var dragTarget = null, dragStart = null;
+      function canvasPos(ev) {
+        var rect = canvas.getBoundingClientRect();
+        return { x: (ev.clientX - rect.left) * W / rect.width, y: (ev.clientY - rect.top) * H / rect.height };
+      }
+      function hitTest(p) {
+        if (!layoutBoxes) return null;
+        // 命中优先级：小元素在前（获奖人 > 正文 > 落款），外扩 6px 更易点中
+        var order = ['name', 'body', 'footer'];
+        for (var i = 0; i < order.length; i++) {
+          var b = layoutBoxes[order[i]];
+          if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) return order[i];
+        }
+        return null;
+      }
+      canvas.addEventListener('pointerdown', function (ev) {
+        if (!bgReady || ev.button) return;
+        var p = canvasPos(ev), target = hitTest(p);
+        if (!target) return;
+        dragTarget = target;
+        dragStart = { x: p.x, y: p.y, dx: layout[target].dx, dy: layout[target].dy };
+        canvas.setPointerCapture(ev.pointerId);
+        canvas.classList.add('is-dragging');
+        ev.preventDefault();
+      });
+      canvas.addEventListener('pointermove', function (ev) {
+        var p = canvasPos(ev);
+        if (dragTarget) {
+          layout[dragTarget].dx = Math.round(dragStart.dx + p.x - dragStart.x);
+          layout[dragTarget].dy = Math.round(dragStart.dy + p.y - dragStart.y);
+          draw();
+        } else if (bgReady) {
+          canvas.classList.toggle('is-grab', !!hitTest(p));
+        }
+      });
+      function endDrag() {
+        if (!dragTarget) return;
+        dragTarget = null;
+        canvas.classList.remove('is-dragging');
+        saveLayout();
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // ===== 字号设置与排版重置 =====
+      sizeNameEl.addEventListener('change', function () {
+        layout.name.size = clampSize(this.value, 10, 60, 26);
+        syncFontInputs(); saveLayout(); scheduleDraw();
+      });
+      sizeBodyEl.addEventListener('change', function () {
+        // 留空 = 自动适配
+        layout.body.size = this.value.trim() ? clampSize(this.value, 10, 44, 22) : 0;
+        saveLayout(); scheduleDraw();
+      });
+      sizeFooterEl.addEventListener('change', function () {
+        layout.footer.size = clampSize(this.value, 8, 32, 14);
+        syncFontInputs(); saveLayout(); scheduleDraw();
+      });
+      document.getElementById('btn-layout-reset').addEventListener('click', function () {
+        ['name', 'body', 'footer'].forEach(function (k) { layout[k].dx = 0; layout[k].dy = 0; });
+        layout.name.size = 26; layout.body.size = 0; layout.footer.size = 14;
+        try { localStorage.removeItem(layoutKey()); } catch (e) {}
+        syncFontInputs();
+        draw();
+        setStatus(t('layoutResetDone'));
+      });
+
       var tplList = document.getElementById('tpl-list');
       function renderTemplates() {
         tplList.innerHTML = TEMPLATES.map(function (item) {
@@ -585,6 +747,7 @@
         var next = TEMPLATES.filter(function (x) { return x.id === id; })[0];
         if (!next) return;
         tplId = next.id; tpl = next;
+        loadLayout();
         try { localStorage.setItem(TPL_KEY, tplId); } catch (e) {}
         renderTemplates();
         bgReady = false;

@@ -100,6 +100,13 @@
 
     .type-row { display: flex; gap: 12px; flex-wrap: wrap; }
     .type-row .preset-row { flex: 1; min-width: 220px; }
+    .gen-row {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px dashed var(--border);
+    }
+    .gen-row .preset-row { flex: 1; min-width: 130px; }
+    .gen-row .preset-row.name-row { flex: 1.5; }
+    .gen-row .gen-btn { padding: 7px 16px; font-size: .8rem; white-space: nowrap; align-self: stretch; }
     .type-sel { font-weight: 600; }
     .preset-row { display: flex; align-items: center; gap: 10px; margin: 0; }
     .preset-row label { margin-bottom: 0; white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--text-soft); }
@@ -236,7 +243,7 @@
     <div class="head">
       <div>
         <h1 data-i18n="title">手写签名</h1>
-        <p data-i18n="subtitle">带笔锋的手写签名板，支持鼠标 / 触摸 / 触控笔与压感，导出透明 PNG</p>
+        <p data-i18n="subtitle">带笔锋的手写签名板：鼠标 / 触摸 / 触控笔与压感，也可输入姓名由程序生成书法签名</p>
       </div>
       <div class="head-actions">
         <button class="btn is-primary phone-enter-btn" id="phoneEnterBtn" type="button" data-i18n="enterWrite">进入手写区</button>
@@ -247,6 +254,17 @@
 
     <div class="layout">
       <aside class="panel" aria-label="签名参数">
+        <div class="gen-row">
+          <div class="preset-row name-row">
+            <label for="genName" data-i18n="genNameLabel">姓名</label>
+            <input id="genName" type="text" value="御风" maxlength="24" placeholder="如：御风 / Yufeng" data-i18n-placeholder="genNamePh">
+          </div>
+          <div class="preset-row">
+            <label for="genStyleSel" data-i18n="genStyleLabel">风格</label>
+            <select id="genStyleSel" class="type-sel"></select>
+          </div>
+          <button class="btn is-primary gen-btn" id="genBtn" type="button" data-i18n="genBtn">生成签名</button>
+        </div>
         <div class="type-row">
           <div class="preset-row">
             <label for="presetSel" data-i18n="presetLabel">笔触预设</label>
@@ -298,8 +316,8 @@
     </div>
 
     <section class="gallery">
-      <h2 data-i18n="galleryTitle">笔触效果示例</h2>
-      <p class="gal-sub" data-i18n="gallerySub">展示不同笔锋 / 墨色 / 做旧参数的示意，点击任意示例载入参数后手写</p>
+      <h2 data-i18n="galleryTitle">御风签名示例</h2>
+      <p class="gal-sub" data-i18n="gallerySub">由程序生成的书法签名示例：输入姓名、选风格即可一键生成；点击下方示例载入画布后可继续手写、调整墨色做旧或导出</p>
       <div class="gal-grid" id="galleryGrid"></div>
     </section>
   </div>
@@ -335,6 +353,7 @@
 
   <script src="../common.js"></script>
   <script src="assets/signature.js"></script>
+  <script src="assets/generator.js"></script>
   <script src="assets/app.js"></script>
   <script src="../rail.js" data-current="signature"></script>
 </body>

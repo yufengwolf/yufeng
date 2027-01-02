@@ -115,8 +115,41 @@
     drawTrapezoid(ctx, a[0], b[0], b[1], a[1], color);
   }
 
+  /* 程序生成签名：逐字填充 Path2D 字形轮廓 + 收笔长尾 */
+  function renderSigStroke(ctx, stroke, opts) {
+    var col = opts.color || '#141414';
+    ctx.save();
+    ctx.fillStyle = col;
+    stroke.parts.forEach(function (p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (p.rot) ctx.rotate(p.rot);
+      ctx.scale(p.sc, p.sc);
+      ctx.translate(-p.adv * 0.5, 0);
+      ctx.fill(p.path);
+      ctx.restore();
+    });
+    if (stroke.tail && stroke.tail.length > 1) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = col;
+      for (var i = 1; i < stroke.tail.length; i++) {
+        var a = stroke.tail[i - 1], b = stroke.tail[i];
+        ctx.globalAlpha = b.a;
+        ctx.lineWidth = b.w;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   /* 绘制单个笔画（点已预计算 lineWidth 与分段坐标） */
   function renderStroke(ctx, stroke, opts) {
+    if (stroke && stroke.type === 'sig') { renderSigStroke(ctx, stroke, opts); return; }
     var pts = stroke.points;
     if (!pts.length) return;
     ctx.strokeStyle = stroke.color;
@@ -428,6 +461,18 @@
   SignaturePad.prototype.canUndo = function () { return this.snapshots.length > 1; };
   SignaturePad.prototype.canRedo = function () { return this.redoStack.length > 0; };
   SignaturePad.prototype.isEmpty = function () { return this.strokes.length === 0; };
+
+  /* 载入程序生成的笔画（可继续手写 / 撤销 / 导出），保留快照栈一致性 */
+  SignaturePad.prototype.loadStrokes = function (strokes, opts) {
+    if (opts) Object.assign(this.opts, opts);
+    this.strokes = (strokes || []).slice();
+    this.redoStack = [];
+    this.renderAll();
+    this.snapshots = [this.snapshots[0] || this.snapshot()];
+    this.snapshots.push(this.snapshot());
+    if (this.opts.onChange) this.opts.onChange();
+  };
+  SignaturePad.prototype.getStrokes = function () { return this.strokes.slice(); };
 
   /* 导出画布：透明底 / 裁边 / 旋转 / 落款，全部基于高分辨率物理像素 */
   SignaturePad.prototype.getExportCanvas = function (opts) {

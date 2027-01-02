@@ -1,10 +1,14 @@
 /* 签名生成器：内嵌书法字形轮廓（OFL 1.1 开源字体子集，二进制路径数据）
+ * 字库覆盖 GB2312 全部 6763 汉字 + 拉丁数字标点；按片懒加载：
+ *   - 常用热片（约 680 字，覆盖姓名 / 公司 / 品牌高频字）约 230KB
+ *   - 其余汉字每 480 字一片，输入里的字落在哪片才请求哪片
  * 解码为 Path2D 后由本程序完成签名排版：错落、斜势、节奏、收笔长尾。
  * 不调用任何系统字体，字形数据随页面打包，跨设备渲染一致。 */
 (function (root) {
   'use strict';
 
   var PACK_DIR = 'assets/glyphs/';
+  var QUANT = 2;
 
   /* 风格参数：track 字距系数 / slant 右倾 / rise 行势上扬 / tilt 逐字倾角
    * wave 基线起伏 / scaleVar 字号涨落 / tail 收尾长尾强度 / widthF,heightF 版面占比 */
@@ -37,62 +41,100 @@
 
   var HAS_CJK = /[\u2e80-\u9fff\uf900-\ufaff\u3400-\u4dbf]/;
   var SILENT_PUNCT = /[·・\-—–_'"“”‘’()（）\[\]【】,，.。、!！?？:：;；\/\\|]/;
-  var loaded = {};
-  var loading = {};
+
+  /* ---------- 字库索引与分片 ---------- */
+  var INDEX = root.YufengGlyphIndex || { hot: 0, rest: 480, chars: '' };
+  var CHARS = INDEX.chars || '';
+  var HOT = INDEX.hot | 0;
+  var REST = INDEX.rest | 0 || 480;
+  var charPosMap = null;
+
+  function charPos(ch) {
+    if (!charPosMap) {
+      charPosMap = Object.create(null);
+      for (var i = 0; i < CHARS.length; i++) charPosMap[CHARS[i]] = i;
+    }
+    var p = charPosMap[ch];
+    return p === undefined ? -1 : p;
+  }
+
+  function shardOf(packKey, ch) {
+    if (packKey === 'script') return 0;
+    var p = charPos(ch);
+    if (p < 0) return -1;
+    if (p < HOT) return 0;
+    return 1 + Math.floor((p - HOT) / REST);
+  }
+
+  var store = {};          /* pack → { raw: { ch: {adv, bytes} } } */
+  var doneShards = {};     /* 'pack/i' → true */
+  var loadingShards = {};  /* 'pack/i' → Promise */
   var decodeCache = {};
 
-  /* ---------- 字库加载（按需注入脚本，file:// 下同样可用） ---------- */
-  function loadPack(key) {
-    if (loaded[key]) return Promise.resolve(loaded[key]);
-    if (loading[key]) return loading[key];
-    loading[key] = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = PACK_DIR + key + '.js';
-      s.async = true;
-      s.onload = function () {
-        var pack = root.YufengGlyphPacks && root.YufengGlyphPacks[key];
-        if (!pack || !pack.glyphs) { reject(new Error('glyph pack missing: ' + key)); return; }
-        loaded[key] = pack;
-        resolve(pack);
-      };
-      s.onerror = function () { reject(new Error('glyph pack load failed: ' + key)); };
-      document.head.appendChild(s);
-    });
-    return loading[key];
+  function readVarint(u8, state) {
+    var b = u8[state.p++], n = b & 0x7f, shift = 7;
+    while (b & 0x80) { b = u8[state.p++]; n |= (b & 0x7f) << shift; shift += 7; }
+    return n;
   }
 
-  function loadAll() {
-    return Promise.all(Object.keys(STYLES).map(function (k) { return loadPack(STYLES[k].pack); }));
-  }
-
-  /* ---------- 二进制路径解码：op + zigzag varint ---------- */
-  function readBase64(b64) {
-    var bin = root.atob(b64);
-    var u8 = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    return u8;
-  }
-
-  function decodeGlyph(packKey, ch) {
-    var cache = decodeCache[packKey] || (decodeCache[packKey] = {});
-    if (Object.prototype.hasOwnProperty.call(cache, ch)) return cache[ch];
-    var pack = loaded[packKey];
-    var entry = pack && pack.glyphs && pack.glyphs[ch];
-    if (!entry) { cache[ch] = null; return null; }
-    var u8;
-    try { u8 = readBase64(entry[1]); } catch (e) { cache[ch] = null; return null; }
-    var pos = 0;
-    function v() {
-      var b = u8[pos++], n = b & 0x7f, shift = 7;
-      while (b & 0x80) { b = u8[pos++]; n |= (b & 0x7f) << shift; shift += 7; }
-      return n;
+  function parseShard(packKey, u8) {
+    var st = store[packKey] || (store[packKey] = { raw: Object.create(null) });
+    var state = { p: 0 };
+    var count = readVarint(u8, state);
+    for (var i = 0; i < count; i++) {
+      var cp = readVarint(u8, state);
+      var adv = readVarint(u8, state);
+      var len = readVarint(u8, state);
+      var ch = String.fromCodePoint(cp);
+      st.raw[ch] = { adv: adv, bytes: u8.subarray(state.p, state.p + len) };
+      state.p += len;
     }
-    function z() { var n = v(); return (n >>> 1) ^ -(n & 1); }
-    var path, x = 0, y = 0;
+  }
+
+  function gunzip(u8) {
+    if (!(u8[0] === 0x1f && u8[1] === 0x8b)) return Promise.resolve(u8);
+    if (typeof DecompressionStream !== 'function') {
+      return Promise.reject(new Error('DecompressionStream unsupported'));
+    }
+    var stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+  }
+
+  function loadShard(packKey, idx) {
+    var key = packKey + '/' + idx;
+    if (doneShards[key]) return Promise.resolve();
+    if (loadingShards[key]) return loadingShards[key];
+    loadingShards[key] = fetch(PACK_DIR + key + '.bin').then(function (r) {
+      if (!r.ok) throw new Error('glyph shard ' + key + ' HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      return gunzip(new Uint8Array(buf));
+    }).then(function (u8) {
+      parseShard(packKey, u8);
+      doneShards[key] = true;
+    }).catch(function (e) {
+      delete loadingShards[key];
+      throw e;
+    });
+    return loadingShards[key];
+  }
+
+  /* ---------- 二进制路径解码：op + zigzag varint（坐标量化 QUANT） ---------- */
+  function decodeGlyph(packKey, ch) {
+    var cache = decodeCache[packKey] || (decodeCache[packKey] = Object.create(null));
+    if (ch in cache) return cache[ch];
+    var pack = store[packKey];
+    var entry = pack && pack.raw[ch];
+    if (!entry) { cache[ch] = null; return null; }
+    var u8 = entry.bytes;
+    var state = { p: 0 };
+    function z() { var n = readVarint(u8, state); return ((n >>> 1) ^ -(n & 1)) * QUANT; }
+    var path;
+    var x = 0, y = 0;
     try {
       path = new Path2D();
-      while (pos < u8.length) {
-        var op = u8[pos++];
+      while (state.p < u8.length) {
+        var op = u8[state.p++];
         if (op === 0) {
           x = z(); y = z();
           path.moveTo(x, y);
@@ -101,12 +143,12 @@
           path.lineTo(x, y);
         } else if (op === 2) {
           var cx = x + z(), cy = y + z();
-          x += z(); y += z();
+          x = cx + z(); y = cy + z();
           path.quadraticCurveTo(cx, cy, x, y);
         } else if (op === 3) {
           var c1x = x + z(), c1y = y + z();
-          var c2x = x + z(), c2y = y + z();
-          x += z(); y += z();
+          var c2x = c1x + z(), c2y = c1y + z();
+          x = c2x + z(); y = c2y + z();
           path.bezierCurveTo(c1x, c1y, c2x, c2y, x, y);
         } else if (op === 4) {
           path.closePath();
@@ -118,7 +160,7 @@
       cache[ch] = null;
       return null;
     }
-    var res = { path: path, adv: entry[0] };
+    var res = { path: path, adv: entry.adv, upm: 1000 };
     cache[ch] = res;
     return res;
   }
@@ -157,22 +199,38 @@
     return 'script';
   }
 
-  function requiredPacks(name, styleKey) {
+  function requiredShards(name, styleKey) {
     var raw = cleanName(name);
     var st = STYLES[effectiveStyle(raw, styleKey)];
-    var keys = {};
+    var seen = {};
+    var out = [];
     for (var i = 0; i < raw.length; i++) {
       var ch = raw[i];
       if (ch === ' ' || SILENT_PUNCT.test(ch)) continue;
-      keys[packForChar(st, ch)] = true;
+      var pk = packForChar(st, ch);
+      var si = shardOf(pk, ch);
+      if (si < 0) continue;
+      var key = pk + '/' + si;
+      if (!seen[key]) { seen[key] = true; out.push([pk, si]); }
     }
-    return Object.keys(keys);
+    return out;
   }
 
+  /* 按需加载：仅请求输入字符所在的分片 */
   function prepare(name, styleKey) {
-    var keys = requiredPacks(name, styleKey);
-    if (!keys.length) return Promise.resolve();
-    return Promise.all(keys.map(loadPack));
+    var req = requiredShards(name, styleKey);
+    if (!req.length) return Promise.resolve();
+    return Promise.all(req.map(function (it) { return loadShard(it[0], it[1]); }));
+  }
+
+  /* 加载热片 + 拉丁包（画廊示例用） */
+  function loadAll() {
+    return Promise.all([
+      loadShard('xing', 0),
+      loadShard('hard', 0),
+      loadShard('brush', 0),
+      loadShard('script', 0),
+    ]);
   }
 
   /* ---------- 排版 + 生成 ----------
@@ -200,7 +258,7 @@
         unitEm += 0.85 * st.track;
         return;
       }
-      var upm = (loaded[pk] && loaded[pk].upm) || upmDefault;
+      var upm = info.upm || upmDefault;
       seq.push({ info: info, upm: upm });
       unitEm += (info.adv / upm) * st.track;
     });
@@ -287,7 +345,7 @@
     generate: generate,
     prepare: prepare,
     loadAll: loadAll,
-    hasPack: function (key) { return !!loaded[key]; },
+    hasShard: function (pack, idx) { return !!doneShards[pack + '/' + idx]; },
     decodeGlyph: decodeGlyph,
   };
 })(window);

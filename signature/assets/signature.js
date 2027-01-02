@@ -427,6 +427,17 @@
   SignaturePad.prototype.canRedo = function () { return this.redoStack.length > 0; };
   SignaturePad.prototype.isEmpty = function () { return this.strokes.length === 0; };
 
+  /* 载入程序生成的笔画（可继续手写 / 撤销 / 导出），保留快照栈一致性 */
+  SignaturePad.prototype.loadStrokes = function (strokes, opts) {
+    this.strokes = (strokes || []).slice();
+    this.redoStack = [];
+    if (opts) Object.assign(this.opts, opts);
+    this.renderAll();
+    this.snapshots.push(this.snapshot());
+    if (this.opts.onChange) this.opts.onChange();
+  };
+  SignaturePad.prototype.getStrokes = function () { return this.strokes.slice(); };
+
   /* 导出画布：透明底 / 裁边 / 旋转 / 落款，全部基于高分辨率物理像素 */
   SignaturePad.prototype.getExportCanvas = function (opts) {
     opts = opts || {};

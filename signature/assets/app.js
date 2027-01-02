@@ -4,6 +4,7 @@
 
   var C = window.YufengCommon;
   var L = window.YufengSignatureLib;
+  var G = window.YufengSignatureGen;
   var qs = new URLSearchParams(location.search);
   var lang = C.resolveLang();
   var theme = C.resolveThemeMode(qs.get('theme'), 'light');
@@ -27,6 +28,9 @@
   var wUndoBtn = document.getElementById('wUndoBtn');
   var wRedoBtn = document.getElementById('wRedoBtn');
   var wClearBtn = document.getElementById('wClearBtn');
+  var genName = document.getElementById('genName');
+  var genStyleSel = document.getElementById('genStyleSel');
+  var genBtn = document.getElementById('genBtn');
 
   function t(key, vars) {
     var val = C.t(I18N, lang, key, vars);
@@ -49,6 +53,10 @@
     zh: {
       title: '手写签名', subtitle: '带笔锋的手写签名板，支持鼠标 / 触摸 / 触控笔与压感，导出透明 PNG',
       presetLabel: '笔触预设', sizeLabel: '画布尺寸',
+      genNameLabel: '姓名生成', genNamePh: '如：御风 / Yufeng', genStyleLabel: '生成风格', genBtn: '生成签名',
+      genApplied: '已生成「{name}」的{style}签名，可继续手写或导出',
+      genUnknown: '含生僻字，已用连笔占位，可继续手写补全',
+      genEmpty: '请先输入要生成的姓名',
       rowBasic: '基本', rowBasicHint: '墨色与印泥做旧',
       rowStroke: '笔锋', rowStrokeHint: '速度决定粗细，快写变细出锋',
       rowCaption: '落款', rowCaptionHint: '导出时叠加在签名右下',
@@ -68,8 +76,9 @@
       copied: '已复制到剪贴板', copyFail: '复制失败：{msg}',
       sizeWarn: '画布尺寸已变更，请重新手写',
       presetApplied: '已载入「{name}」笔触参数，请在画布上手写',
-      galleryTitle: '笔触效果示例',
-      gallerySub: '以下为不同笔锋 / 墨色 / 做旧参数的示意为御风品牌风格，点击任意示例载入参数后手写',
+      galleryTitle: '御风笔迹示例',
+      gallerySub: '输入姓名即可由程序生成带笔锋的签名；以下为御风品牌与常见姓名示例，点击载入画布后可继续手写或导出',
+      styles: { running: '行书连笔', bold: '商务重签', wild: '狂草飘逸', script: '英文花体' },
       legal: '所有书写均在浏览器本地完成，不上传任何数据。仅供学习与平面设计用途。',
       sizes: { wide: '横版 900×320', banner: '宽幅 1100×260', tall: '竖版 600×850', square: '方形 520×520' },
       presets: {
@@ -81,6 +90,10 @@
     en: {
       title: 'Handwritten Signature', subtitle: 'Pressure- and speed-sensitive pen strokes for mouse, touch and stylus — export transparent PNG',
       presetLabel: 'Pen preset', sizeLabel: 'Canvas size',
+      genNameLabel: 'Generate name', genNamePh: 'e.g. Yufeng / 御风', genStyleLabel: 'Signature style', genBtn: 'Generate',
+      genApplied: 'Generated "{name}" in {style} — keep writing or export',
+      genUnknown: 'Rare characters replaced with cursive placeholders; you can write over them',
+      genEmpty: 'Enter a name first',
       rowBasic: 'Basic', rowBasicHint: 'Ink color & aged stamp effect',
       rowStroke: 'Pen stroke', rowStrokeHint: 'Speed controls width: faster = thinner with tapered ends',
       rowCaption: 'Caption', rowCaptionHint: 'Added at bottom-right on export',
@@ -100,8 +113,9 @@
       copied: 'Copied to clipboard', copyFail: 'Copy failed: {msg}',
       sizeWarn: 'Canvas resized — please sign again',
       presetApplied: 'Loaded "{name}" pen settings — sign on the canvas above',
-      galleryTitle: 'Stroke Examples',
-      gallerySub: 'Sample strokes showing different pen / ink / distress settings. Click any example to load its settings and sign',
+      galleryTitle: 'Yufeng Signature Examples',
+      gallerySub: 'Type any name to generate a tapered signature. Click an example below to load it onto the canvas, then refine or export',
+      styles: { running: 'Running script', bold: 'Bold business', wild: 'Wild cursive', script: 'Latin flourish' },
       legal: 'Everything is drawn locally in your browser — no data is uploaded. For learning and graphic design only.',
       sizes: { wide: 'Wide 900×320', banner: 'Banner 1100×260', tall: 'Tall 600×850', square: 'Square 520×520' },
       presets: {
@@ -155,64 +169,20 @@
     onChange: updateButtons,
   });
 
-  /* ---------- 示例笔迹路径（用于画廊，非真实用户签名） ---------- */
-  function cubic(p0, p1, p2, p3, n, t0, t1) {
-    var out = [];
-    for (var i = 0; i <= n; i++) {
-      var u = i / n, v = 1 - u;
-      var x = v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0];
-      var y = v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1];
-      /* 缓入快出：起笔慢 → 收笔快，笔锋自然 */
-      var e = u * u * 0.75 + u * 0.25;
-      out.push({ x: x, y: y, t: t0 + (t1 - t0) * e });
-    }
-    return out;
-  }
-  function join() {
-    var out = [];
-    for (var i = 0; i < arguments.length; i++) {
-      var seg = arguments[i];
-      out = out.concat(i === 0 ? seg : seg.slice(1));
-    }
-    return out;
-  }
-  function cnDemoPaths() {
-    /* 抽象中文连笔签名轮廓 */
-    return [
-      cubic([52, 62], [70, 30], [96, 32], [108, 68], 22, 0, 210),
-      cubic([108, 68], [78, 92], [62, 84], [56, 112], 20, 210, 350),
-      cubic([132, 44], [162, 34], [184, 52], [170, 76], 18, 360, 490),
-      cubic([170, 76], [154, 96], [188, 104], [214, 80], 18, 490, 610),
-      cubic([226, 36], [236, 82], [258, 110], [292, 56], 24, 620, 800),
-      cubic([292, 56], [306, 36], [322, 74], [338, 104], 16, 800, 890),
-      cubic([96, 128], [164, 114], [242, 118], [338, 106], 28, 900, 1040),
-      cubic([338, 106], [366, 96], [382, 66], [372, 42], 16, 1040, 1140),
-    ];
-  }
-  function enDemoPaths() {
-    /* 抽象英文花体连笔轮廓 */
-    return [
-      cubic([48, 34], [62, 70], [86, 82], [96, 56], 18, 0, 180),
-      cubic([96, 56], [104, 36], [92, 104], [112, 108], 18, 180, 340),
-      cubic([112, 108], [132, 48], [148, 44], [150, 96], 20, 340, 520),
-      cubic([150, 96], [166, 106], [184, 66], [196, 88], 18, 520, 680),
-      cubic([196, 88], [210, 104], [226, 62], [238, 92], 18, 680, 840),
-      cubic([238, 92], [258, 108], [276, 58], [292, 86], 18, 840, 1000),
-      cubic([292, 86], [320, 104], [348, 66], [382, 74], 22, 1000, 1200),
-      join(cubic([60, 128], [150, 116], [260, 124], [360, 108], 26, 1210, 1380)),
-    ];
-  }
-
-  var GALLERY = [
-    { label: { zh: '经典钢笔 · 中文连笔', en: 'Classic pen · Chinese' }, preset: 'classic', path: cnDemoPaths },
-    { label: { zh: '顺滑签字笔 · 蓝墨', en: 'Smooth marker · Blue' }, preset: 'marker', path: cnDemoPaths },
-    { label: { zh: '细尖钢笔 · 英文花体', en: 'Fine nib · Script' }, preset: 'fine', path: enDemoPaths },
-    { label: { zh: '重压毛笔 · 粗锋', en: 'Heavy brush' }, preset: 'brush', path: cnDemoPaths },
-    { label: { zh: '无笔锋 · 朱红', en: 'No taper · Vermilion' }, preset: 'flat', path: enDemoPaths },
-    { label: { zh: '做旧墨迹 · 斑驳', en: 'Aged ink · Distressed' }, preset: 'faded', path: cnDemoPaths },
-    { label: { zh: '御风蓝 · 英文签名', en: 'Yufeng blue · Script' }, preset: 'marker', color: '#1857a4', distress: 12, path: enDemoPaths },
-    { label: { zh: '墨黑做旧 · 中文', en: 'Ink black · Aged' }, preset: 'brush', color: '#2a2a2a', distress: 35, path: cnDemoPaths },
-  ];
+  /* ---------- 御风品牌示例姓名（由生成器实时绘制笔画） ---------- */
+  var EXAMPLES = [
+    ['御风', 'running'], ['御风', 'wild'], ['御风工作室', 'running'], ['御风软件', 'bold'],
+    ['御风科技', 'running'], ['御风设计', 'bold'], ['御风文化', 'wild'], ['御风影像', 'running'],
+    ['御风网络', 'running'], ['御风传媒', 'bold'], ['御风软件设计工作室', 'running'], ['御风网络科技有限公司', 'bold'],
+    ['Yufeng', 'script'], ['Yufeng Studio', 'script'], ['Yufeng Design', 'script'],
+    ['王小明', 'running'], ['李思远', 'running'], ['林清风', 'wild'], ['陈墨', 'bold'], ['张若曦', 'running'],
+  ].map(function (e) {
+    var st = G.styles[e[1]];
+    return {
+      name: e[0], style: e[1],
+      label: { zh: e[0] + ' · ' + st.zh, en: e[0] + ' · ' + st.en },
+    };
+  });
 
   /* ---------- 参数表单（整行布局，同 seal 风格） ---------- */
   function L2(zh, en) { return { zh: zh, en: en }; }
@@ -367,6 +337,39 @@
       sizeSel.appendChild(o);
     });
   }
+  function renderGenStyles() {
+    var val = genStyleSel.value || 'running';
+    genStyleSel.innerHTML = '';
+    Object.keys(G.styles).forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = t('styles.' + k);
+      genStyleSel.appendChild(o);
+    });
+    genStyleSel.value = val;
+  }
+
+  /* ---------- 程序写签名：由姓名生成笔锋笔画并载入画布 ---------- */
+  function applyGenerated(name, styleKey, scrollTop) {
+    name = String(name || '').trim();
+    if (!name) { toast(t('genEmpty')); return; }
+    var sz = SIZES[state.size];
+    var g = G.generate(name, styleKey, { width: sz.w, height: sz.h });
+    state.preset = g.preset;
+    Object.assign(state, g.opts);
+    presetSel.value = state.preset;
+    buildForm();
+    pad.loadStrokes(g.strokes, g.opts);
+    applyState();
+    toast(t('genApplied', { name: name, style: t('styles.' + styleKey) }) + (g.unknown ? ' · ' + t('genUnknown') : ''));
+    if (scrollTop && !isPhone()) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  genBtn.addEventListener('click', function () {
+    applyGenerated(genName.value, genStyleSel.value, false);
+  });
+  genName.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') applyGenerated(genName.value, genStyleSel.value, false);
+  });
 
   presetSel.addEventListener('change', function () {
     state.preset = presetSel.value;
@@ -491,25 +494,21 @@
   document.getElementById('copyBtn').addEventListener('click', doCopy);
   document.getElementById('wCopyBtn').addEventListener('click', doCopy);
 
-  /* ---------- 画廊：真实笔锋渲染的笔触示例 ---------- */
+  /* ---------- 画廊：程序生成的品牌姓名笔迹 ---------- */
   var galleryNodes = [];
   function buildGallery() {
     galleryGrid.innerHTML = '';
     galleryNodes = [];
-    GALLERY.forEach(function (item) {
+    EXAMPLES.forEach(function (item) {
       var card = document.createElement('div');
       card.className = 'gal-item';
       var cv = document.createElement('canvas');
       cv.style.width = '100%';
       cv.style.height = 'auto';
       try {
-        var opts = Object.assign({}, PRESETS[item.preset], {
-          width: 400, height: 176, scale: 1.5, bgColor: '#ffffff',
-          color: item.color || PRESETS[item.preset].color,
-        });
-        var paths = item.path();
-        var strokes = paths.map(function (p) { return L.makeStroke(p, opts); });
-        L.renderStrokes(cv, strokes, opts);
+        var gen = G.generate(item.name, item.style, { width: 400, height: 148 });
+        var opts = Object.assign({}, gen.opts, { width: 400, height: 148, scale: 1.5, bgColor: '#ffffff' });
+        L.renderStrokes(cv, gen.strokes, opts);
         var sc = cv.width / 400;
         var gctx = cv.getContext('2d');
         gctx.save();
@@ -517,13 +516,13 @@
         gctx.strokeStyle = 'rgba(90, 100, 120, .28)';
         gctx.lineWidth = sc;
         gctx.beginPath();
-        gctx.moveTo(24 * sc, 140 * sc);
-        gctx.lineTo(376 * sc, 140 * sc);
+        gctx.moveTo(24 * sc, 124 * sc);
+        gctx.lineTo(376 * sc, 124 * sc);
         gctx.stroke();
         gctx.fillStyle = 'rgba(80, 92, 112, .78)';
-        gctx.font = (13 * sc) + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+        gctx.font = (12 * sc) + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
         gctx.textAlign = 'right';
-        gctx.fillText('御风 · YUFENG', 376 * sc, 166 * sc);
+        gctx.fillText('御风 · YUFENG', 376 * sc, 144 * sc);
         gctx.restore();
       } catch (e) {}
       var cap = document.createElement('div');
@@ -532,14 +531,9 @@
       card.appendChild(cv);
       card.appendChild(cap);
       card.addEventListener('click', function () {
-        state.preset = item.preset;
-        Object.assign(state, PRESETS[item.preset]);
-        if (item.color) state.color = item.color;
-        if (item.distress != null) state.distress = item.distress;
-        presetSel.value = state.preset;
-        buildForm();
-        applyState();
-        toast(t('presetApplied', { name: pick(item.label) }));
+        genName.value = item.name;
+        genStyleSel.value = item.style;
+        applyGenerated(item.name, item.style, true);
       });
       galleryGrid.appendChild(card);
       galleryNodes.push({ item: item, cap: cap });
@@ -573,6 +567,7 @@
     document.title = t('title') + ' · 御风';
     renderPresets();
     renderSizes();
+    renderGenStyles();
     buildForm();
     renderGalleryLabels();
     updateButtons();
@@ -591,6 +586,9 @@
     state.preset = pParam;
     Object.assign(state, PRESETS[pParam]);
   }
+  var nameParam = qs.get('name');
+  var styleParam = qs.get('style');
+  if (nameParam) genName.value = nameParam;
   function syncBgButtons() {
     document.querySelectorAll('#bgSeg button').forEach(function (x) {
       x.classList.toggle('is-active', x.dataset.bg === state.bgKey);
@@ -665,6 +663,7 @@
 
   if (qs.has('debug')) {
     window.__sig = pad;
+    window.__sigGen = G;
     window.__sigWrite = { enter: enterWrite, exit: exitWrite, isPhone: isPhone, isWriting: function () { return writeMode; } };
   }
   syncBgButtons();
@@ -673,4 +672,6 @@
   applyState();
   updateButtons();
   buildGallery();
+  if (styleParam && G.styles[styleParam]) genStyleSel.value = styleParam;
+  if (nameParam) applyGenerated(nameParam, genStyleSel.value, false);
 })();

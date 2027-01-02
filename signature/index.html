@@ -109,8 +109,6 @@
     }
     .preset-row input[type="text"] { cursor: text; }
     .preset-row select:focus, .preset-row input[type="text"]:focus { border-color: var(--accent); }
-    .gen-row { padding-top: 10px; border-top: 1px dashed var(--border); }
-    .gen-btn { padding: 7px 16px; font-size: .8rem; white-space: nowrap; align-self: stretch; }
 
     .preview-box { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: .76rem; color: var(--muted); }
@@ -260,17 +258,6 @@
           </div>
         </div>
         <form id="ctrlForm" autocomplete="off" onsubmit="return false"></form>
-        <div class="type-row gen-row">
-          <div class="preset-row">
-            <label for="genName" data-i18n="genNameLabel">姓名生成</label>
-            <input id="genName" type="text" value="御风" maxlength="24" placeholder="如：御风 / Yufeng" data-i18n-placeholder="genNamePh">
-          </div>
-          <div class="preset-row">
-            <label for="genStyleSel" data-i18n="genStyleLabel">生成风格</label>
-            <select id="genStyleSel" class="type-sel"></select>
-          </div>
-          <button class="btn is-primary gen-btn" id="genBtn" type="button" data-i18n="genBtn">生成签名</button>
-        </div>
       </aside>
 
       <section class="preview-box">
@@ -311,8 +298,8 @@
     </div>
 
     <section class="gallery">
-      <h2 data-i18n="galleryTitle">御风笔迹示例</h2>
-      <p class="gal-sub" data-i18n="gallerySub">输入姓名即可由程序生成带笔锋的签名；以下为御风品牌与常见姓名示例，点击载入画布后可继续手写或导出</p>
+      <h2 data-i18n="galleryTitle">笔触效果示例</h2>
+      <p class="gal-sub" data-i18n="gallerySub">展示不同笔锋 / 墨色 / 做旧参数的示意，点击任意示例载入参数后手写</p>
       <div class="gal-grid" id="galleryGrid"></div>
     </section>
   </div>
@@ -348,7 +335,6 @@
 
   <script src="../common.js"></script>
   <script src="assets/signature.js"></script>
-  <script src="assets/generator.js"></script>
   <script src="assets/app.js"></script>
   <script src="../rail.js" data-current="signature"></script>
 </body>

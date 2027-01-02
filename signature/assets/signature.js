@@ -194,10 +194,7 @@
     ink.height = canvas.height;
     var ictx = ink.getContext('2d');
     ictx.scale(sc, sc);
-    strokes.forEach(function (st) {
-      if (st.type === 'bitmap') ictx.drawImage(st.canvas, 0, 0, o.width, o.height);
-      else renderStroke(ictx, st, o);
-    });
+    strokes.forEach(function (st) { renderStroke(ictx, st, o); });
     if (o.distress > 0) applyDistress(ictx, o.width, o.height, o.distress, o.seed || 1337);
     if (o.bgColor) {
       ctx.fillStyle = o.bgColor;
@@ -392,8 +389,7 @@
     var o = this.opts;
     this.inkCtx.clearRect(0, 0, o.width, o.height);
     this.strokes.forEach(function (st) {
-      if (st.type === 'bitmap') this.inkCtx.drawImage(st.canvas, 0, 0, o.width, o.height);
-      else renderStroke(this.inkCtx, st, o);
+      renderStroke(this.inkCtx, st, o);
     }, this);
     if (o.distress > 0) {
       applyDistress(this.inkCtx, o.width, o.height, o.distress, o.seed || 1337);
@@ -432,17 +428,6 @@
   SignaturePad.prototype.canUndo = function () { return this.snapshots.length > 1; };
   SignaturePad.prototype.canRedo = function () { return this.redoStack.length > 0; };
   SignaturePad.prototype.isEmpty = function () { return this.strokes.length === 0; };
-
-  /* 载入程序生成的笔画（可继续手写 / 撤销 / 导出），保留快照栈一致性 */
-  SignaturePad.prototype.loadStrokes = function (strokes, opts) {
-    this.strokes = (strokes || []).slice();
-    this.redoStack = [];
-    if (opts) Object.assign(this.opts, opts);
-    this.renderAll();
-    this.snapshots.push(this.snapshot());
-    if (this.opts.onChange) this.opts.onChange();
-  };
-  SignaturePad.prototype.getStrokes = function () { return this.strokes.slice(); };
 
   /* 导出画布：透明底 / 裁边 / 旋转 / 落款，全部基于高分辨率物理像素 */
   SignaturePad.prototype.getExportCanvas = function (opts) {

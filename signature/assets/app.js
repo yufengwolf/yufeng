@@ -78,7 +78,7 @@
       presetApplied: '已载入「{name}」笔触参数，请在画布上手写',
       galleryTitle: '御风笔迹示例',
       gallerySub: '输入姓名即可由程序生成带笔锋的签名；以下为御风品牌与常见姓名示例，点击载入画布后可继续手写或导出',
-      styles: { running: '行书连笔', bold: '商务重签', wild: '狂草飘逸', script: '英文花体' },
+      styles: { brush: '毛笔行草', running: '行书连笔', bold: '商务重签', wild: '狂草飘逸', script: '英文花体' },
       legal: '所有书写均在浏览器本地完成，不上传任何数据。仅供学习与平面设计用途。',
       sizes: { wide: '横版 900×320', banner: '宽幅 1100×260', tall: '竖版 600×850', square: '方形 520×520' },
       presets: {
@@ -115,7 +115,7 @@
       presetApplied: 'Loaded "{name}" pen settings — sign on the canvas above',
       galleryTitle: 'Yufeng Signature Examples',
       gallerySub: 'Type any name to generate a tapered signature. Click an example below to load it onto the canvas, then refine or export',
-      styles: { running: 'Running script', bold: 'Bold business', wild: 'Wild cursive', script: 'Latin flourish' },
+      styles: { brush: 'Ink brush', running: 'Running script', bold: 'Bold business', wild: 'Wild cursive', script: 'Latin flourish' },
       legal: 'Everything is drawn locally in your browser — no data is uploaded. For learning and graphic design only.',
       sizes: { wide: 'Wide 900×320', banner: 'Banner 1100×260', tall: 'Tall 600×850', square: 'Square 520×520' },
       presets: {
@@ -171,11 +171,11 @@
 
   /* ---------- 御风品牌示例姓名（由生成器实时绘制笔画） ---------- */
   var EXAMPLES = [
-    ['御风', 'running'], ['御风', 'wild'], ['御风工作室', 'running'], ['御风软件', 'bold'],
-    ['御风科技', 'running'], ['御风设计', 'bold'], ['御风文化', 'wild'], ['御风影像', 'running'],
-    ['御风网络', 'running'], ['御风传媒', 'bold'], ['御风软件设计工作室', 'running'], ['御风网络科技有限公司', 'bold'],
+    ['御风', 'brush'], ['御风', 'wild'], ['御风工作室', 'brush'], ['御风软件', 'bold'],
+    ['御风科技', 'running'], ['御风设计', 'bold'], ['御风文化', 'wild'], ['御风影像', 'brush'],
+    ['御风网络', 'brush'], ['御风传媒', 'bold'], ['御风软件设计工作室', 'running'], ['御风网络科技有限公司', 'bold'],
     ['Yufeng', 'script'], ['Yufeng Studio', 'script'], ['Yufeng Design', 'script'],
-    ['王小明', 'running'], ['李思远', 'running'], ['林清风', 'wild'], ['陈墨', 'bold'], ['张若曦', 'running'],
+    ['王小明', 'brush'], ['李思远', 'running'], ['林清风', 'wild'], ['陈墨', 'bold'], ['张若曦', 'brush'],
   ].map(function (e) {
     var st = G.styles[e[1]];
     return {
@@ -338,7 +338,7 @@
     });
   }
   function renderGenStyles() {
-    var val = genStyleSel.value || 'running';
+    var val = genStyleSel.value || 'brush';
     genStyleSel.innerHTML = '';
     Object.keys(G.styles).forEach(function (k) {
       var o = document.createElement('option');

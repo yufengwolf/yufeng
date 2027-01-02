@@ -47,14 +47,14 @@
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
-    /* 少量细划痕，模拟纸面吃墨不匀 */
-    var scratches = Math.round(s / 5);
-    ctx.lineWidth = 0.6;
+    /* 飞白：沿运笔方向（略上扬）的细长留白，模拟毛笔枯笔擦纸 */
+    var scratches = Math.round((w * h / 1400) * (s / 100));
     for (var j = 0; j < scratches; j++) {
       var sx = rand() * w, sy = rand() * h;
-      var len = 6 + rand() * 26;
-      var ang = rand() * Math.PI;
-      ctx.globalAlpha = 0.12 + rand() * 0.22;
+      var len = 10 + rand() * 42;
+      var ang = -0.22 + (rand() - 0.5) * 0.5;
+      ctx.lineWidth = 0.35 + rand() * 0.9;
+      ctx.globalAlpha = 0.12 + rand() * 0.28;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
       ctx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len);
@@ -194,7 +194,10 @@
     ink.height = canvas.height;
     var ictx = ink.getContext('2d');
     ictx.scale(sc, sc);
-    strokes.forEach(function (st) { renderStroke(ictx, st, o); });
+    strokes.forEach(function (st) {
+      if (st.type === 'bitmap') ictx.drawImage(st.canvas, 0, 0, o.width, o.height);
+      else renderStroke(ictx, st, o);
+    });
     if (o.distress > 0) applyDistress(ictx, o.width, o.height, o.distress, o.seed || 1337);
     if (o.bgColor) {
       ctx.fillStyle = o.bgColor;
@@ -388,7 +391,10 @@
   SignaturePad.prototype.renderAll = function () {
     var o = this.opts;
     this.inkCtx.clearRect(0, 0, o.width, o.height);
-    this.strokes.forEach(function (st) { renderStroke(this.inkCtx, st, o); }, this);
+    this.strokes.forEach(function (st) {
+      if (st.type === 'bitmap') this.inkCtx.drawImage(st.canvas, 0, 0, o.width, o.height);
+      else renderStroke(this.inkCtx, st, o);
+    }, this);
     if (o.distress > 0) {
       applyDistress(this.inkCtx, o.width, o.height, o.distress, o.seed || 1337);
     }

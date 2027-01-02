@@ -209,29 +209,35 @@
   };
 
   var STYLES = {
+    brush: {
+      zh: '毛笔行草', en: 'Ink brush',
+      preset: 'brush', color: '#141414', minWidth: 0.9, maxWidth: 13,
+      minSpeed: 1.2, maxWidthDiffRate: 34, pressureWeight: 0.95, distress: 10,
+      slant: 0.16, wave: 3.5, ligature: true, flourish: 0.55, jitter: 1.0, font: true,
+    },
     running: {
       zh: '行书连笔', en: 'Running script',
-      preset: 'classic', color: '#1a1a1a', minWidth: 2, maxWidth: 7,
-      minSpeed: 1.5, maxWidthDiffRate: 20, pressureWeight: 0.35, distress: 0,
-      slant: 0.14, wave: 4.5, ligature: true, flourish: 1, jitter: 1.2,
+      preset: 'classic', color: '#1a1a1a', minWidth: 0.9, maxWidth: 7.5,
+      minSpeed: 1.4, maxWidthDiffRate: 30, pressureWeight: 0.9, distress: 0,
+      slant: 0.12, wave: 3, ligature: true, flourish: 0.65, jitter: 0.8, font: true,
     },
     bold: {
       zh: '商务重签', en: 'Bold business',
-      preset: 'marker', color: '#153d7a', minWidth: 3.5, maxWidth: 11,
-      minSpeed: 1.2, maxWidthDiffRate: 22, pressureWeight: 0.3, distress: 0,
-      slant: 0.09, wave: 2.5, ligature: false, flourish: 0.65, jitter: 0.8,
+      preset: 'marker', color: '#153d7a', minWidth: 2.0, maxWidth: 8.5,
+      minSpeed: 1.3, maxWidthDiffRate: 28, pressureWeight: 0.88, distress: 0,
+      slant: 0.08, wave: 1.8, ligature: false, flourish: 0.45, jitter: 0.5, font: true,
     },
     wild: {
       zh: '狂草飘逸', en: 'Wild cursive',
-      preset: 'brush', color: '#111111', minWidth: 1.5, maxWidth: 15,
-      minSpeed: 1.0, maxWidthDiffRate: 16, pressureWeight: 0.55, distress: 8,
-      slant: 0.28, wave: 11, ligature: true, flourish: 1.4, jitter: 2.4,
+      preset: 'brush', color: '#111111', minWidth: 0.9, maxWidth: 14,
+      minSpeed: 1.0, maxWidthDiffRate: 36, pressureWeight: 0.96, distress: 16,
+      slant: 0.24, wave: 8, ligature: true, flourish: 0.9, jitter: 2.0, font: true,
     },
     script: {
       zh: '英文花体', en: 'Latin flourish',
-      preset: 'fine', color: '#1857a4', minWidth: 1.0, maxWidth: 5.2,
-      minSpeed: 1.5, maxWidthDiffRate: 18, pressureWeight: 0.25, distress: 0,
-      slant: 0.22, wave: 7, ligature: true, flourish: 1.6, jitter: 0.8,
+      preset: 'fine', color: '#1857a4', minWidth: 0.7, maxWidth: 5.0,
+      minSpeed: 1.5, maxWidthDiffRate: 28, pressureWeight: 0.85, distress: 0,
+      slant: 0.20, wave: 5, ligature: true, flourish: 1.0, jitter: 0.6, font: true,
     },
   };
 
@@ -282,20 +288,38 @@
     return out;
   }
 
-  /* 由实际像素长度分配时间：起笔慢（粗）→ 收笔快（细出锋） */
-  function timed(xy, startT, minSpeed, speedBias) {
-    var out = [{ x: xy[0][0], y: xy[0][1], t: startT }];
+  /* 运笔时间 + 提按压力：顿笔起 → 饱满行笔 → 出锋收，由压感直接驱动笔锋粗细 */
+  function timed(xy, startT, minSpeed, speedBias, kind) {
+    var n = xy.length - 1;
+    var out = [{ x: xy[0][0], y: xy[0][1], t: startT, pressure: 0.94 }];
     var t = startT;
     var bias = speedBias || 1;
-    for (var i = 1; i < xy.length; i++) {
+    for (var i = 1; i <= n; i++) {
       var dx = xy[i][0] - xy[i - 1][0], dy = xy[i][1] - xy[i - 1][1];
       var d = Math.sqrt(dx * dx + dy * dy);
-      var u = i / (xy.length - 1);
-      var spd = Math.max(0.25, minSpeed * bias * (0.32 + 1.75 * Math.pow(u, 1.15)));
+      var u = i / n;
+      var spd = Math.max(0.25, minSpeed * bias * (0.85 + 0.35 * u));
       t += d / spd;
-      out.push({ x: xy[i][0], y: xy[i][1], t: t });
+      var pr;
+      if (kind === 'hair') pr = 0.06;
+      else if (kind === 'dot') pr = 0.94 - 0.28 * u;
+      else {
+        var hold = kind === 'tail' ? 0.68 : 0.56;
+        if (u <= 0.08) pr = 0.88 + 0.10 * (u / 0.08);
+        else if (u <= hold) pr = 0.97 - 0.05 * Math.sin(u * Math.PI * 3);
+        else pr = 0.95 - 0.90 * Math.pow((u - hold) / (1 - hold), 1.45);
+      }
+      out.push({ x: xy[i][0], y: xy[i][1], t: t, pressure: pr });
     }
     return out;
+  }
+
+  function pathLength(xy) {
+    var len = 0;
+    for (var i = 1; i < xy.length; i++) {
+      len += Math.sqrt(Math.pow(xy[i][0] - xy[i - 1][0], 2) + Math.pow(xy[i][1] - xy[i - 1][1], 2));
+    }
+    return len;
   }
 
   function hasUnknown(name) {
@@ -307,11 +331,102 @@
     return false;
   }
 
+  var FONT_STACK = '"STXingkai","华文行楷","STKaiti","华文楷体","KaiTi","楷体","Songti SC",serif';
+  var SCRIPT_STACK = '"Monotype Corsiva","Segoe Script","Brush Script MT","Snell Roundhand","Bradley Hand ITC",cursive';
+  var fontChecked = {};
+  function hasCalligraphyFont(stack, sample) {
+    if (fontChecked[stack] !== undefined) return fontChecked[stack];
+    try {
+      var shot = function (font) {
+        var cv = document.createElement('canvas');
+        cv.width = 64; cv.height = 64;
+        var ctx = cv.getContext('2d');
+        ctx.font = font; ctx.fillStyle = '#000'; ctx.textBaseline = 'top';
+        ctx.fillText(sample, 2, 2);
+        return ctx.getImageData(0, 0, 64, 64).data;
+      };
+      var a = shot('48px monospace');
+      var b = shot('48px ' + stack);
+      var diff = 0;
+      for (var i = 3; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 20) diff++;
+      fontChecked[stack] = diff > 60;
+    } catch (e) { fontChecked[stack] = false; }
+    return fontChecked[stack];
+  }
+
+  /* 系统书法字体渲染：华文行楷 / 花体 + 逐字错落与斜势，作为墨迹层载入后可继续手写 */
+  function calligraphyLayer(name, st, box, color, stack) {
+    var pr = 2;
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(box.width * pr);
+    cv.height = Math.round(box.height * pr);
+    var ctx = cv.getContext('2d');
+    ctx.scale(pr, pr);
+    var targetW = box.width * 0.78;
+    var size = Math.min(box.height * 0.58, 128);
+    ctx.font = size + 'px ' + stack;
+    var w = ctx.measureText(name).width;
+    if (w > targetW) size *= targetW / w;
+    ctx.font = size + 'px ' + stack;
+    w = ctx.measureText(name).width;
+    var x = (box.width - w) / 2;
+    var baseline = box.height * 0.54 + size * 0.34;
+    ctx.fillStyle = color;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    Array.prototype.forEach.call(name, function (ch, i) {
+      var cw = ctx.measureText(ch).width;
+      var dy = Math.sin(i * 1.35) * size * 0.025;
+      var rot = (i % 2 ? 1 : -1) * 0.022;
+      ctx.save();
+      ctx.translate(x + cw / 2, baseline + dy);
+      ctx.rotate(rot);
+      ctx.transform(1, 0, -st.slant * 0.22, 1, 0, 0);
+      ctx.fillText(ch, -cw / 2, 0);
+      ctx.restore();
+      x += cw * 1.02;
+    });
+    return cv;
+  }
+
   /* 生成签名笔画，返回 { strokes, opts, unknown }；strokes 可直接交给 pad.loadStrokes */
   function generate(name, styleKey, box, extra) {
     var st = STYLES[styleKey] || STYLES.running;
     box = box || { width: 900, height: 320 };
     name = String(name || '御风').trim();
+    if (st.font) {
+      var isZh = /[\u4e00-\u9fa5]/.test(name);
+      var stack = isZh ? FONT_STACK : SCRIPT_STACK;
+      var sample = isZh ? '御' : 'Y';
+      if (hasCalligraphyFont(stack, sample)) {
+        var color = (extra && extra.color) || st.color;
+        var pen = {
+          color: color, openSmooth: true,
+          minWidth: st.minWidth, maxWidth: st.maxWidth,
+          minSpeed: st.minSpeed, maxWidthDiffRate: st.maxWidthDiffRate,
+          pressureWeight: st.pressureWeight, distress: st.distress,
+        };
+        var strokes = [{ type: 'bitmap', canvas: calligraphyLayer(name, st, box, color, stack) }];
+        if (st.flourish) {
+          var yLine = box.height * 0.72;
+          var x0 = box.width * 0.18, x1 = box.width * 0.80;
+          var sc = box.height / 320;
+          var curve = smooth([
+            [x0, yLine + 2 * sc],
+            [x0 + (x1 - x0) * 0.35, yLine + 6 * sc],
+            [x0 + (x1 - x0) * 0.72, yLine + 1 * sc],
+            [x1 + 6 * sc, yLine - 4 * sc],
+            [x1 + 18 * sc, yLine - 14 * sc * st.flourish],
+          ], 8);
+          var pts = timed(curve, 0, st.minSpeed, 0.9, 'press');
+          var fOpts = { minWidth: st.minWidth * 0.4 * sc, maxWidth: st.maxWidth * 0.30 * sc,
+            minSpeed: st.minSpeed, maxWidthDiffRate: st.maxWidthDiffRate,
+            color: color, scale: 1, usePressure: true, pressureWeight: st.pressureWeight };
+          strokes.push(L.makeStroke(pts, fOpts));
+        }
+        return { strokes: strokes, opts: pen, preset: st.preset, unknown: hasUnknown(name) };
+      }
+    }
     var seed = hash(name + '|' + styleKey);
     function rnd(i) {
       var x = Math.sin(seed * 0.0001 + i * 12.9898) * 43758.5453;
@@ -329,13 +444,13 @@
     var totalAdv = 0;
     items.forEach(function (it) { totalAdv += it.adv; });
     var long = totalAdv > 600;
-    var fl = st.flourish * (long ? 0.55 : 1);
+    var fl = long ? 0 : st.flourish;
     var scale = Math.min(
-      (box.width * (long ? 0.88 : (fl ? 0.80 : 0.86))) / Math.max(1, totalAdv),
-      (box.height * 0.52) / 100
+      (box.width * (long ? 0.86 : 0.78)) / Math.max(1, totalAdv),
+      (box.height * 0.55) / 100
     );
-    var baseline = box.height * (fl ? 0.58 : 0.66);
-    var originX = box.width * (long ? 0.06 : 0.10);
+    var baseline = box.height * (fl ? 0.62 : 0.72);
+    var originX = box.width * (long ? 0.06 : 0.12);
 
     var penOpts = {
       color: (extra && extra.color) || st.color,
@@ -350,16 +465,17 @@
     var makeOpts = {
       minWidth: penOpts.minWidth, maxWidth: penOpts.maxWidth,
       minSpeed: penOpts.minSpeed, maxWidthDiffRate: penOpts.maxWidthDiffRate,
-      color: penOpts.color, scale: 1, usePressure: false, pressureWeight: 0,
+      color: penOpts.color, scale: 1, usePressure: true,
+      pressureWeight: penOpts.pressureWeight,
     };
 
     var strokes = [];
     var t = 0;
     var cursor = 0;
     var charIndex = 0;
-    var firstStrokeOfChar = null;
-    var lastStrokeOfChar = null;
     var placed = [];
+    var weightUnit = Math.max(24, scale * 78);
+    var sizeK = Math.max(0.5, Math.min(1.8, scale));
 
     items.forEach(function (it) {
       var x0 = originX + cursor * scale;
@@ -369,7 +485,7 @@
       if (!it.glyph) { cursor += it.adv; charIndex++; return; }
 
       var charStrokes = [];
-      it.glyph.strokes.forEach(function (flat) {
+      it.glyph.strokes.forEach(function (flat, si) {
         var xy = [];
         for (var k = 0; k < flat.length; k += 2) {
           var gx = flat[k], gy = flat[k + 1];
@@ -379,9 +495,16 @@
             baseline - (100 - gy) * scale + wave + jitterY,
           ]);
         }
-        var pts = timed(smooth(xy, 5), t, penOpts.minSpeed, 0.9 + rnd(charIndex * 7 + k) * 0.25);
+        var curve = smooth(xy, 6);
+        var wf = Math.max(0.72, Math.min(1.0, pathLength(curve) / weightUnit)) * sizeK;
+        var kind = (flat.length <= 4 || Math.abs(flat[flat.length - 2] - flat[0]) < 8 && Math.abs(flat[flat.length - 1] - flat[1]) < 8)
+          ? 'dot' : (si === it.glyph.strokes.length - 1 && flat.length >= 8 ? 'tail' : 'press');
+        var pts = timed(curve, t, penOpts.minSpeed, 0.9 + rnd(charIndex * 7 + si) * 0.25, kind);
         t = pts[pts.length - 1].t + 55;
-        var stroke = L.makeStroke(pts, makeOpts);
+        var stroke = L.makeStroke(pts, Object.assign({}, makeOpts, {
+          minWidth: penOpts.minWidth * wf,
+          maxWidth: penOpts.maxWidth * wf,
+        }));
         charStrokes.push(stroke);
         strokes.push(stroke);
       });
@@ -395,42 +518,47 @@
           x1: x0 + it.adv * scale,
         });
       }
-      cursor += it.adv + 3;
+      cursor += it.adv + 10;
       charIndex++;
     });
 
-    /* 字间牵丝连笔：只连接相邻字的收笔与起笔，快速带出细锋 */
+    /* 字间牵丝：细若游丝，不抢主笔 */
     if (st.ligature && placed.length > 1) {
       for (var p = 1; p < placed.length; p++) {
         var a = placed[p - 1].exit, b = placed[p].entry;
         var dx = b.x - a.x;
-        if (dx > box.width * 0.25 || dx < 0) continue;
+        if (dx > box.width * 0.22 || dx < 0) continue;
         var mid = [
           [a.x, a.y],
-          [a.x + dx * 0.35, Math.min(a.y, b.y) - 6 * scale],
-          [a.x + dx * 0.72, Math.max(a.y, b.y) + 8 * scale],
+          [a.x + dx * 0.35, Math.min(a.y, b.y) - 4 * scale],
+          [a.x + dx * 0.72, Math.max(a.y, b.y) + 5 * scale],
           [b.x, b.y],
         ];
-        var lpts = timed(smooth(mid, 6), t, penOpts.minSpeed, 2.6);
+        var lpts = timed(smooth(mid, 6), t, penOpts.minSpeed, 2.4, 'hair');
         t = lpts[lpts.length - 1].t + 40;
-        strokes.push(L.makeStroke(lpts, makeOpts));
+        strokes.push(L.makeStroke(lpts, Object.assign({}, makeOpts, {
+          minWidth: penOpts.minWidth * 0.7 * sizeK,
+          maxWidth: penOpts.maxWidth * 0.2 * sizeK,
+        })));
       }
     }
 
-    /* 收尾花体下划线：签名辨识度的核心 */
+    /* 收尾一笔：短促上扬的书法收锋，替代通用下划线 */
     if (fl && placed.length) {
       var s = placed[0], e = placed[placed.length - 1];
-      var yLine = baseline + 16 * scale;
+      var yLine = baseline + 15 * scale;
       var sw = Math.max(0, e.x1 - s.x0);
       var flourish = [
-        [s.x0 - 18 * scale, yLine - 10 * scale],
-        [s.x0 + sw * 0.06, yLine + 6 * scale],
-        [s.x0 + sw * 0.42, yLine + 2 * scale],
-        [e.x1 + 18 * scale * fl, yLine - 4 * scale],
-        [e.x1 + 34 * scale * fl, yLine - 22 * scale * fl],
+        [s.x0 + sw * 0.18, yLine + 2 * scale],
+        [s.x0 + sw * 0.58, yLine + 4 * scale],
+        [e.x1 + 8 * scale * fl, yLine - 2 * scale],
+        [e.x1 + 22 * scale * fl, yLine - 14 * scale * fl],
       ];
-      var fpts = timed(smooth(flourish, 8), t, penOpts.minSpeed, 0.75);
-      strokes.push(L.makeStroke(fpts, makeOpts));
+      var fpts = timed(smooth(flourish, 8), t, penOpts.minSpeed, 0.9, 'press');
+      strokes.push(L.makeStroke(fpts, Object.assign({}, makeOpts, {
+        minWidth: penOpts.minWidth * 0.6 * sizeK,
+        maxWidth: penOpts.maxWidth * 0.32 * sizeK,
+      })));
     }
 
     return {
